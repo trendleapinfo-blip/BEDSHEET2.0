@@ -18,6 +18,7 @@
 import React from "react";
 import Navbar         from "./components/Navbar";
 import Footer         from "./components/Footer";
+import AnimePopup     from "./components/AnimePopup";
 import HeroSection    from "./components/homepage/HeroSection";
 import BrandStrip     from "./components/homepage/BrandStrip";
 import ProductCollection from "./components/homepage/ProductCollection";
@@ -30,6 +31,9 @@ export default function Home() {
       <Navbar />
 
       <main>
+        {/* Homepage popup — anime edition campaign */}
+        <AnimePopup />
+
         {/* 01 — Editorial Collage Hero */}
         <HeroSection />
 

@@ -41,3 +41,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local development backups
+*.backup-*
+*.bak
+*.backup
+
+# Temporary development scripts
+/closet-fix.cjs
+
+# Internal audit reports
+/CLOSETRUSH_*AUDIT*.md
+/CLOSETRUSH_*REPORT*.md
+
+# Local logs
+*.log

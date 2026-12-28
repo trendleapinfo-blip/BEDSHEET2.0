@@ -101,6 +101,14 @@ export async function PUT(request) {
             operator: "Logistics Partner"
           });
           await bundle.save();
+
+          // Set deliveredAt on BUY orders (idempotent — only on first delivery)
+          try {
+            const { markOrderDelivered } = await import("@/lib/returnTransitions");
+            await markOrderDelivered(updated._id.toString(), false);
+          } catch (deliveredErr) {
+            console.warn("[ADMIN-ORDERS] markOrderDelivered failed:", deliveredErr?.message);
+          }
         } else if (status === "CANCELLED") {
           bundle.status = "SENT_TO_LAUNDRY";
           // Mark all items as pending wash for safety processing
@@ -146,6 +154,26 @@ export async function DELETE(request) {
 
     if (!orderId) {
       return NextResponse.json({ error: "Order ID is required" }, { status: 400 });
+    }
+
+    const order = await Order.findById(orderId).select(
+      "orderType razorpayPaymentId paymentStatus totalAmount"
+    ).lean();
+    if (!order) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    // ── Financial guard: protect BUY orders with captured payments ──────
+    // Hard-deleting a BUY order that has a captured Razorpay payment would
+    // destroy the financial audit trail and prevent any future refund reconciliation.
+    // These records must be retained for legal and financial compliance.
+    if (order.orderType === "BUY" && order.razorpayPaymentId && order.paymentStatus === "CAPTURED") {
+      return NextResponse.json({
+        error:
+          "Direct purchase orders with captured payments cannot be hard-deleted. " +
+          "Cancel the order instead, or contact a database administrator for manual archival.",
+        code: "FINANCIAL_RECORD_PROTECTED",
+      }, { status: 409 });
     }
 
     const deleted = await Order.findByIdAndDelete(orderId);

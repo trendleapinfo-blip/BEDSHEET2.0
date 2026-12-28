@@ -106,6 +106,10 @@ const CheckoutSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    abandonedAt: {
+  type: Date,
+  default: null,
+},
     expiresAt: {
       type: Date,
       default: null,

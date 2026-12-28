@@ -1,5 +1,79 @@
 import mongoose from "mongoose";
 
+const AddressSchema = new mongoose.Schema(
+  {
+    addressId: {
+      type: String,
+      required: true,
+    },
+    recipientName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    mobile: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    flatNo: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    building: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    area: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    landmark: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    pincode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    city: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    state: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    country: {
+      type: String,
+      required: true,
+      trim: true,
+      default: "India",
+    },
+    addressType: {
+      type: String,
+      enum: ["Home", "Work", "Other"],
+      default: "Home",
+    },
+    lat: {
+      type: Number,
+      default: null,
+    },
+    lng: {
+      type: Number,
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
 const UserSchema = new mongoose.Schema(
   {
     name: {
@@ -103,6 +177,14 @@ const UserSchema = new mongoose.Schema(
     pushSubscriptions: {
       type: Array,
       default: [],
+    },
+    savedAddresses: {
+      type: [AddressSchema],
+      default: [],
+    },
+    defaultAddressId: {
+      type: String,
+      default: null,
     },
   },
   { timestamps: true }

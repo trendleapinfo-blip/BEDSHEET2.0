@@ -87,7 +87,7 @@ export default function HeroSection() {
   return (
     <section
       aria-label="Homepage hero — ClosetRush bedding campaign"
-      style={{ background: "#F5EDE2", overflow: "hidden" }}
+      style={{ background: "#032026", overflow: "hidden" }}
     >
       {/* Navbar clearance */}
       <div style={{ height: 72 }} />
@@ -137,7 +137,7 @@ export default function HeroSection() {
                 fontWeight:    700,
                 letterSpacing: "0.26em",
                 textTransform: "uppercase",
-                color:         "rgba(72,25,29,0.3)",
+                color:         "rgba(250,249,246,0.45)",
                 writingMode:   "vertical-rl",
                 transform:     "rotate(180deg)",
                 whiteSpace:    "nowrap",
@@ -153,7 +153,7 @@ export default function HeroSection() {
             style={{
               position:    "relative",
               overflow:    "hidden",
-              background:  "#A3BED8",
+              background:  "#04BCA0",
               /* Clip this column so the overlapping square stays inside */
             }}
           >
@@ -204,7 +204,7 @@ export default function HeroSection() {
                   width:         "0.375rem",
                   height:        "0.375rem",
                   borderRadius:  "50%",
-                  background:    "#F5EDE2",
+                  background:    "#FAF9F6",
                   flexShrink:    0,
                 }}
               />
@@ -215,7 +215,7 @@ export default function HeroSection() {
                   fontWeight:    700,
                   letterSpacing: "0.22em",
                   textTransform: "uppercase",
-                  color:         "rgba(245,237,226,0.75)",
+                  color:         "rgba(250,249,246,0.75)",
                 }}
               >
                 Bedding · Premium Cotton
@@ -231,10 +231,10 @@ export default function HeroSection() {
                 width:        "clamp(140px, 24%, 220px)",
                 aspectRatio:  "1 / 1",
                 overflow:     "hidden",
-                background:   "#C9DDF0",
+                background:   "#05D4B5",
                 zIndex:       3,
-                boxShadow:    "0 8px 32px rgba(72,25,29,0.18)",
-                outline:      "3px solid #F5EDE2",
+                boxShadow:    "0 8px 32px rgba(3,32,38,0.18)",
+                outline:      "3px solid #FAF9F6",
                 ...enter(T.imgSquare, "20px"),
               }}
             >
@@ -285,42 +285,41 @@ export default function HeroSection() {
                   fontWeight:    700,
                   letterSpacing: "0.26em",
                   textTransform: "uppercase",
-                  color:         "rgba(72,25,29,0.4)",
+                  color:         "#05D4B5",
                   display:       "flex",
                   alignItems:    "center",
                   gap:           "0.625rem",
                 }}
               >
-                <span style={{ display: "inline-block", width: "1.5rem", height: "1px", background: "rgba(72,25,29,0.3)" }} />
+                <span style={{ display: "inline-block", width: "1.5rem", height: "1px", background: "rgba(250,249,246,0.3)" }} />
                 Collection — 01
               </span>
 
               {/* Primary italic serif headline */}
               <h1
                 style={{
-                  fontFamily:    "var(--font-instrument-serif, 'Instrument Serif', Georgia, serif)",
+                  fontFamily: "var(--font-instrument-serif, 'Instrument Serif', Georgia, serif)",
                   fontSize:      "clamp(1.875rem, 3.6vw, 3.25rem)",
                   fontWeight:    400,
                   fontStyle:     "italic",
                   lineHeight:    1.12,
                   letterSpacing: "-0.02em",
-                  color:         "#48191D",
+                  color:         "#FAF9F6",
                   margin:        0,
                   maxWidth:      "16ch",
                 }}
               >
                 "It's not my<br />
-                problem<br />
-                anymore."
-              </h1>
-
+problem<br />
+<span style={{ color: "#05D4B5" }}>anymore."</span>
+</h1>
               {/* Supporting micro copy */}
               <p
                 style={{
                   fontFamily: "'General Sans', sans-serif",
                   fontSize:   "clamp(0.8125rem, 1.1vw, 0.9375rem)",
                   lineHeight: 1.68,
-                  color:      "rgba(72,25,29,0.5)",
+                  color: "rgba(250,249,246,0.85)",
                   maxWidth:   "28ch",
                   margin:     0,
                 }}
@@ -345,8 +344,8 @@ export default function HeroSection() {
                   alignItems:     "center",
                   gap:            "0.5rem",
                   padding:        "0.875rem 1.75rem",
-                  background:     "#48191D",
-                  color:          "#F5EDE2",
+                  background:     "#05D4B5",
+                  color:          "#032026",
                   fontFamily:     "'General Sans', sans-serif",
                   fontSize:       "0.8125rem",
                   fontWeight:     700,
@@ -358,11 +357,11 @@ export default function HeroSection() {
                   whiteSpace:     "nowrap",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#3A1216";
+                  e.currentTarget.style.background = "#04BCA0";
                   e.currentTarget.style.transform  = "translateY(-1px)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#48191D";
+                  e.currentTarget.style.background = "#05D4B5";
                   e.currentTarget.style.transform  = "none";
                 }}
               >
@@ -378,7 +377,7 @@ export default function HeroSection() {
                   fontWeight:    600,
                   letterSpacing: "0.14em",
                   textTransform: "uppercase",
-                  color:         "rgba(72,25,29,0.3)",
+                  color:         "rgba(250,249,246,0.45)",
                   display:       "flex",
                   alignItems:    "center",
                   gap:           "0.5rem",
@@ -392,7 +391,7 @@ export default function HeroSection() {
                     display:       "inline-block",
                     width:         "1px",
                     height:        "1.5rem",
-                    background:    "rgba(72,25,29,0.25)",
+                    background:    "rgba(250,249,246,0.3)",
                     animation:     prefersReducedMotion ? "none" : "scrollPulse 2s ease-in-out infinite",
                   }}
                 />
@@ -405,7 +404,7 @@ export default function HeroSection() {
               style={{
                 position:    "relative",
                 overflow:    "hidden",
-                background:  "#C9DDF0",
+                background:  "#05D4B5",
                 borderRadius: 0,
                 flex:        "1 1 0",
                 minHeight:   "clamp(140px, 20vw, 260px)",
@@ -441,8 +440,8 @@ export default function HeroSection() {
                   fontWeight:    700,
                   letterSpacing: "0.22em",
                   textTransform: "uppercase",
-                  color:         "rgba(72,25,29,0.6)",
-                  background:    "rgba(201,221,240,0.75)",
+                  color:         "rgba(3,32,38,0.6)",
+                  background:    "rgba(5,212,181,0.75)",
                   backdropFilter: "blur(4px)",
                   padding:       "0.2rem 0.5rem",
                   zIndex:        2,
@@ -462,7 +461,7 @@ export default function HeroSection() {
           style={{
             marginTop:    "clamp(1rem, 2vw, 1.75rem)",
             paddingTop:   "1rem",
-            borderTop:    "1px solid rgba(72,25,29,0.1)",
+            borderTop:    "1px solid rgba(250,249,246,0.12)",
             display:      "flex",
             alignItems:   "center",
             justifyContent: "space-between",
@@ -489,11 +488,11 @@ export default function HeroSection() {
               <div key={l} style={{ display: "flex", flexDirection: "column", gap: "0.125rem" }}>
                 <span
                   style={{
-                    fontFamily:    "'Clash Display', sans-serif",
+                    fontFamily: "'Clash Display', sans-serif",
                     fontSize:      "clamp(1rem, 1.8vw, 1.375rem)",
                     fontWeight:    700,
                     letterSpacing: "-0.03em",
-                    color:         "#48191D",
+                    color:         "#032026",
                     lineHeight:    1,
                   }}
                 >
@@ -506,7 +505,7 @@ export default function HeroSection() {
                     fontWeight:    600,
                     letterSpacing: "0.14em",
                     textTransform: "uppercase",
-                    color:         "rgba(72,25,29,0.4)",
+                    color:         "rgba(3,32,38,0.4)",
                     lineHeight:    1,
                   }}
                 >
@@ -524,21 +523,21 @@ export default function HeroSection() {
               gap:        "0.75rem",
             }}
           >
-            {["The Anime Edit", "The Classic Edit"].map((label, i) => (
-              <span
-                key={label}
-                style={{
-                  fontFamily:    "'General Sans', sans-serif",
-                  fontSize:      "0.5625rem",
-                  fontWeight:    700,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                  color:         i === 0 ? "#F5EDE2" : "#48191D",
-                  background:    i === 0 ? "#48191D" : "transparent",
-                  border:        i === 0 ? "none" : "1px solid rgba(72,25,29,0.2)",
-                  padding:       "0.25rem 0.625rem",
-                  whiteSpace:    "nowrap",
-                }}
+              {["The Anime Edit", "The Classic Edit"].map((label, i) => (
+                <span
+                  key={label}
+                  style={{
+                    fontFamily:    "'General Sans', sans-serif",
+                    fontSize:      "0.5625rem",
+                    fontWeight:    700,
+                    letterSpacing: "0.14em",
+                    textTransform: "uppercase",
+                    color:      i === 0 ? "#032026" : "#FAF9F6",
+background: i === 0 ? "#05D4B5" : "transparent",
+border:     i === 0 ? "none" : "1px solid rgba(250,249,246,0.35)",
+                    padding:       "0.25rem 0.625rem",
+                    whiteSpace:    "nowrap",
+                  }}
               >
                 {label}
               </span>

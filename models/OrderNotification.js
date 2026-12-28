@@ -19,7 +19,7 @@ const OrderNotificationSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["PENDING", "PROCESSING", "SENT", "FAILED"],
+      enum: ["PENDING", "PROCESSING", "SENT", "SKIPPED", "FAILED"],
       default: "PENDING",
       required: true,
     },

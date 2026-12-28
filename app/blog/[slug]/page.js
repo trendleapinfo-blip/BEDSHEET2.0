@@ -147,7 +147,7 @@ export default async function SingleBlogPage({ params }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDE2] text-[#48191D] flex flex-col font-sans selection:bg-[#C9DDF0]/30">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#032026] flex flex-col font-sans selection:bg-[#05D4B5]/30">
       {/* JSON-LD for Google Article Rich Snippets */}
       <script
         type="application/ld+json"
@@ -170,7 +170,7 @@ export default async function SingleBlogPage({ params }) {
             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
             <Link
               href={`/blog?category=${encodeURIComponent(post.category)}`}
-              className="text-[#3A1216] font-semibold hover:underline"
+              className="text-[#021519] font-semibold hover:underline"
             >
               {post.category}
             </Link>
@@ -187,11 +187,11 @@ export default async function SingleBlogPage({ params }) {
 
         {/* ARTICLE HEADER */}
         <header className="max-w-4xl mx-auto text-center space-y-5 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C9DDF0]/15 border border-[#C9DDF0]/30 text-[#48191D] text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#05D4B5]/15 border border-[#05D4B5]/30 text-[#032026] text-xs font-bold uppercase tracking-wider">
             <span>{post.category}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#48191D] tracking-tight leading-tight sm:leading-snug">
+          <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#032026] tracking-tight leading-tight sm:leading-snug">
             {post.title}
           </h1>
 
@@ -204,7 +204,7 @@ export default async function SingleBlogPage({ params }) {
           {/* Author & Meta Bar */}
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-gray-500 border-t border-b border-gray-200 py-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-[#48191D] text-[#C9DDF0] font-serif font-bold text-xs flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-[#032026] text-[#05D4B5] font-serif font-bold text-xs flex items-center justify-center">
                 {post.author?.name?.charAt(0) || "C"}
               </div>
               <div className="text-left">
@@ -277,12 +277,12 @@ export default async function SingleBlogPage({ params }) {
 
             {/* AUTHOR PROFILE CARD */}
             <div className="mt-10 p-6 bg-[#FAF9F6] border border-gray-200 rounded-2xl flex items-start gap-4">
-              <div className="w-12 h-12 rounded-full bg-[#48191D] text-[#C9DDF0] font-serif font-bold text-lg flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-full bg-[#032026] text-[#05D4B5] font-serif font-bold text-lg flex items-center justify-center shrink-0 shadow-xs">
                 {post.author?.name?.charAt(0) || "C"}
               </div>
               <div className="space-y-1">
-                <h4 className="font-bold text-sm text-[#48191D]">{post.author?.name}</h4>
-                <p className="text-xs text-[#48191D] font-semibold">{post.author?.role}</p>
+                <h4 className="font-bold text-sm text-[#032026]">{post.author?.name}</h4>
+                <p className="text-xs text-[#032026] font-semibold">{post.author?.role}</p>
                 <p className="text-xs text-gray-600 leading-relaxed pt-1">
                   Dedicated to improving sleep wellness, fabric science education, and hygienic linen access for modern urban households across India.
                 </p>
@@ -296,7 +296,7 @@ export default async function SingleBlogPage({ params }) {
             {headings.length > 0 && (
               <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-2xs sticky top-28">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-1.5">
-                  <Bookmark className="w-3.5 h-3.5 text-[#C9DDF0]" />
+                  <Bookmark className="w-3.5 h-3.5 text-[#05D4B5]" />
                   <span>Table of Contents</span>
                 </h3>
                 <nav className="space-y-2 text-xs">
@@ -304,7 +304,7 @@ export default async function SingleBlogPage({ params }) {
                     <a
                       key={h.id}
                       href={`#${h.id}`}
-                      className="block text-gray-600 hover:text-[#C9DDF0] transition py-0.5 line-clamp-1 border-l-2 border-transparent hover:border-[#C9DDF0] pl-2"
+                      className="block text-gray-600 hover:text-[#05D4B5] transition py-0.5 line-clamp-1 border-l-2 border-transparent hover:border-[#05D4B5] pl-2"
                     >
                       {h.text}
                     </a>
@@ -322,10 +322,10 @@ export default async function SingleBlogPage({ params }) {
             )}
 
             {/* ClosetRush Rental Mini Card */}
-            <div className="bg-gradient-to-br from-[#48191D] to-[#3A1216] text-white p-6 rounded-2xl shadow-md space-y-4">
+            <div className="bg-gradient-to-br from-[#032026] to-[#021519] text-white p-6 rounded-2xl shadow-md space-y-4">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#C9DDF0]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#C9DDF0]">
+                <ShieldCheck className="w-5 h-5 text-[#05D4B5]" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#05D4B5]">
                   ClosetRush Service
                 </span>
               </div>
@@ -337,7 +337,7 @@ export default async function SingleBlogPage({ params }) {
               </p>
               <Link
                 href="/shop"
-                className="block text-center py-2.5 bg-[#C9DDF0] hover:bg-[#3A1216] text-[#48191D] font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
+                className="block text-center py-2.5 bg-[#05D4B5] hover:bg-[#021519] text-[#032026] font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-xs"
               >
                 Choose Bedding Plan
               </Link>
@@ -350,14 +350,14 @@ export default async function SingleBlogPage({ params }) {
           <section className="max-w-5xl mx-auto mt-20 pt-12 border-t border-gray-200">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <h3 className="text-2xl font-serif font-bold text-[#48191D]">
+                <h3 className="text-2xl font-serif font-bold text-[#032026]">
                   Related Stories in {post.category}
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">Recommended reading from our sleep lab</p>
               </div>
               <Link
                 href={`/blog?category=${encodeURIComponent(post.category)}`}
-                className="text-xs font-bold text-[#3A1216] hover:text-[#C9DDF0] transition"
+                className="text-xs font-bold text-[#021519] hover:text-[#05D4B5] transition"
               >
                 View Category →
               </Link>
@@ -378,11 +378,11 @@ export default async function SingleBlogPage({ params }) {
                   </Link>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#48191D] bg-[#F5EDE2] px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#032026] bg-[#FAF9F6] px-2 py-0.5 rounded">
                         {related.category}
                       </span>
                       <Link href={`/blog/${related.slug}`}>
-                        <h4 className="font-serif font-bold text-sm text-[#48191D] hover:text-[#3A1216] transition line-clamp-2">
+                        <h4 className="font-serif font-bold text-sm text-[#032026] hover:text-[#021519] transition line-clamp-2">
                           {related.title}
                         </h4>
                       </Link>
@@ -391,7 +391,7 @@ export default async function SingleBlogPage({ params }) {
                       <span>{related.readTime || "4 min read"}</span>
                       <Link
                         href={`/blog/${related.slug}`}
-                        className="font-bold text-[#3A1216] hover:text-[#C9DDF0]"
+                        className="font-bold text-[#021519] hover:text-[#05D4B5]"
                       >
                         Read →
                       </Link>

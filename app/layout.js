@@ -1,4 +1,12 @@
-import { Cormorant_Garamond, Instrument_Serif, Plus_Jakarta_Sans, Geist_Mono, Outfit } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Instrument_Serif,
+  Plus_Jakarta_Sans,
+  Geist_Mono,
+  Outfit,
+  WindSong,
+  Josefin_Slab
+} from "next/font/google";
 import "./globals.css";
 // import Chatbot from "./components/Chatbot";
 import ScrollToTop from "./components/ScrollToTop";
@@ -38,6 +46,17 @@ const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800", "900"],
+});
+const windSong = WindSong({
+  variable: "--font-windsong",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+const josefinSlab = Josefin_Slab({
+  variable: "--font-josefin-slab",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata = {
@@ -97,14 +116,14 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#48191D",
+  themeColor: "#032026",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${cormorant.variable} ${instrumentSerif.variable} ${geistMono.variable} ${outfit.variable} ${shopStyles.tokenScope} min-h-screen antialiased`}
+      className={`${plusJakarta.variable} ${cormorant.variable} ${instrumentSerif.variable} ${geistMono.variable} ${outfit.variable} ${windSong.variable} ${josefinSlab.variable} ${shopStyles.tokenScope} min-h-screen antialiased`}
       suppressHydrationWarning
     >
       <head>

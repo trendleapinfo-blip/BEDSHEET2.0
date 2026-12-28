@@ -12,6 +12,14 @@ export default function QuickShopOverlay() {
   const [qty, setQty] = useState(1);
   const [sizeError, setSizeError] = useState(false);
 
+  // Auto-select when only one size (Phase 3)
+  React.useEffect(() => {
+    if (!product) return;
+    const sizes = product.sizes || product.availableSizes || [];
+    if (sizes.length === 1) setSize(sizes[0]);
+    else setSize("");
+  }, [product?.id]);
+
   if (overlay !== OV.QUICK_SHOP || !product) return null;
 
   const handleAdd = () => {

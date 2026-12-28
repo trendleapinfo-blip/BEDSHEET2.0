@@ -201,6 +201,14 @@ export async function PUT(request) {
       
       if (bundle.orderId) {
         try {
+          // Set deliveredAt on BUY orders (idempotent — only on first delivery)
+          const { markOrderDelivered } = await import("@/lib/returnTransitions");
+          await markOrderDelivered(bundle.orderId, false);
+        } catch (deliveredErr) {
+          console.warn("[LOGISTICS-RUNS] markOrderDelivered failed:", deliveredErr?.message);
+        }
+        // Also sync status for RENT orders (existing behavior preserved)
+        try {
           if (bundle.orderId.match(/^[0-9a-fA-F]{24}$/)) {
             await Order.findByIdAndUpdate(bundle.orderId, { status: "ACTIVE" });
           } else {

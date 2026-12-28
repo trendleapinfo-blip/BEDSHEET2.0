@@ -48,10 +48,23 @@ export default function ProductDetailOverlay() {
   const [sizeError, setSizeError]     = useState(false);
   const [openSection, setOpenSection] = useState(null);
 
+  // Auto-select size when only one is available (Phase 3: Single only launch)
+  React.useEffect(() => {
+    if (!product) return;
+    const sizes = product.sizes || product.availableSizes || [];
+    if (sizes.length === 1) {
+      setSize(sizes[0]);
+    } else {
+      setSize("");
+    }
+  }, [product?.id]);
+
   if (overlay !== OV.PRODUCT || !product) return null;
 
   const isAnime = product.collection === "anime";
   const img     = product.images[imgIdx] || product.images[0];
+  const availableSizes = product.sizes || product.availableSizes || [];
+  const hasOnlyOneSize = availableSizes.length === 1;
 
   const handleAdd = () => {
     if (!size) { setSizeError(true); return; }

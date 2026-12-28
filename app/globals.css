@@ -1,72 +1,81 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════
-   CLOSETRUSH V6 — GLOBAL STOREFRONT THEME
-   ONE BRAND · ONE THEME · PRODUCTS FIRST
+   CLOSETRUSH — GLOBAL STOREFRONT THEME
+   Based on design.md audit (25 Dec 2026)
 
-   Approved palette:
-     Powder Blue  #C9DDF0
-     Oxblood      #48191D
-     Muted Blue   #A3BED8
-     Warm Cream   #F5EDE2
+   Palette:
+     Deep Petrol      #032026   dark sections, footer, primary text
+     Turquoise        #05D4B5   primary CTA, active states, accent
+     Alabaster Linen  #FAF9F6   main background
+     Canvas           #FCFBF9   secondary background
+     Dark Ink         #0D1518   primary text on light surfaces
+     Card White       #FFFFFF   cards
+     Secondary Accent #04BCA0   minor accent variant
 
-   Token remapping strategy:
-   - charcoal-ink  → Oxblood (#48191D)   (was dark navy #032026)
-   - linen-gold    → Oxblood (#48191D)   (was teal #05D4B5 — primary CTA)
-   - alabaster-linen → Warm Cream (#F5EDE2) (was off-white #FAF9F6)
-   - sage-mist     → Powder Blue (#C9DDF0)
-   - accent-gold   → Oxblood (#48191D)
-   - accent-teal   → Muted Blue (#A3BED8)
+   Typography:
+     Cormorant Garamond — headings, editorial titles
+     Plus Jakarta Sans  — body, nav, buttons, prices, forms
 
-   This single remapping propagates V4 colors across every page
-   that uses these Tailwind utility classes — no per-file changes needed.
-   Admin theme uses .admin-theme which preserves its own overrides.
+   Token strategy:
+   - charcoal-ink  → Deep Petrol  (#032026)
+   - linen-gold    → Turquoise    (#05D4B5)
+   - alabaster-linen → Alabaster Linen (#FAF9F6)
+   - background    → Canvas       (#FCFBF9)
+   - foreground    → Dark Ink     (#0D1518)
+
+   Admin, Warehouse, Logistics panels use .admin-theme and .mgmt-shell
+   — their tokens are isolated and NOT affected by this file.
+   Anime Edition page uses fully inline styles — NOT affected.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  --background: #F5EDE2; /* Warm Cream */
-  --foreground: #48191D; /* Oxblood */
-  --primary-navy: #48191D;
-  --accent-teal: #A3BED8;  /* Muted Blue */
-  --accent-gold: #48191D;  /* Oxblood — was teal */
+  --background: #FCFBF9;    /* Canvas / secondary background */
+  --foreground: #0D1518;    /* Dark Ink */
+  --primary-navy: #032026;  /* Deep Petrol */
+  --accent-teal: #05D4B5;   /* Turquoise */
+  --accent-gold: #05D4B5;   /* Turquoise (alias) */
 
-  /* V6 storefront tokens (also consumed by shop.module.css tokenScope) */
-  --cr-ox:     #48191D;
-  --cr-cream:  #F5EDE2;
-  --cr-powder: #C9DDF0;
-  --cr-muted:  #A3BED8;
+  /* Named storefront tokens */
+  --cr-petrol:  #032026;
+  --cr-teal:    #05D4B5;
+  --cr-teal-2:  #04BCA0;
+  --cr-linen:   #FAF9F6;
+  --cr-canvas:  #FCFBF9;
+  --cr-ink:     #0D1518;
+  --cr-white:   #FFFFFF;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary-navy: var(--primary-navy);
-  --color-accent-teal: var(--accent-teal);
-  --color-accent-gold: var(--accent-gold);
+  --color-background:    var(--background);
+  --color-foreground:    var(--foreground);
+  --color-primary-navy:  var(--primary-navy);
+  --color-accent-teal:   var(--accent-teal);
+  --color-accent-gold:   var(--accent-gold);
 
-  /* ── Core brand token remapping ── */
-  --color-alabaster-linen: #F5EDE2;   /* Warm Cream — was #FAF9F6 */
+  /* ── Core Tailwind token remapping → design.md palette ── */
+  --color-alabaster-linen: #FAF9F6;   /* Alabaster Linen */
   --color-chalk-white:     #FFFFFF;
-  --color-charcoal-ink:    #48191D;   /* Oxblood — was #032026 dark navy */
-  --color-linen-gold:      #48191D;   /* Oxblood — was #05D4B5 teal */
-  --color-sage-mist:       #C9DDF0;   /* Powder Blue — was teal-tinted grey */
+  --color-charcoal-ink:    #032026;   /* Deep Petrol */
+  --color-linen-gold:      #05D4B5;   /* Turquoise */
+  --color-sage-mist:       #04BCA0;   /* Secondary Turquoise */
 
-  /* Teal scale — remap to Oxblood/Blue range so teal-* classes harmonise */
-  --color-teal-50:  #F5EDE2;   /* Warm Cream tint */
-  --color-teal-100: #EDE5D8;   /* Cream hover */
-  --color-teal-200: #C9DDF0;   /* Powder Blue */
-  --color-teal-300: #A3BED8;   /* Muted Blue */
-  --color-teal-400: #7BA0C0;   /* Muted Blue mid */
-  --color-teal-500: #48191D;   /* Oxblood */
-  --color-teal-600: #3A1216;   /* Oxblood dark */
-  --color-teal-700: #2B0D10;   /* Oxblood deeper */
-  --color-teal-800: #1D090B;   /* Near black */
-  --color-teal-900: #120507;
-  --color-teal-950: #0A0304;
+  /* Teal scale — now maps to actual teal/petrol range */
+  --color-teal-50:  #F0FDF9;
+  --color-teal-100: #CCFBF1;
+  --color-teal-200: #99F6E4;
+  --color-teal-300: #5EEAD4;
+  --color-teal-400: #2DD4BF;
+  --color-teal-500: #05D4B5;   /* Turquoise */
+  --color-teal-600: #04BCA0;   /* Secondary Turquoise */
+  --color-teal-700: #0F766E;
+  --color-teal-800: #115E59;
+  --color-teal-900: #032026;   /* Deep Petrol */
+  --color-teal-950: #021519;
 
-  --font-serif: var(--font-serif), Georgia, serif;
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  --font-sans:  var(--font-sans),  "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono:  var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 /* Custom Scroll Behavior and Layout Tweaks */
@@ -75,10 +84,10 @@ html {
 }
 
 body {
-  background-color: #F5EDE2;
+  background-color: #FAF9F6;
   background-color: var(--color-alabaster-linen);
-  color: #48191D;
-  color: var(--color-charcoal-ink);
+  color: #0D1518;
+  color: var(--color-foreground);
   min-height: 100%;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -96,12 +105,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(72,25,29,0.3);
+  background: rgba(3,32,38,0.3);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #48191D;
+  background: #032026;
 }
 
 /* Premium Typography Classes */
@@ -417,10 +426,10 @@ body {
 
 .blog-content-body h2,
 .word-editor-canvas h2 {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
   font-size: 1.85rem;
   font-weight: 700;
-  color: #48191D;
+  color: #032026;
   margin-top: 2.25rem;
   margin-bottom: 1rem;
   line-height: 1.25;
@@ -429,10 +438,10 @@ body {
 
 .blog-content-body h3,
 .word-editor-canvas h3 {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
   font-size: 1.4rem;
   font-weight: 600;
-  color: #3A1216;
+  color: #032026;
   margin-top: 1.75rem;
   margin-bottom: 0.75rem;
   scroll-margin-top: 100px;
@@ -443,7 +452,7 @@ body {
   margin-bottom: 1.25rem;
   font-size: 1.05rem;
   line-height: 1.8;
-  color: #2D1618;
+  color: #0D1518;
 }
 
 .blog-content-body ul,
@@ -464,16 +473,16 @@ body {
 .word-editor-canvas li {
   margin-bottom: 0.5rem;
   line-height: 1.7;
-  color: #374151;
+  color: #0D1518;
 }
 
 .blog-content-body blockquote,
 .word-editor-canvas blockquote {
-  border-left: 4px solid #C9DDF0;
+  border-left: 4px solid #05D4B5;
   padding: 16px 22px;
-  background-color: rgba(201,221,240,0.12);
+  background-color: rgba(5,212,181,0.08);
   font-style: italic;
-  color: #48191D;
+  color: #032026;
   margin: 1.75rem 0;
   border-radius: 6px;
 }
@@ -490,8 +499,8 @@ body {
 
 .blog-content-body table thead tr,
 .word-editor-canvas table thead tr {
-  background-color: #48191D;
-  color: #F5EDE2;
+  background-color: #032026;
+  color: #FAF9F6;
 }
 
 .blog-content-body table th,
@@ -504,7 +513,7 @@ body {
 
 .blog-content-body table tbody tr:nth-child(even),
 .word-editor-canvas table tbody tr:nth-child(even) {
-  background-color: #F5EDE2;
+  background-color: #FAF9F6;
 }
 
 .blog-content-body figure,

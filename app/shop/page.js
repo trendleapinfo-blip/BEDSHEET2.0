@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar  from "../components/Navbar";
 import Footer  from "../components/Footer";
 import ProductCard from "../components/shop/ProductCard";
 import { useShopping } from "../components/shop/ShoppingProvider";
-import { DEMO_PRODUCTS, SHOP_ASSETS } from "../components/shop/data/demoProducts";
+import { STOREFRONT_PRODUCTS, SHOP_ASSETS } from "../components/shop/data/demoProducts";
 import s from "../components/shop/shop.module.css";
 
 /*
@@ -19,7 +20,8 @@ import s from "../components/shop/shop.module.css";
 const COLLECTIONS = [
   { id: "all",     label: "All Bedding"       },
   { id: "anime",   label: "The Anime Edit"    },
-  { id: "classic", label: "The Classic Edit"  },
+  // Classic Edit hidden during single-product launch
+  // { id: "classic", label: "The Classic Edit"  },
 ];
 
 const SORT_OPTIONS = [
@@ -30,7 +32,13 @@ const SORT_OPTIONS = [
 ];
 
 export default function ShopPage() {
-  const { totals } = useShopping();
+  const { openProduct, catalogueProducts } = useShopping();
+
+  // Merge live pricing into storefront products
+  const displayProducts = React.useMemo(() => {
+    if (!catalogueProducts) return STOREFRONT_PRODUCTS;
+    return catalogueProducts.filter((p) => !p.hideFromStorefront);
+  }, [catalogueProducts]);
 
   const [activeCollection, setActiveCollection] = useState("all");
   const [sort, setSort] = useState("featured");
@@ -38,7 +46,7 @@ export default function ShopPage() {
 
   /* ── Filtered + sorted catalogue ── */
   const products = useMemo(() => {
-    let list = DEMO_PRODUCTS.filter((p) =>
+    let list = displayProducts.filter((p) =>
       activeCollection === "all" ? true : p.collection === activeCollection
     );
     if (onlyAvailable) list = list.filter((p) => p.available);
@@ -46,22 +54,26 @@ export default function ShopPage() {
     list = [...list].sort((a, b) => {
       if (sort === "price_asc")  return a.price - b.price;
       if (sort === "price_desc") return b.price - a.price;
-      if (sort === "newest")     return b.isNew - a.isNew;
-      return 0; // featured: original order
+      if (sort === "newest")     return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+      return 0;
     });
 
     return list;
-  }, [activeCollection, sort, onlyAvailable]);
+  }, [displayProducts, activeCollection, sort, onlyAvailable]);
 
   return (
     <div className={s.shop}>
       <Navbar />
+      {/* Suspense boundary required for useSearchParams in Next.js App Router */}
+      <Suspense fallback={null}>
+        <AutoOpenProduct openProduct={openProduct} products={displayProducts} />
+      </Suspense>
 
-      {/* ── Banner ── */}
+      {/* ── Shop banner — using active product image ── */}
       <header className={s.banner} style={{ marginTop: "72px" }}>
         <img
           src={SHOP_ASSETS.banner}
-          alt="ClosetRush bedding collection — premium printed bedsheets"
+          alt="ClosetRush anime bedsheet collection — Luffy series"
           className={s.bannerImg}
           loading="eager"
           decoding="async"
@@ -142,4 +154,19 @@ export default function ShopPage() {
       <Footer />
     </div>
   );
+}
+
+// ── Auto-open product overlay from URL ?open=productId ────────────────────────
+function AutoOpenProduct({ openProduct, products }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const productId = searchParams?.get("open");
+    if (!productId) return;
+    const product = products.find((p) => p.id === productId);
+    if (product) {
+      const t = setTimeout(() => openProduct(product), 300);
+      return () => clearTimeout(t);
+    }
+  }, [searchParams, openProduct, products]);
+  return null;
 }

@@ -106,12 +106,6 @@ function OnboardingForm() {
       return;
     }
 
-    const pinPrefix = pincode.substring(0, 2);
-    if (pinPrefix !== "11" && pinPrefix !== "12" && pinPrefix !== "13" && pinPrefix !== "20") {
-      setError("ClosetRush is active in Delhi (11xxxx), Gurugram Sectors (12xxxx/13xxxx), and Noida NCR (20xxxx).");
-      return;
-    }
-
     setSubmitting(true);
     try {
       const res = await fetch("/api/user/complete-profile", {
@@ -358,30 +352,18 @@ function OnboardingForm() {
             <label className="block text-[10px] font-black uppercase tracking-wider text-charcoal-ink/60 mb-2">
               City
             </label>
-            <select
+            <input
+              type="text"
               required
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full px-4 py-3.5 bg-white border border-charcoal-ink/15 rounded-none text-charcoal-ink focus:outline-none focus:border-linen-gold transition-colors text-xs font-semibold"
-            >
-              <option value="">Select City</option>
-              <option value="Delhi">Delhi</option>
-              <option value="Gurugram">Gurugram</option>
-              <option value="Faridabad">Faridabad</option>
-              <option value="Noida">Noida</option>
-              <option value="Ghaziabad">Ghaziabad</option>
-              <option value="Rohtak">Rohtak</option>
-              <option value="Panipat">Panipat</option>
-              <option value="Sonipat">Sonipat</option>
-              <option value="Karnal">Karnal</option>
-              <option value="Panchkula">Panchkula</option>
-              <option value="Ambala">Ambala</option>
-            </select>
+              placeholder="Your city"
+              className="w-full px-4 py-3.5 bg-white border border-charcoal-ink/15 rounded-none text-charcoal-ink placeholder-charcoal-ink/30 focus:outline-none focus:border-linen-gold transition-colors text-xs"
+            />
           </div>
           <div>
             <label className="block text-[10px] font-black uppercase tracking-wider text-charcoal-ink/60 mb-2">
               Pincode
-              <span className="ml-2 text-rose-500 font-bold normal-case tracking-normal">Serving Delhi & Haryana only</span>
             </label>
             <input
               type="text"

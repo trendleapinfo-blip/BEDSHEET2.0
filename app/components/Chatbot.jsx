@@ -12,13 +12,13 @@ import {
 
 /* V4 palette tokens (inline — Chatbot is a portal-rendered fixed overlay) */
 const C = {
-  ox:      "#48191D",   // Oxblood
-  cream:   "#F5EDE2",   // Warm Cream
-  powder:  "#C9DDF0",   // Powder Blue
-  muted:   "#A3BED8",   // Muted Blue
-  oxBg:    "#3A1216",   // Oxblood dark
+  ox:      "#032026",   // Oxblood
+  cream:   "#FAF9F6",   // Warm Cream
+  powder:  "#05D4B5",   // Powder Blue
+  muted:   "#04BCA0",   // Muted Blue
+  oxBg:    "#021519",   // Oxblood dark
   creamBg: "#FAF8F5",   // near-white warm surface
-  border:  "rgba(72,25,29,0.12)",
+  border:  "rgba(3,32,38,0.12)",
 };
 
 const SUGGESTIONS = [
@@ -109,7 +109,7 @@ export default function Chatbot() {
     );
     escaped = escaped.replace(
       /`(.*?)`/g,
-      `<code style="background:rgba(72,25,29,0.07);padding:0.1rem 0.3rem;font-size:0.75rem;border:1px solid ${C.border};font-family:monospace;color:${C.ox}">$1</code>`
+      `<code style="background:rgba(3,32,38,0.07);padding:0.1rem 0.3rem;font-size:0.75rem;border:1px solid ${C.border};font-family:monospace;color:${C.ox}">$1</code>`
     );
 
     const lines = escaped.split("\n");
@@ -155,7 +155,7 @@ export default function Chatbot() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 8px 24px rgba(72,25,29,0.35)",
+            boxShadow: "0 8px 24px rgba(3,32,38,0.35)",
             transition: "background 200ms ease, transform 200ms ease",
           }}
           onMouseEnter={(e) => {
@@ -200,7 +200,7 @@ export default function Chatbot() {
             height: "min(90vh, 600px)",
             background: C.creamBg,
             border: `1px solid ${C.border}`,
-            boxShadow: "0 24px 64px rgba(72,25,29,0.22)",
+            boxShadow: "0 24px 64px rgba(3,32,38,0.22)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -215,7 +215,7 @@ export default function Chatbot() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderBottom: `1px solid rgba(245,237,226,0.12)`,
+              borderBottom: `1px solid rgba(250,249,246,0.12)`,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -224,8 +224,8 @@ export default function Chatbot() {
                   position: "relative",
                   width: 40,
                   height: 40,
-                  background: "rgba(201,221,240,0.12)",
-                  border: `1px solid rgba(201,221,240,0.3)`,
+                  background: "rgba(5,212,181,0.12)",
+                  border: `1px solid rgba(5,212,181,0.3)`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -264,7 +264,7 @@ export default function Chatbot() {
                 <p
                   style={{
                     fontSize: "0.625rem",
-                    color: "rgba(201,221,240,0.7)",
+                    color: "rgba(5,212,181,0.7)",
                     fontWeight: 600,
                     margin: 0,
                     display: "flex",
@@ -283,14 +283,14 @@ export default function Chatbot() {
               style={{
                 background: "transparent",
                 border: "none",
-                color: "rgba(245,237,226,0.5)",
+                color: "rgba(250,249,246,0.5)",
                 cursor: "pointer",
                 padding: "0.375rem",
                 display: "flex",
                 transition: "color 150ms ease",
               }}
               onMouseEnter={(e) => { e.currentTarget.style.color = C.cream; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = "rgba(245,237,226,0.5)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = "rgba(250,249,246,0.5)"; }}
             >
               <X size={18} />
             </button>
@@ -321,10 +321,10 @@ export default function Chatbot() {
                     style={{
                       maxWidth: "85%",
                       padding: "0.75rem 0.875rem",
-                      background: isAssistant ? "#F5EDE2" : C.ox,
+                      background: isAssistant ? "#FAF9F6" : C.ox,
                       color: isAssistant ? C.ox : C.cream,
                       border: isAssistant ? `1px solid ${C.border}` : "none",
-                      boxShadow: isAssistant ? "0 1px 4px rgba(72,25,29,0.08)" : "0 2px 8px rgba(72,25,29,0.2)",
+                      boxShadow: isAssistant ? "0 1px 4px rgba(3,32,38,0.08)" : "0 2px 8px rgba(3,32,38,0.2)",
                     }}
                   >
                     {isAssistant ? (
@@ -344,12 +344,12 @@ export default function Chatbot() {
                 <div
                   style={{
                     padding: "0.75rem 0.875rem",
-                    background: "#F5EDE2",
+                    background: "#FAF9F6",
                     border: `1px solid ${C.border}`,
                     display: "flex",
                     alignItems: "center",
                     gap: "0.5rem",
-                    color: "rgba(72,25,29,0.5)",
+                    color: "rgba(3,32,38,0.5)",
                   }}
                 >
                   <Loader2 size={14} style={{ animation: "spin 1s linear infinite", color: C.ox }} />
@@ -403,7 +403,7 @@ export default function Chatbot() {
               style={{
                 padding: "0.5rem 1rem",
                 borderTop: `1px solid ${C.border}`,
-                background: "rgba(245,237,226,0.5)",
+                background: "rgba(250,249,246,0.5)",
                 display: "flex",
                 flexWrap: "wrap",
                 gap: "0.375rem",
@@ -417,7 +417,7 @@ export default function Chatbot() {
                     padding: "0.25rem 0.625rem",
                     fontSize: "0.625rem",
                     fontWeight: 700,
-                    color: "rgba(72,25,29,0.6)",
+                    color: "rgba(3,32,38,0.6)",
                     background: "#fff",
                     border: `1px solid ${C.border}`,
                     cursor: "pointer",
@@ -430,7 +430,7 @@ export default function Chatbot() {
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = C.border;
-                    e.currentTarget.style.color = "rgba(72,25,29,0.6)";
+                    e.currentTarget.style.color = "rgba(3,32,38,0.6)";
                   }}
                 >
                   {suggestion}

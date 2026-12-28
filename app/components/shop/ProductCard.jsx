@@ -6,17 +6,26 @@ import s from "./shop.module.css";
 export default function ProductCard({ product }) {
   const { openProduct, openQuickShop } = useShopping();
   const isAnime = product.collection === "anime";
+  const soon = Boolean(product.isComingSoon);
+  const canBuy = !soon && product.available === true && Number.isFinite(product.price) && product.price > 0;
+  const view = () => { if (canBuy) openProduct(product); };
 
   return (
     <article className={s.card}>
       {/* Images */}
       <div
         className={s.cardImgWrap}
-        onClick={() => openProduct(product)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => e.key === "Enter" && openProduct(product)}
-        aria-label={`View details for ${product.name}`}
+        onClick={view}
+        role={canBuy ? "button" : undefined}
+        tabIndex={canBuy ? 0 : undefined}
+        style={{ cursor: canBuy ? "pointer" : "default" }}
+        onKeyDown={(e) => {
+          if (canBuy && e.target === e.currentTarget && ["Enter", " "].includes(e.key)) {
+            e.preventDefault();
+            view();
+          }
+        }}
+        aria-label={canBuy ? "View details for " + product.name : undefined}
       >
         <img src={product.images[0]} alt={product.name} className={s.cardImg} loading="lazy" decoding="async" />
         {product.images[1] && (
@@ -31,28 +40,28 @@ export default function ProductCard({ product }) {
         )}
 
         {/* Quick Shop */}
-        <button
+        {canBuy && <button type="button"
           className={s.cardQuickShop}
           onClick={(e) => { e.stopPropagation(); openQuickShop(product); }}
           aria-label={`Quick shop ${product.name}`}
         >
           Quick Shop
-        </button>
+        </button>}
       </div>
 
       {/* Text */}
       <div
         className={s.cardBody}
-        onClick={() => openProduct(product)}
-        style={{ cursor: "pointer" }}
+        onClick={view}
+        style={{ cursor: canBuy ? "pointer" : "default" }}
       >
         <span className={isAnime ? s.cardAnimeCollection : s.cardCollection}>
           {product.collectionLabel}
         </span>
         <span className={s.cardName}>{product.name}</span>
         <div className={s.cardPriceRow}>
-          {product.isComingSoon ? (
-            <span className={s.cardComingSoon}>Available soon</span>
+          {!canBuy ? (
+            <span className={s.cardComingSoon}>{soon ? "Available soon" : "Currently unavailable"}</span>
           ) : (
             <>
               <span className={s.cardPrice}>₹{product.price.toLocaleString("en-IN")}</span>

@@ -80,7 +80,7 @@ export default function CollectionSection() {
                 <div style={{
                   padding: "2.5rem",
                   textAlign: "center",
-                  color: "rgba(72,25,29,0.4)",
+                  color: "rgba(3,32,38,0.4)",
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.9375rem",
                   background: "#EDE5D8"

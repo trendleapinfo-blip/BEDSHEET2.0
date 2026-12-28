@@ -2,54 +2,24 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Script from "next/script";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-
-import { 
-  ShieldCheck, 
-  Leaf, 
-  Sparkles, 
-  Clock, 
-  Heart, 
-  RefreshCw, 
-  Truck, 
-  Star,
-  Package,
+import {
   ArrowRight,
-  Smile,
-  Thermometer,
-  Microscope,
-  Eye,
-  CheckCircle2,
-  AlertCircle,
-  Zap,
-  Coffee,
-  Building,
-  Bed,
-  Award,
-  ExternalLink,
-  BookOpen
+  Feather,
+  Sparkles,
+  Heart,
 } from "lucide-react";
 
 export default function AboutPage() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Interactive State 1: Clean vs Hygienic toggle
-  const [hygieneView, setHygieneView] = useState("hygienic"); // "clean" | "hygienic"
-
-  // Interactive State 2: Science Insights tab
-  const [activeInsight, setActiveInsight] = useState(0);
-
-  // Interactive State 3: Persona tab selector
-  const [selectedPersona, setSelectedPersona] = useState(0);
-
-  // Fetch session
   useEffect(() => {
     const fetchSession = async () => {
       try {
         const res = await fetch("/api/auth/me");
+
         if (res.ok) {
           const data = await res.json();
           if (data.authenticated) {
@@ -62,30 +32,16 @@ export default function AboutPage() {
         setLoading(false);
       }
     };
+
     fetchSession();
   }, []);
 
-  // GSAP script loading states
-  const [gsapReady, setGsapReady] = useState(false);
-
-  useEffect(() => {
-    if (!gsapReady) return;
-
-    if (typeof window !== "undefined" && window.gsap) {
-      const gsap = window.gsap;
-      gsap.from(".gsap-about-hero", {
-        y: 40,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.15,
-        ease: "power3.out"
-      });
-    }
-  }, [gsapReady]);
-
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
       if (res.ok) {
         setUser(null);
         window.location.reload();
@@ -95,584 +51,287 @@ export default function AboutPage() {
     }
   };
 
-  const scienceInsights = [
+  const values = [
     {
-      id: "sweat",
-      icon: Thermometer,
-      title: "Nightly Sweat & Body Oils",
-      badge: "Shedding & Moisture",
-      desc: "Our bodies naturally release sweat, oils, dead skin cells, saliva, and hair onto our bedsheets every single night, creating moisture traps within cotton fibers.",
-      stat: "500 Million",
-      statLabel: "Dead skin cells shed every night"
+      icon: Feather,
+      title: "Everyday Comfort",
+      description:
+        "Bedding designed to make everyday moments feel a little more comfortable.",
     },
     {
-      id: "mites",
-      icon: Microscope,
-      title: "Microscopic Dust Mites",
-      badge: "Allergy Triggers",
-      desc: "House dust mites thrive in warm bedding environments. They feed on shed skin cells and are among the most common indoor triggers for morning allergies and sneezing.",
-      stat: "Invisible",
-      statLabel: "To the naked eye"
-    },
-    {
-      id: "bacteria",
-      icon: AlertCircle,
-      title: "Bacteria & Fungal Growth",
-      badge: "Microbial Accumulation",
-      desc: "Unwashed bedding accumulates microbial cultures and fungal spores over time. A bedsheet can smell fresh on the surface while hosting millions of active microbes.",
-      stat: "99.9%",
-      statLabel: "Neutralized via 60°C UV-C sanitization"
-    },
-    {
-      id: "acne",
       icon: Sparkles,
-      title: "Skin Breakouts & Acne",
-      badge: "Dermatologist Insight",
-      desc: "Dermatologists recommend maintaining clean bedding as an essential step in acne prevention and skincare routines, especially for sensitive skin types.",
-      stat: "100%",
-      statLabel: "Recommended bedding hygiene"
-    }
-  ];
-
-  const researchPapers = [
-    {
-      title: "Fungal contamination of bedding: A prospective study of fungal spores",
-      journal: "NCBI / PubMed • Journal of Allergy & Clinical Immunology",
-      pmid: "PMID: 16387597",
-      finding: "Investigates fungal bio-burden and microbial spore survival in standard household pillows and bedding, proving severe accumulation without thermal washing.",
-      link: "https://pubmed.ncbi.nlm.nih.gov/16387597/",
-      category: "Microbiology"
+      title: "Individuality",
+      description:
+        "Express your personality through designs that feel unmistakably yours.",
     },
     {
-      title: "House Dust Mites and Their Allergens in Bedding and Indoor Environments",
-      journal: "NCBI / PubMed • Current Allergy & Asthma Reports",
-      pmid: "PMID: 22821262",
-      finding: "Demonstrates how bedding serves as a primary reservoir for dust mite allergens, emphasizing 60°C+ thermal washing or professional UV sterilization.",
-      link: "https://pubmed.ncbi.nlm.nih.gov/22821262/",
-      category: "Allergy & Asthma"
-    },
-    {
-      title: "Role of Cutibacterium acnes and Environmental Factors in Acne Vulgaris",
-      journal: "NCBI PMC • Journal of Clinical & Aesthetic Dermatology",
-      pmid: "PMC: 5986265",
-      finding: "Clinical research connecting pillowcase friction, sebum accumulation, and bacterial transference directly to facial acne breakouts and skin inflammation.",
-      link: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5986265/",
-      category: "Dermatology"
-    },
-    {
-      title: "Clinical Recommendations for Bedding Sanitation & Washing Frequency",
-      journal: "National Sleep Foundation & Clinical Hygiene Advisory Board",
-      pmid: "Clinical Guidelines",
-      finding: "Official medical recommendations calling for weekly high-heat laundering or UV-C disinfection to prevent microscopic pathogen build-up.",
-      link: "https://www.sleepfoundation.org/bedding-information/how-often-should-you-wash-your-sheets",
-      category: "Sleep Medicine"
-    }
-  ];
-
-  const personas = [
-    {
-      role: "Students",
-      icon: Coffee,
-      problem: "Busy with 80-hour academic schedules, exams, and fighting over shared hostel washing setups.",
-      solution: "Fresh vacuum-sealed sheets delivered to room doorstep without touch."
-    },
-    {
-      role: "Working Professionals",
-      icon: Clock,
-      problem: "Exhausted after long workdays, returning home only to spend weekends doing heavy bedding laundry.",
-      solution: "Zero-effort automated swaps so weekends are spent resting, not doing laundry."
-    },
-    {
-      role: "PG Residents",
-      icon: Building,
-      problem: "Struggling with humid Bangalore monsoons, damp smelly sheets, and crowded drying lines.",
-      solution: "Clean, ironed, UV-sterilized organic cotton sheets on autopilot."
-    },
-    {
-      role: "Busy Families",
       icon: Heart,
-      problem: "Managing multiple beds, heavy duvets, and washing schedules for the entire household.",
-      solution: "One simple subscription covering all beds with regular fresh swaps."
-    }
+      title: "Thoughtful Design",
+      description:
+        "Bringing together style, simplicity and everyday practicality.",
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5EDE2] text-[#48191D] font-sans antialiased flex flex-col justify-between" id="about-page">
-      {/* Navigation */}
-      <Navbar user={user} loading={loading} handleLogout={handleLogout} />
+    <div
+      id="about-page"
+      className="min-h-screen bg-[#032026] text-[#FAF9F6]"
+    >
+      <Navbar
+        user={user}
+        loading={loading}
+        handleLogout={handleLogout}
+      />
 
-      {/* Main Content */}
-      <main className="flex-grow pt-28 md:pt-36">
-        
-        {/* ========================================================================= */}
-        {/* SECTION 1 [DARK NAVY]: HERO STORY ORIGIN */}
-        {/* ========================================================================= */}
-        <section className="relative w-full bg-[#48191D] text-white py-12 md:py-24 overflow-hidden border-b border-white/5">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#C9DDF0]/5 rounded-full blur-[150px] pointer-events-none" />
-          
-          <div className="relative z-10 max-w-[1380px] mx-auto px-5 sm:px-12 text-center space-y-4 sm:space-y-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[#C9DDF0]/10 border border-[#C9DDF0]/20 shadow-[0_0_20px_rgba(5,212,181,0.15)] gsap-about-hero">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C9DDF0]" />
-              <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.25em] text-[#C9DDF0]">
-                Our Origin Story & Vision
-              </span>
-            </div>
+      <main>
+        {/* 01 — HERO */}
+        <section className="bg-[#032026] pt-40 pb-24 md:pt-48 md:pb-32">
+          <div className="max-w-[1380px] mx-auto px-6 md:px-16">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
 
-            <h1 className="text-3xl sm:text-7xl font-serif font-bold text-white tracking-tight leading-tight gsap-about-hero max-w-5xl mx-auto">
-              It started with <br className="hidden sm:block" />
-              <span className="bg-gradient-to-r from-[#C9DDF0] via-[#A3BED8] to-white bg-clip-text text-transparent italic font-normal">
-                one common problem: Acne.
-              </span>
-            </h1>
+              <div className="space-y-8">
+                <p className="text-[#05D4B5] text-xs font-bold tracking-[0.25em] uppercase">
+                  The ClosetRush Story
+                </p>
 
-            <p className="text-gray-300 max-w-3xl mx-auto text-xs sm:text-xl leading-relaxed font-light gsap-about-hero">
-              Closetrush wasn't born from a boardroom presentation or a slick business idea. It started when frequent skin breakouts led to an unexpected dermatologist question that changed everything.
-            </p>
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* SECTION 2 [LIGHT ALABASTER]: INTERACTIVE DERMATOLOGIST REVELATION */}
-        {/* ========================================================================= */}
-        <section className="py-12 sm:py-24 bg-[#F5EDE2] text-[#48191D] border-b border-[#48191D]/10 relative overflow-hidden">
-          <div className="max-w-[1380px] mx-auto px-5 sm:px-12 relative z-10 space-y-8 sm:space-y-16">
-            
-            {/* Story Split Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-              
-              {/* Left Column: The Dermatologist Conversation */}
-              <div className="lg:col-span-7 space-y-4 sm:space-y-8">
-                <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.2em] text-[#48191D] bg-[#48191D]/5 px-3 py-1 rounded-full border border-[#48191D]/10 inline-block">
-                  01. The Doctor's Question
-                </span>
-                <h2 className="font-serif text-2xl sm:text-5xl font-medium text-[#48191D] leading-tight">
-                  “A clean-looking bedsheet isn't always a hygienic bedsheet.”
-                </h2>
-                
-                <div className="border-l-[3px] border-[#48191D] pl-4 sm:pl-6 space-y-3 sm:space-y-5">
-                  <p className="text-xs sm:text-lg text-gray-700 leading-relaxed font-light">
-                    Like most people experiencing sudden skin breakouts, I blamed skincare products, diet, stress—everything except my bedsheet.
-                  </p>
-                  <p className="text-xs sm:text-lg text-gray-700 leading-relaxed font-light">
-                    When the dermatologist asked how often I change my bedsheet, I confidently replied, <span className="italic font-serif text-[#48191D] font-bold">“It's clean.”</span>
-                  </p>
-                  <p className="text-xs sm:text-lg text-gray-700 leading-relaxed font-light">
-                    The doctor smiled and explained that a bedsheet can look spotless on the surface while carrying microscopic bacteria underneath. That single lightbulb moment raised the question: <strong className="text-[#48191D] font-semibold">What's the difference between clean and hygienic?</strong>
-                  </p>
-                </div>
-              </div>
-
-              {/* Right Column: Interactive Clean vs Hygienic Card */}
-              <div className="lg:col-span-5 space-y-4 sm:space-y-6">
-                <div className="bg-white border border-[#48191D]/10 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] shadow-2xl space-y-4 sm:space-y-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#48191D]">Interactive View</span>
-                    <span className="text-[9px] sm:text-[10px] bg-[#48191D]/5 text-[#48191D] border border-[#48191D]/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-mono font-bold uppercase">Click tab to compare</span>
-                  </div>
-
-                  {/* Toggle Pills */}
-                  <div className="grid grid-cols-2 p-1 bg-gray-100 border border-gray-200 rounded-xl sm:rounded-2xl">
-                    <button
-                      type="button"
-                      onClick={() => setHygieneView("clean")}
-                      className={`py-2 sm:py-3 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest rounded-lg sm:rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer ${
-                        hygieneView === "clean" 
-                          ? "bg-[#C9DDF0] text-[#48191D] shadow-md border border-[#A3BED8]" 
-                          : "text-gray-500 hover:text-[#48191D]"
-                      }`}
-                    >
-                      <Eye className="w-3.5 h-3.5" /> Clean (Visible)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHygieneView("hygienic")}
-                      className={`py-2 sm:py-3 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest rounded-lg sm:rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer ${
-                        hygieneView === "hygienic" 
-                          ? "bg-[#48191D] text-[#C9DDF0] shadow-lg shadow-[#48191D]/20 scale-105" 
-                          : "text-gray-500 hover:text-[#48191D]"
-                      }`}
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#C9DDF0]" /> Hygienic (Science)
-                    </button>
-                  </div>
-
-                  {/* Dynamic Interactive Card Output */}
-                  {hygieneView === "clean" ? (
-                    <div className="p-4 sm:p-6 bg-[#F5EDE2] border border-[#48191D]/15 rounded-xl sm:rounded-2xl space-y-3 sm:space-y-4 animate-fade-in text-[#48191D]">
-                      <div className="flex items-center gap-2 text-[#48191D] font-bold text-[10px] sm:text-xs uppercase tracking-widest">
-                        <Eye className="w-3.5 h-3.5" /> What We See (Surface Level)
-                      </div>
-                      <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-[#48191D] font-light">
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#48191D] shrink-0" />
-                          <span>Appears white and un-stained</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#48191D] shrink-0" />
-                          <span>Smells fresh from detergent perfume</span>
-                        </li>
-                        <li className="flex items-center gap-2 text-rose-700 font-medium">
-                          <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                          <span>Still harbors unseen body oils & dust mites</span>
-                        </li>
-                      </ul>
-                    </div>
-                  ) : (
-                    <div className="p-4 sm:p-6 bg-[#F5EDE2] border border-[#48191D]/15 rounded-xl sm:rounded-2xl space-y-3 sm:space-y-4 animate-fade-in text-[#48191D]">
-                      <div className="flex items-center gap-2 text-[#48191D] font-bold text-[10px] sm:text-xs uppercase tracking-widest">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#C9DDF0]" /> What We Don't See (Microbial Level)
-                      </div>
-                      <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-[#48191D] font-light">
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C9DDF0] shrink-0" />
-                          <span>60°C Hot-water washed to dissolve cosmetics</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C9DDF0] shrink-0" />
-                          <span>Sterilized via UV-C light fields (99.9% sterile)</span>
-                        </li>
-                        <li className="flex items-center gap-2 text-[#48191D] font-semibold">
-                          <Sparkles className="w-3.5 h-3.5 text-[#C9DDF0] shrink-0" />
-                          <span>Zero allergens, dust mites, or skin irritation triggers</span>
-                        </li>
-                      </ul>
-                    </div>
-                  )}
-
-                  <div className="pt-3 sm:pt-4 border-t border-gray-100 text-center">
-                    <p className="text-[11px] sm:text-xs font-serif italic text-gray-500">
-                      “Clean is what we see. Hygiene is what we don't.”
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* SECTION 3 [DARK NAVY]: RESEARCH & INSIGHTS (Science Behind Sleep) */}
-        {/* ========================================================================= */}
-        <section className="py-12 sm:py-28 bg-[#48191D] text-white border-b border-white/5 relative">
-          <div className="max-w-[1380px] mx-auto px-5 sm:px-12 space-y-8 sm:space-y-16">
-            
-            <div className="text-center max-w-3xl mx-auto space-y-2 sm:space-y-4">
-              <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.25em] text-[#C9DDF0]">
-                02. Research & Insights
-              </span>
-              <h2 className="font-serif text-2xl sm:text-5xl font-medium text-white leading-tight">
-                The Science Behind Better Sleep
-              </h2>
-              <p className="text-gray-300 text-xs sm:text-base font-light leading-relaxed">
-                Reading medical studies, dermatology journals, and health organization reports revealed why bedding maintenance isn't just about comfort—it's essential health.
-              </p>
-            </div>
-
-            {/* Interactive Science Tab Cards - 2 Column Compact Grid on Mobile */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {scienceInsights.map((insight, idx) => {
-                const IconComp = insight.icon;
-                const isSelected = activeInsight === idx;
-                return (
-                  <div
-                    key={insight.id}
-                    onClick={() => setActiveInsight(idx)}
-                    className={`p-4 sm:p-8 rounded-2xl sm:rounded-[32px] border transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-3 sm:space-y-6 ${
-                      isSelected
-                        ? "bg-gradient-to-b from-[#C9DDF0]/15 to-white/5 border-[#C9DDF0]/40 shadow-xl shadow-[#C9DDF0]/10 scale-[1.02]"
-                        : "bg-white/5 border-white/10 hover:border-white/20 hover:bg-white/10"
-                    }`}
-                  >
-                    <div className="space-y-3">
-                      <div className={`w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all ${
-                        isSelected ? "bg-[#C9DDF0] text-[#48191D] shadow-md" : "bg-white/10 text-[#C9DDF0]"
-                      }`}>
-                        <IconComp className="w-5 h-5 sm:w-7 sm:h-7" />
-                      </div>
-
-                      <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#C9DDF0] bg-[#C9DDF0]/10 px-2 py-0.5 rounded-full border border-[#C9DDF0]/20 inline-block">
-                        {insight.badge}
-                      </span>
-
-                      <h3 className="font-serif text-sm sm:text-2xl font-bold text-white leading-snug">
-                        {insight.title}
-                      </h3>
-
-                      <p className="text-[11px] sm:text-sm text-gray-300 font-light leading-relaxed">
-                        {insight.desc}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-white/10">
-                      <span className="text-base sm:text-2xl font-serif font-bold text-white block">{insight.stat}</span>
-                      <span className="text-[9px] font-mono font-medium text-gray-400 uppercase tracking-wider block mt-0.5">{insight.statLabel}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* PEER-REVIEWED RESEARCH PAPERS SECTION */}
-            <div className="pt-8 sm:pt-16 space-y-6 sm:space-y-12 border-t border-white/10">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 sm:gap-4">
-                <div className="space-y-1 sm:space-y-2">
-                  <span className="text-[10px] sm:text-xs font-mono font-bold text-[#C9DDF0] uppercase tracking-widest flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-[#C9DDF0]" /> Verified Clinical Citations
+                <h1
+                  className="text-5xl md:text-7xl lg:text-8xl leading-[1.05] font-medium"
+                  style={{
+                    fontFamily: "'Cormorant Garamond', Georgia, serif",
+                  }}
+                >
+                  Bedding without
+                  <br />
+                  <span className="text-[#05D4B5] italic">
+                    the boring.
                   </span>
-                  <h3 className="font-serif text-xl sm:text-4xl text-white font-bold">
-                    Peer-Reviewed Medical Research
-                  </h3>
-                </div>
-                <p className="text-[10px] sm:text-xs text-gray-400 font-mono font-medium">
-                  Verified index from PubMed, NCBI & Medical Journals
+                </h1>
+
+                <p className="text-[#FAF9F6]/75 text-base md:text-lg leading-relaxed max-w-lg">
+                  Your room is an extension of who you are.
+                  Why should your bedding be any different?
+                  At ClosetRush, we bring comfort and
+                  personality together.
                 </p>
+
+                <Link
+                  href="/shop"
+                  className="inline-flex items-center gap-4 bg-[#05D4B5] text-[#032026] px-8 py-4 font-bold hover:bg-[#FAF9F6] transition-colors"
+                >
+                  Explore Collection
+                  <ArrowRight size={18} />
+                </Link>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                {researchPapers.map((paper, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-white/5 border border-white/10 p-4 sm:p-8 rounded-2xl sm:rounded-[32px] space-y-3 sm:space-y-6 hover:border-[#C9DDF0]/40 transition-all duration-300 flex flex-col justify-between group"
-                  >
-                    <div className="space-y-2 sm:space-y-4">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[8px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-[#C9DDF0] bg-[#C9DDF0]/10 px-2 py-0.5 rounded-full border border-[#C9DDF0]/20 truncate">
-                          {paper.category}
-                        </span>
-                        <span className="text-[8px] sm:text-[10px] font-mono text-gray-400 font-bold shrink-0">{paper.pmid}</span>
-                      </div>
+              <img
+                src="/hero_bedding.png"
+                alt="ClosetRush bedding collection"
+                className="w-full aspect-[4/5] object-cover"
+              />
 
-                      <h4 className="font-serif text-xs sm:text-xl font-bold text-white group-hover:text-[#C9DDF0] transition-colors leading-snug">
-                        {paper.title}
-                      </h4>
-
-                      <p className="text-[9px] sm:text-xs font-mono text-gray-400 font-medium truncate">
-                        {paper.journal}
-                      </p>
-
-                      <p className="text-[10px] sm:text-sm text-gray-300 font-light leading-relaxed bg-black/30 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-white/5">
-                        <strong className="text-[#C9DDF0] font-bold block mb-0.5">Key Finding:</strong>
-                        {paper.finding}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-white/10">
-                      <a
-                        href={paper.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#C9DDF0] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <span>Paper Link</span>
-                        <ExternalLink className="w-3 h-3 text-[#C9DDF0]" />
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* SECTION 4 [LIGHT ALABASTER]: REAL WORLD FRICTION (Target Personas) */}
-        {/* ========================================================================= */}
-        <section className="py-12 sm:py-24 bg-[#F5EDE2] text-[#48191D] border-b border-[#48191D]/10 relative">
-          <div className="max-w-[1380px] mx-auto px-5 sm:px-12 space-y-8 sm:space-y-16">
-            
-            <div className="text-center max-w-3xl mx-auto space-y-2 sm:space-y-4">
-              <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.2em] text-gray-500">
-                03. Real World Friction
-              </span>
-              <h2 className="font-serif text-2xl sm:text-5xl font-medium text-[#48191D] leading-tight">
-                “Everyone wanted fresh sheets. Very few had time.”
-              </h2>
-              <p className="text-gray-600 text-xs sm:text-base font-light leading-relaxed">
-                As a student living away from home, I realized changing sheets wasn't difficult because people were careless. It was difficult because life was already busy.
-              </p>
-            </div>
-
-            {/* Interactive Personas Grid - 2 Column Compact Grid on Mobile */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {personas.map((p, idx) => {
-                const IconC = p.icon;
-                const isActive = selectedPersona === idx;
-                return (
-                  <div
-                    key={p.role}
-                    onClick={() => setSelectedPersona(idx)}
-                    className={`p-4 sm:p-8 rounded-2xl sm:rounded-[32px] border transition-all duration-300 cursor-pointer space-y-3 sm:space-y-6 flex flex-col justify-between ${
-                      isActive
-                        ? "bg-[#F5EDE2]/80 border-2 border-[#C9DDF0] shadow-xl shadow-[#C9DDF0]/10 text-[#48191D]"
-                        : "bg-white border-[#48191D]/10 text-[#48191D] hover:border-[#C9DDF0] shadow-sm"
-                    }`}
-                  >
-                    <div className="space-y-2 sm:space-y-4">
-                      <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#48191D] text-[#C9DDF0] flex items-center justify-center shadow-md">
-                        <IconC className="w-4 h-4 sm:w-6 sm:h-6" />
-                      </div>
-                      <h3 className="font-serif text-sm sm:text-2xl font-bold text-[#48191D]">{p.role}</h3>
-                      <p className="text-[11px] sm:text-xs text-gray-600 leading-relaxed font-light">
-                        <strong className="text-rose-600 block mb-0.5 font-bold">Friction:</strong>
-                        {p.problem}
-                      </p>
-                    </div>
-
-                    <div className="p-2.5 sm:p-4 bg-[#48191D]/5 border border-[#48191D]/10 rounded-xl sm:rounded-2xl space-y-0.5">
-                      <span className="text-[8px] sm:text-[9px] font-mono font-bold text-[#48191D] uppercase tracking-widest block">ClosetRush Fix</span>
-                      <p className="text-[11px] sm:text-xs text-[#48191D] font-semibold">{p.solution}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Crucial Insight Highlight Box */}
-            <div className="p-5 sm:p-12 bg-gradient-to-r from-[#F5EDE2] via-[#C9DDF0]/15 to-[#F5EDE2] border border-[#48191D]/12 rounded-2xl sm:rounded-[32px] text-center max-w-4xl mx-auto space-y-2 sm:space-y-4 backdrop-blur-xl shadow-sm">
-              <span className="text-[10px] sm:text-xs font-mono font-bold text-[#48191D] uppercase tracking-widest">The Core Realization</span>
-              <h3 className="font-serif text-lg sm:text-4xl text-[#48191D] font-medium italic">
-                “The problem wasn't awareness. The problem was convenience.”
-              </h3>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* SECTION 5 [DARK NAVY]: WHY CLOSETRUSH EXISTS (The Solution) */}
-        {/* ========================================================================= */}
-        <section className="py-12 sm:py-28 bg-[#48191D] text-white border-b border-white/5 relative">
-          <div className="max-w-[1380px] mx-auto px-5 sm:px-12 space-y-8 sm:space-y-16">
-            <div className="text-center max-w-3xl mx-auto space-y-2 sm:space-y-4">
-              <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.2em] text-[#C9DDF0]">
-                04. The Solution
-              </span>
-              <h2 className="font-serif text-2xl sm:text-5xl font-medium text-white leading-tight">
-                That's Why Closetrush Exists
-              </h2>
-              <p className="text-gray-300 text-xs sm:text-base font-light leading-relaxed">
-                We built a simple subscription service to remove the effort from bedding hygiene—delivering fresh, sanitized linens right to your doorstep.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8">
-              <div className="bg-white/5 border border-white/10 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] space-y-3 sm:space-y-6 hover:border-[#C9DDF0]/30 transition-all duration-300">
-                <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#C9DDF0]/20 border border-[#C9DDF0]/40 text-[#C9DDF0] flex items-center justify-center">
-                  <Thermometer className="w-5 h-5 sm:w-7 sm:h-7" />
-                </div>
-                <h3 className="font-serif text-lg sm:text-2xl font-bold text-white">Clinical Sanitization</h3>
-                <p className="text-xs sm:text-sm text-gray-300 font-light leading-relaxed">
-                  60°C hot-water washing dissolves grease and cosmetic residue, followed by high-frequency UV-C sterilizers destroying 99.9% of bacteria.
-                </p>
-              </div>
-
-              <div className="bg-white/5 border border-white/10 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] space-y-3 sm:space-y-6 hover:border-[#C9DDF0]/30 transition-all duration-300">
-                <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#C9DDF0]/20 border border-[#C9DDF0]/40 text-[#C9DDF0] flex items-center justify-center">
-                  <Truck className="w-5 h-5 sm:w-7 sm:h-7" />
-                </div>
-                <h3 className="font-serif text-lg sm:text-2xl font-bold text-white">Doorstep Swap Loops</h3>
-                <p className="text-xs sm:text-sm text-gray-300 font-light leading-relaxed">
-                  We handle delivery, collection, washing, and ironing. You simply receive vacuum-sealed fresh bundles on your preferred schedule.
-                </p>
-              </div>
-
-              <div className="bg-white/5 border border-white/10 p-5 sm:p-8 rounded-2xl sm:rounded-[32px] space-y-3 sm:space-y-6 hover:border-[#C9DDF0]/30 transition-all duration-300">
-                <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#C9DDF0]/20 border border-[#C9DDF0]/40 text-[#C9DDF0] flex items-center justify-center">
-                  <Smile className="w-5 h-5 sm:w-7 sm:h-7" />
-                </div>
-                <h3 className="font-serif text-lg sm:text-2xl font-bold text-white">Zero Laundry Hassle</h3>
-                <p className="text-xs sm:text-sm text-gray-300 font-light leading-relaxed">
-                  No waiting for sheets to dry during monsoons, no storing extra sets, no fighting over washing machines. Just clean sheets on autopilot.
-                </p>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* SECTION 6 [LIGHT ALABASTER]: MISSION & VISION CARDS */}
-        {/* ========================================================================= */}
-        <section className="py-12 sm:py-24 bg-[#F5EDE2] text-[#48191D] border-b border-[#48191D]/10">
-          <div className="max-w-[1380px] mx-auto px-5 sm:px-12 grid grid-cols-2 gap-3 sm:gap-8">
-            
-            {/* Mission Card */}
-            <div className="bg-white border border-[#48191D]/10 p-5 sm:p-12 rounded-2xl sm:rounded-[36px] shadow-xl space-y-3 sm:space-y-6 hover:border-[#C9DDF0] transition-colors duration-300">
-              <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#48191D] text-[#C9DDF0] flex items-center justify-center font-bold shadow-md">
-                <Award className="w-5 h-5 sm:w-7 sm:h-7" />
-              </div>
-              <span className="text-[9px] sm:text-xs font-mono font-extrabold uppercase tracking-widest text-[#48191D] block">Our Mission</span>
-              <h3 className="font-serif text-sm sm:text-3xl font-bold text-[#48191D] leading-tight">
-                Simple, Affordable, Accessible Hygiene.
-              </h3>
-              <p className="text-xs sm:text-base text-gray-600 font-light leading-relaxed">
-                To make bedding hygiene simple, affordable, and accessible for everyone through a convenient subscription experience.
-              </p>
-            </div>
+        {/* 02 — BRAND PHILOSOPHY */}
+        <section className="bg-[#FAF9F6] text-[#032026] py-20 md:py-28">
+          <div className="max-w-[1000px] mx-auto px-6 text-center space-y-8">
 
-            {/* Vision Card */}
-            <div className="bg-[#48191D] text-white p-5 sm:p-12 rounded-2xl sm:rounded-[36px] shadow-2xl space-y-3 sm:space-y-6 border border-[#C9DDF0]/30">
-              <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#C9DDF0] text-[#48191D] flex items-center justify-center font-bold shadow-lg shadow-[#C9DDF0]/20">
-                <Zap className="w-5 h-5 sm:w-7 sm:h-7" />
-              </div>
-              <span className="text-[9px] sm:text-xs font-mono font-extrabold uppercase tracking-widest text-[#C9DDF0] block">Our Vision</span>
-              <h3 className="font-serif text-sm sm:text-3xl font-bold text-white leading-tight">
-                India's Most Trusted HaaS Brand.
-              </h3>
-              <p className="text-xs sm:text-base text-gray-300 font-light leading-relaxed">
-                To become India's most trusted Hygiene-as-a-Service (HaaS) brand, helping millions of people enjoy cleaner, healthier, and more comfortable living.
-              </p>
-            </div>
+            <p className="text-xs font-bold tracking-[0.25em] uppercase">
+              Our Philosophy
+            </p>
 
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* SECTION 7 [DARK NAVY]: FINAL TAGLINE & CTA */}
-        {/* ========================================================================= */}
-        <section className="py-16 sm:py-32 text-center relative overflow-hidden bg-[#48191D] text-white">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[600px] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#C9DDF0]/20 via-transparent to-transparent pointer-events-none z-0 opacity-60 blur-3xl" />
-          
-          <div className="max-w-4xl mx-auto px-5 relative z-10 space-y-4 sm:space-y-8">
-            <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.3em] text-[#C9DDF0] bg-[#C9DDF0]/10 px-4 py-1.5 sm:px-5 sm:py-2 rounded-full border border-[#C9DDF0]/20 inline-block">
-              Sleep Fresh. Live Better.
-            </span>
-
-            <h2 className="text-2xl sm:text-6xl font-serif font-medium text-white leading-tight">
-              Because a bedsheet shouldn't just look clean. <br />
-              <span className="text-[#C9DDF0] italic font-serif">It should be hygienic too.</span>
+            <h2
+              className="text-4xl md:text-6xl"
+              style={{
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+              }}
+            >
+              Comfort meets character.
             </h2>
 
-            <div className="pt-4 sm:pt-8 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-6">
-              <Link
-                href="/shop"
-                className="px-8 py-3.5 sm:px-10 sm:py-5 bg-[#C9DDF0] hover:bg-white text-[#48191D] font-sans text-2xs sm:text-xs font-black tracking-[0.2em] uppercase transition-all duration-300 w-full sm:w-auto text-center rounded-full shadow-[0_10px_30px_rgba(5,212,181,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
-              >
-                Browse Catalog
-              </Link>
-              <Link
-                href="/#pricing-plans"
-                className="px-8 py-3.5 sm:px-10 sm:py-5 border border-white/20 hover:border-[#C9DDF0] bg-white/5 hover:bg-white/10 text-white font-sans text-2xs sm:text-xs font-black tracking-[0.2em] uppercase transition-all duration-300 w-full sm:w-auto text-center rounded-full hover:scale-105 active:scale-95 backdrop-blur-md cursor-pointer"
-              >
-                View Subscription Plans
-              </Link>
+            <p className="text-[#032026]/75 text-base md:text-xl leading-relaxed">
+              We believe bedding should be more than
+              something you sleep on. It should reflect
+              your interests, your mood and your personal
+              style.
+            </p>
+
+            <p className="text-[#032026]/75 text-base md:text-lg leading-relaxed">
+              ClosetRush brings together expressive designs
+              and timeless essentials for a generation
+              that refuses to blend in.
+            </p>
+
+          </div>
+        </section>
+
+        {/* 03 — COLLECTIONS */}
+        <section className="bg-[#FAF9F6] text-[#032026] pb-24">
+          <div className="max-w-[1380px] mx-auto px-6 md:px-16">
+
+            <h2
+              className="text-4xl md:text-6xl mb-12"
+              style={{
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+              }}
+            >
+              Two collections. Endless personality.
+            </h2>
+
+            <div className="grid md:grid-cols-2 gap-8">
+
+              {/* Anime Edit */}
+              <div className="bg-[#032026] text-[#FAF9F6]">
+                <img
+                  src="/cat_double.png"
+                  alt="The Anime Edit collection"
+                  className="w-full aspect-[4/3] object-cover"
+                />
+
+                <div className="p-8 md:p-12 space-y-5">
+                  <span className="text-[#05D4B5] text-xs font-bold tracking-widest">
+                    COLLECTION — 01
+                  </span>
+
+                  <h3 className="font-serif text-4xl">
+                    The Anime Edit
+                  </h3>
+
+                  <p className="text-[#FAF9F6]/75 leading-relaxed">
+                    Inspired by the worlds you love.
+                    Bold designs for fans who want
+                    their space to tell their story.
+                  </p>
+
+                  <Link
+                    href="/anime-edit"
+                    className="inline-flex items-center gap-3 text-[#05D4B5] font-semibold"
+                  >
+                    Discover Anime Edit
+                    <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Classic Edit */}
+              <div className="bg-[#032026] text-[#FAF9F6]">
+                <img
+                  src="/cat_single.png"
+                  alt="The Classic Edit collection"
+                  className="w-full aspect-[4/3] object-cover"
+                />
+
+                <div className="p-8 md:p-12 space-y-5">
+                  <span className="text-[#05D4B5] text-xs font-bold tracking-widest">
+                    COLLECTION — 02
+                  </span>
+
+                  <h3 className="font-serif text-4xl">
+                    The Classic Edit
+                  </h3>
+
+                  <p className="text-[#FAF9F6]/75 leading-relaxed">
+                    Understated designs, timeless
+                    aesthetics and effortless style.
+                    Made for everyday living.
+                  </p>
+
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center gap-3 text-[#05D4B5] font-semibold"
+                  >
+                    Discover Classic Edit
+                    <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </div>
+
             </div>
           </div>
         </section>
 
+        {/* 04 — BRAND VALUES */}
+        <section className="bg-[#032026] py-20 md:py-28">
+          <div className="max-w-[1380px] mx-auto px-6 md:px-16">
+
+            <div className="text-center mb-16 space-y-4">
+              <p className="text-[#05D4B5] text-xs font-bold tracking-[0.25em] uppercase">
+                What We Believe In
+              </p>
+
+              <h2 className="font-serif text-4xl md:text-6xl">
+                More than just bedding.
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {values.map((value) => {
+                const Icon = value.icon;
+
+                return (
+                  <div
+                    key={value.title}
+                    className="border border-[#FAF9F6]/15 p-8 md:p-10 space-y-5"
+                  >
+                    <Icon
+                      size={36}
+                      className="text-[#05D4B5]"
+                    />
+
+                    <h3 className="font-serif text-3xl">
+                      {value.title}
+                    </h3>
+
+                    <p className="text-[#FAF9F6]/70 leading-relaxed">
+                      {value.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+          </div>
+        </section>
+
+        {/* 05 — FINAL CTA */}
+        <section className="bg-[#032026] border-t border-white/10 py-24 md:py-32 text-center">
+          <div className="max-w-4xl mx-auto px-6 space-y-8">
+
+            <p className="text-[#05D4B5] text-xs font-bold tracking-[0.3em] uppercase">
+              Not Made To Blend In
+            </p>
+
+            <h2
+              className="text-5xl md:text-8xl leading-tight"
+              style={{
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+              }}
+            >
+              Your bed.
+              <br />
+              <span className="text-[#05D4B5] italic">
+                Your rules.
+              </span>
+            </h2>
+
+            <p className="text-[#FAF9F6]/75 text-lg">
+              It's not my problem anymore.
+            </p>
+
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-4 bg-[#05D4B5] text-[#032026] px-10 py-5 font-bold hover:bg-[#FAF9F6] transition-colors"
+            >
+              Shop the Collection
+              <ArrowRight size={18} />
+            </Link>
+
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <Footer showWaitlist={true} />
-
-      {/* GSAP CDN script tags loaded sequentially */}
-      <Script 
-        src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" 
-        strategy="lazyOnload" 
-        onLoad={() => setGsapReady(true)}
-      />
+      <Footer />
     </div>
   );
 }

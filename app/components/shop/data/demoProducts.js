@@ -1,28 +1,37 @@
-import { PRODUCT_CATALOG_PRICING } from "@/lib/productCatalogPricing";
-
 /**
- * ClosetRush — Demo Product Catalogue
+ * ClosetRush — Storefront Product Catalogue
  *
- * DEVELOPMENT DATA ONLY — NOT REAL INVENTORY
+ * PHASE 3 / PHASE 4 — Single Product Launch Mode
  *
- * Replace with real product records from the backend when available.
- * Connect via catalogueAdapter.js without changing any component.
+ * Only prod-anime-001 (Luffy) is active for the current launch.
+ * Other designs are defined but marked inactive / coming soon.
  *
- * Required real assets (replace paths in SHOP_ASSETS below):
- *   /public/product-anime-*.jpg  — Anime print bedroom shots
- *   /public/product-classic-*.jpg — Classic print bedroom shots
+ * Pricing displayed here is sourced from the live API (/api/public/products).
+ * This file contains FALLBACK values only for use before the API responds.
+ * See: ShoppingProvider.jsx → product fetching.
+ *
+ * Image files are in /public/products/ — PNG format, exact filenames.
+ * DO NOT rename image files.
  */
 
-export const SHOP_ASSETS = {
-  anime1:   "/cat_double.png",
-  anime2:   "/hero_bedding.png",
-  classic1: "/cat_single.png",
-  classic2: "/material_touch.png",
-  fabric:   "/material_craft.png",
-  banner:   "/hero_bedding.png",
+import { PRODUCT_CATALOG_PRICING } from "@/lib/productCatalogPricing";
+
+/** Actual product image paths — verified on disk */
+export const PRODUCT_IMAGES = {
+  luffy:    "/products/luffy.png",
+  gojo:     "/products/gojo.png",
+  "luffy-2": "/products/luffy-2.png",
+  luiffy3:  "/products/luiffy3.png",  // exact filename preserved
 };
 
-/** Sizes available for all bedsheets */
+/** Shop banner — using active product image */
+export const SHOP_ASSETS = {
+  banner:  "/products/luffy.png",
+  anime1:  "/products/luffy.png",
+  anime2:  "/products/gojo.png",
+};
+
+/** Sizes available */
 export const BED_SIZES = [
   { id: "single", label: "Single", dims: "60 × 90 in" },
   { id: "double", label: "Double", dims: "78 × 90 in" },
@@ -30,80 +39,172 @@ export const BED_SIZES = [
   { id: "king",   label: "King",   dims: "90 × 90 in" },
 ];
 
-/** Catalogue adapter shape — replace with API fetch later */
+/**
+ * STOREFRONT_PRODUCTS — products visible in the storefront.
+ *
+ * Rules for current launch:
+ *   - Only prod-anime-001 has available: true
+ *   - Only "single" size is active for the launch product
+ *   - Other products are isComingSoon: true so they cannot be purchased
+ *   - Demo/classic products are hidden from the storefront (available: false, hideFromStorefront: true)
+ *
+ * Pricing uses PRODUCT_CATALOG_PRICING as fallback.
+ * Live pricing is fetched from /api/public/products by ShoppingProvider.
+ */
 export const DEMO_PRODUCTS = [
+  // ── ACTIVE LAUNCH PRODUCT ──────────────────────────────────────────────
   {
-    id: "prod-anime-001",
-    name: "Anime Print Bedsheet Set",
-    collection: "anime",
+    id:              "prod-anime-001",
+    name:            "Luffy Anime Bedsheet Set",
+    collection:      "anime",
     collectionLabel: "The Anime Edit",
     ...PRODUCT_CATALOG_PRICING["prod-anime-001"],
-    images: [SHOP_ASSETS.anime1, SHOP_ASSETS.anime2, SHOP_ASSETS.fabric],
-    description:
-      "Bring the worlds you love into your space. Premium cotton with a crisp anime-inspired print, paired with two matching pillow covers.",
-    includes: ["1 Fitted Bedsheet", "2 Pillow Covers"],
-    care: "Machine wash cold. Tumble dry low. Do not bleach.",
-    sizes: ["single", "double", "queen", "king"],
-    available: true,
-    isNew: true,
-    isComingSoon: false,
-    tags: ["anime", "printed"],
+    images:          [PRODUCT_IMAGES.luffy],
+    description:     "A bold Luffy anime printed single bedsheet with one matching pillow cover.",
+    shortDescription: "Luffy anime printed single bedsheet set.",
+    includes:        ["1 Bedsheet", "1 Pillow Cover"],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach. Wash inside out.",
+    fabricDetails:   "",
+    // Only Single is available for launch
+    sizes:           ["single"],
+    available:       true,
+    isNew:           true,
+    isComingSoon:    false,
+    isFeatured:      true,
+    hideFromStorefront: false,
+    tags:            ["anime", "luffy", "printed"],
+  },
+
+  // ── INACTIVE — Coming Soon ─────────────────────────────────────────────
+  {
+    id:              "prod-anime-gojo",
+    name:            "Gojo Anime Bedsheet Set",
+    collection:      "anime",
+    collectionLabel: "The Anime Edit",
+    ...PRODUCT_CATALOG_PRICING["prod-anime-gojo"],
+    images:          [PRODUCT_IMAGES.gojo],
+    description:     "Gojo Anime Bedsheet Set. Coming soon.",
+    shortDescription: "Coming soon.",
+    includes:        [],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach.",
+    sizes:           ["single"],
+    available:       false,
+    isNew:           false,
+    isComingSoon:    true,
+    isFeatured:      false,
+    hideFromStorefront: false,
+    tags:            ["anime", "gojo", "printed"],
   },
   {
-    id: "prod-anime-002",
-    name: "Anime Character Print Set",
-    collection: "anime",
+    id:              "prod-anime-luffy-2",
+    name:            "Luffy Anime Bedsheet Set - Design 2",
+    collection:      "anime",
+    collectionLabel: "The Anime Edit",
+    ...PRODUCT_CATALOG_PRICING["prod-anime-luffy-2"],
+    images:          [PRODUCT_IMAGES["luffy-2"]],
+    description:     "Luffy Anime Bedsheet Set - Design 2. Coming soon.",
+    shortDescription: "Coming soon.",
+    includes:        [],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach.",
+    sizes:           ["single"],
+    available:       false,
+    isNew:           false,
+    isComingSoon:    true,
+    isFeatured:      false,
+    hideFromStorefront: false,
+    tags:            ["anime", "luffy", "printed"],
+  },
+  {
+    id:              "prod-anime-luffy-3",
+    name:            "Luffy Anime Bedsheet Set - Design 3",
+    collection:      "anime",
+    collectionLabel: "The Anime Edit",
+    ...PRODUCT_CATALOG_PRICING["prod-anime-luffy-3"],
+    images:          [PRODUCT_IMAGES.luiffy3],
+    description:     "Luffy Anime Bedsheet Set - Design 3. Coming soon.",
+    shortDescription: "Coming soon.",
+    includes:        [],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach.",
+    sizes:           ["single"],
+    available:       false,
+    isNew:           false,
+    isComingSoon:    true,
+    isFeatured:      false,
+    hideFromStorefront: false,
+    tags:            ["anime", "luffy", "printed"],
+  },
+
+  // ── LEGACY — hidden from storefront (classic products, unrelated to current launch) ──
+  {
+    id:              "prod-anime-002",
+    name:            "Anime Character Print Set",
+    collection:      "anime",
     collectionLabel: "The Anime Edit",
     ...PRODUCT_CATALOG_PRICING["prod-anime-002"],
-    images: [SHOP_ASSETS.anime2, SHOP_ASSETS.anime1, SHOP_ASSETS.fabric],
-    description:
-      "Main character energy in every fold. Bold character-inspired prints on premium cotton, with two coordinated pillow covers.",
-    includes: ["1 Fitted Bedsheet", "2 Pillow Covers"],
-    care: "Machine wash cold. Tumble dry low. Do not bleach.",
-    sizes: ["single", "double", "queen", "king"],
-    available: false,
-    isNew: false,
-    isComingSoon: true,
-    tags: ["anime", "character", "printed"],
+    images:          [PRODUCT_IMAGES.gojo],
+    description:     "Main character energy in every fold. Bold character-inspired prints on premium cotton.",
+    includes:        ["1 Fitted Bedsheet", "2 Pillow Covers"],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach.",
+    sizes:           ["single", "double", "queen", "king"],
+    available:       false,
+    isNew:           false,
+    isComingSoon:    true,
+    isFeatured:      false,
+    hideFromStorefront: true,  // hidden from public storefront
+    tags:            ["anime", "printed"],
   },
   {
-    id: "prod-classic-001",
-    name: "Classic Minimal Bedsheet Set",
-    collection: "classic",
+    id:              "prod-classic-001",
+    name:            "Classic Minimal Bedsheet Set",
+    collection:      "classic",
     collectionLabel: "The Classic Edit",
     ...PRODUCT_CATALOG_PRICING["prod-classic-001"],
-    images: [SHOP_ASSETS.classic1, SHOP_ASSETS.classic2, SHOP_ASSETS.fabric],
-    description:
-      "Clean lines. Calm mornings. Contemporary geometric print on soft cotton, with two matching pillow covers.",
-    includes: ["1 Fitted Bedsheet", "2 Pillow Covers"],
-    care: "Machine wash cold. Tumble dry low. Do not bleach.",
-    sizes: ["single", "double", "queen", "king"],
-    available: true,
-    isNew: false,
-    isComingSoon: false,
-    tags: ["classic", "minimal", "geometric"],
+    images:          ["/cat_single.png"],
+    description:     "Clean lines. Calm mornings.",
+    includes:        ["1 Fitted Bedsheet", "2 Pillow Covers"],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach.",
+    sizes:           ["single", "double", "queen", "king"],
+    available:       false,
+    isNew:           false,
+    isComingSoon:    false,
+    isFeatured:      false,
+    hideFromStorefront: true,  // hidden from public storefront
+    tags:            ["classic", "minimal"],
   },
   {
-    id: "prod-classic-002",
-    name: "Botanical Print Bedsheet Set",
-    collection: "classic",
+    id:              "prod-classic-002",
+    name:            "Botanical Print Bedsheet Set",
+    collection:      "classic",
     collectionLabel: "The Classic Edit",
     ...PRODUCT_CATALOG_PRICING["prod-classic-002"],
-    images: [SHOP_ASSETS.classic2, SHOP_ASSETS.classic1, SHOP_ASSETS.fabric],
-    description:
-      "Soft botanical patterns that bring calm to any bedroom. 100% cotton with two coordinating pillow covers.",
-    includes: ["1 Fitted Bedsheet", "2 Pillow Covers"],
-    care: "Machine wash cold. Tumble dry low. Do not bleach.",
-    sizes: ["single", "double", "queen", "king"],
-    available: true,
-    isNew: true,
-    isComingSoon: false,
-    tags: ["classic", "botanical", "printed"],
+    images:          ["/cat_single.png"],
+    description:     "Soft botanical patterns that bring calm to any bedroom.",
+    includes:        ["1 Fitted Bedsheet", "2 Pillow Covers"],
+    care:            "Machine wash cold. Tumble dry low. Do not bleach.",
+    sizes:           ["single", "double", "queen", "king"],
+    available:       false,
+    isNew:           false,
+    isComingSoon:    false,
+    isFeatured:      false,
+    hideFromStorefront: true,  // hidden from public storefront
+    tags:            ["classic", "botanical"],
   },
 ];
 
-/** Demo coupon for development testing only */
-export const DEMO_COUPONS = {
-  DEMO10: { type: "percentage", value: 10, label: "10% off (demo)" },
-  DEMO200: { type: "flat", value: 200, label: "₹200 off (demo)" },
-};
+/**
+ * STOREFRONT_PRODUCTS — only products that should appear in the public shop.
+ * Filters out hideFromStorefront products.
+ */
+export const STOREFRONT_PRODUCTS = DEMO_PRODUCTS.filter(
+  (p) => !p.hideFromStorefront
+);
+
+/**
+ * ACTIVE_PRODUCT — the single product configured for the current launch.
+ */
+export const ACTIVE_PRODUCT = DEMO_PRODUCTS.find(
+  (p) => p.id === "prod-anime-001"
+);
+
+/** Demo coupons removed — use real coupons from admin dashboard. */
+export const DEMO_COUPONS = {};

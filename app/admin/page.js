@@ -1,5 +1,7 @@
 "use client";
-
+import D2CInventory from "../components/admin/D2CInventory";
+import D2CProductsAdmin from "../components/admin/D2CProductsAdmin";
+import { ShoppingBag } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import AdminShell from "../components/admin/AdminShell";
@@ -159,6 +161,49 @@ export default function AdminDashboard() {
   const [refundsStatusFilter, setRefundsStatusFilter] = useState("ALL");
   const [editingRefundId, setEditingRefundId] = useState(null);
   const [refundTxId, setRefundTxId] = useState("");
+
+  // D2C Orders state
+  const [d2cOrdersList, setD2cOrdersList] = useState([]);
+  const [d2cOrdersLoading, setD2cOrdersLoading] = useState(false);
+  const [d2cOrdersSearch, setD2cOrdersSearch] = useState("");
+  const [d2cDispatchFilter, setD2cDispatchFilter] = useState("ALL");
+  const [d2cSelectedOrder, setD2cSelectedOrder] = useState(null);
+  const [d2cFulfillForm, setD2cFulfillForm] = useState({ dispatchStatus: "", courierName: "", trackingNumber: "", trackingUrl: "", adminNote: "" });
+  const [d2cFulfillSaving, setD2cFulfillSaving] = useState(false);
+  const [d2cFulfillMsg, setD2cFulfillMsg] = useState("");
+  const [d2cCorrectIds, setD2cCorrectIds] = useState("");
+  const [d2cCorrectMsg, setD2cCorrectMsg] = useState("");
+  const [d2cCorrectSaving, setD2cCorrectSaving] = useState(false);
+  const [d2cCorrectPreview, setD2cCorrectPreview] = useState(null);
+
+  // Returns state
+  const [returnsList, setReturnsList] = useState([]);
+  const [returnsLoading, setReturnsLoading] = useState(false);
+  const [returnsSearch, setReturnsSearch] = useState("");
+  const [returnsStatusFilter, setReturnsStatusFilter] = useState("ALL");
+  const [selectedReturn, setSelectedReturn] = useState(null);
+  const [returnActionSaving, setReturnActionSaving] = useState(false);
+  const [returnActionMsg, setReturnActionMsg] = useState("");
+  const [returnRejReason, setReturnRejReason] = useState("");
+
+  // Cancellations state
+  const [cancellationsList, setCancellationsList] = useState([]);
+  const [cancellationsLoading, setCancellationsLoading] = useState(false);
+  const [cancellationsSearch, setCancellationsSearch] = useState("");
+  const [cancellationsStatusFilter, setCancellationsStatusFilter] = useState("ALL");
+  const [selectedCancellation, setSelectedCancellation] = useState(null);
+  const [cancActionSaving, setCancActionSaving] = useState(false);
+  const [cancActionMsg, setCancActionMsg] = useState("");
+  const [cancRejReason, setCancRejReason] = useState("");
+
+  // D2C Refunds state
+  const [d2cRefundsList, setD2cRefundsList] = useState([]);
+  const [d2cRefundsLoading, setD2cRefundsLoading] = useState(false);
+  const [d2cRefundsSearch, setD2cRefundsSearch] = useState("");
+  const [d2cRefundsStatusFilter, setD2cRefundsStatusFilter] = useState("ALL");
+  const [selectedD2cRefund, setSelectedD2cRefund] = useState(null);
+  const [d2cRefundActionSaving, setD2cRefundActionSaving] = useState(false);
+  const [d2cRefundActionMsg, setD2cRefundActionMsg] = useState("");
 
   const [couponSearch, setCouponSearch] = useState("");
   const [couponForm, setCouponForm] = useState({
@@ -555,6 +600,60 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchD2cOrders = async (search = d2cOrdersSearch, dispatchStatus = d2cDispatchFilter) => {
+    setD2cOrdersLoading(true);
+    setD2cFulfillMsg("");
+    try {
+      const params = new URLSearchParams({ page: 1 });
+      if (search) params.set("search", search);
+      if (dispatchStatus && dispatchStatus !== "ALL") params.set("dispatchStatus", dispatchStatus);
+      const res = await fetch(`/api/admin/orders/d2c?${params}`);
+      const data = await res.json();
+      if (res.ok) setD2cOrdersList(data.orders || []);
+      else setD2cFulfillMsg(data.error || "Failed to load D2C orders.");
+    } catch { setD2cFulfillMsg("Network error."); }
+    finally { setD2cOrdersLoading(false); }
+  };
+
+  const fetchReturnsList = async (search = returnsSearch, status = returnsStatusFilter) => {
+    setReturnsLoading(true);
+    try {
+      const params = new URLSearchParams({ page: 1 });
+      if (search) params.set("search", search);
+      if (status && status !== "ALL") params.set("status", status);
+      const res = await fetch(`/api/admin/returns?${params}`);
+      const data = await res.json();
+      if (res.ok) setReturnsList(data.requests || []);
+    } catch {}
+    finally { setReturnsLoading(false); }
+  };
+
+  const fetchCancellationsList = async (search = cancellationsSearch, status = cancellationsStatusFilter) => {
+    setCancellationsLoading(true);
+    try {
+      const params = new URLSearchParams({ page: 1 });
+      if (search) params.set("search", search);
+      if (status && status !== "ALL") params.set("status", status);
+      const res = await fetch(`/api/admin/cancellations?${params}`);
+      const data = await res.json();
+      if (res.ok) setCancellationsList(data.requests || []);
+    } catch {}
+    finally { setCancellationsLoading(false); }
+  };
+
+  const fetchD2cRefunds = async (search = d2cRefundsSearch, status = d2cRefundsStatusFilter) => {
+    setD2cRefundsLoading(true);
+    try {
+      const params = new URLSearchParams({ page: 1 });
+      if (search) params.set("search", search);
+      if (status && status !== "ALL") params.set("status", status);
+      const res = await fetch(`/api/admin/refunds/d2c?${params}`);
+      const data = await res.json();
+      if (res.ok) setD2cRefundsList(data.refunds || []);
+    } catch {}
+    finally { setD2cRefundsLoading(false); }
+  };
+
   const fetchPartnerLinks = async () => {
     setPartnerLoading(true);
     try {
@@ -933,6 +1032,14 @@ export default function AdminDashboard() {
       fetchData();
     }
   }, [sessionUser]);
+  useEffect(() => {
+    if (!sessionUser) return;
+    if (activeTab === "Orders")     fetchD2cOrders();
+    if (activeTab === "Returns")        fetchReturnsList();
+    if (activeTab === "Cancellations")  fetchCancellationsList();
+    if (activeTab === "D2C Refunds")    fetchD2cRefunds();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, sessionUser]);
 
   useEffect(() => {
     if (categoriesList.length > 0 && !transferForm.categoryId) {
@@ -1868,14 +1975,18 @@ export default function AdminDashboard() {
       items: [
         { name: "Inventory",   icon: Package },
         { name: "Invoices",    icon: FileText },
-        { name: "Orders",      icon: Package },
+        { name: "Orders",  icon: ShoppingBag },
         { name: "Coupons",     icon: Ticket },
         { name: "Refunds",     icon: RefreshCcw },
+        { name: "Returns",        icon: RefreshCcw },
+        { name: "Cancellations",  icon: X },
+        { name: "D2C Refunds",    icon: DollarSign },
       ],
     },
     {
       label: "Products",
       items: [
+        { name: "Products",   icon: Package },
         { name: "Categories", icon: Tag },
         { name: "Plans",      icon: DollarSign },
       ],
@@ -3672,8 +3783,19 @@ export default function AdminDashboard() {
             </div>
           )}
 
+          {/* TAB: PRODUCTS */}
+          {activeTab === "Products" && (
+            <D2CProductsAdmin />
+          )}
+
           {/* TAB: INVENTORY */}
           {activeTab === "Inventory" && (
+  <D2CInventory
+    onOpenRental={() => setActiveTab("Rental Inventory")}
+  />
+)}
+
+{activeTab === "Rental Inventory" && (
             <div className="space-y-8 animate-fadeIn">
               <div>
                 <h1 className="text-2xl font-black text-slate-900 leading-none mb-1">Inventory & Orders Management</h1>
@@ -7487,6 +7609,468 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+      {/* ── D2C Orders Tab ─────────────────────────────────────────── */}
+      {activeTab === "Orders" && (
+        <div className="space-y-6 animate-fadeIn">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-0.5">D2C FULFILLMENT</p>
+              <h1 className="text-xl font-serif font-bold text-slate-800">Purchase Orders</h1>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <input
+                className="border border-slate-200 rounded-lg px-3 py-2 text-xs w-52"
+                placeholder="Search order ID, name, email…"
+                value={d2cOrdersSearch}
+                onChange={e => setD2cOrdersSearch(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && fetchD2cOrders(d2cOrdersSearch, d2cDispatchFilter)}
+              />
+              <select className="border border-slate-200 rounded-lg px-3 py-2 text-xs" value={d2cDispatchFilter} onChange={e => { setD2cDispatchFilter(e.target.value); fetchD2cOrders(d2cOrdersSearch, e.target.value); }}>
+                {["ALL","PENDING","PROCESSING","PACKED","DISPATCHED","OUT_FOR_DELIVERY","DELIVERED"].map(s => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <button onClick={() => fetchD2cOrders(d2cOrdersSearch, d2cDispatchFilter)} className="bg-slate-800 text-white rounded-lg px-4 py-2 text-xs font-bold">Search</button>
+            </div>
+          </div>
+          {d2cFulfillMsg && <div className="bg-red-50 text-red-700 border border-red-200 rounded-lg px-4 py-2 text-xs">{d2cFulfillMsg}</div>}
+          {d2cOrdersLoading ? (
+            <div className="text-slate-400 text-sm py-8 text-center">Loading…</div>
+          ) : d2cOrdersList.length === 0 ? (
+            <div className="text-slate-400 text-sm py-8 text-center">No D2C orders found.</div>
+          ) : (
+            <div className="space-y-3">
+              {d2cOrdersList.map(order => (
+                <div key={order._id} className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-start gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                      <span className="font-bold text-sm text-slate-800">{order.bundleOrderId}</span>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                        order.dispatchStatus === "DELIVERED" ? "bg-emerald-100 text-emerald-700" :
+                        order.dispatchStatus === "DISPATCHED" || order.dispatchStatus === "OUT_FOR_DELIVERY" ? "bg-blue-100 text-blue-700" :
+                        order.dispatchStatus === "PENDING" ? "bg-amber-100 text-amber-700" :
+                        "bg-slate-100 text-slate-600"
+                      }`}>{order.dispatchStatus}</span>
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${order.paymentStatus === "CAPTURED" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+                        {order.paymentStatus}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mb-1">{order.userName} · {order.email} · {order.phone}</p>
+                    <p className="text-xs text-slate-500 mb-1">📍 {order.deliveryAddress}</p>
+                    {(order.lineItems||[]).map((li,idx) => (
+                      <p key={idx} className="text-xs text-slate-700">· {li.productName} × {li.qty} @ ₹{li.unitPriceRupees}</p>
+                    ))}
+                    <p className="text-sm font-bold text-slate-800 mt-1">₹{order.totalAmount ?? order.finalPrice}</p>
+                    {order.trackingNumber && <p className="text-xs text-slate-500 mt-1">📦 {order.courierName} · {order.trackingNumber}</p>}
+                  </div>
+                  <div className="flex flex-col gap-2 min-w-[220px]">
+                    {d2cSelectedOrder?._id === order._id ? (
+                      <div className="space-y-2">
+                        <select className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs" value={d2cFulfillForm.dispatchStatus} onChange={e => setD2cFulfillForm(f => ({...f, dispatchStatus: e.target.value}))}>
+                          <option value="">— Status —</option>
+                          {["PENDING","PROCESSING","PACKED","DISPATCHED","OUT_FOR_DELIVERY","DELIVERED"].map(s => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                        <input className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs" placeholder="Courier name" value={d2cFulfillForm.courierName} onChange={e => setD2cFulfillForm(f => ({...f, courierName: e.target.value}))} />
+                        <input className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs" placeholder="Tracking number" value={d2cFulfillForm.trackingNumber} onChange={e => setD2cFulfillForm(f => ({...f, trackingNumber: e.target.value}))} />
+                        <input className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs" placeholder="Tracking URL" value={d2cFulfillForm.trackingUrl} onChange={e => setD2cFulfillForm(f => ({...f, trackingUrl: e.target.value}))} />
+                        <div className="flex gap-2">
+                          <button
+                            disabled={d2cFulfillSaving}
+                            onClick={async () => {
+                              setD2cFulfillSaving(true); setD2cFulfillMsg("");
+                              try {
+                                const res = await fetch("/api/admin/orders/d2c", {
+                                  method: "PUT",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ orderId: order._id, ...d2cFulfillForm }),
+                                });
+                                const data = await res.json();
+                                if (!res.ok) { setD2cFulfillMsg(data.error || "Update failed."); }
+                                else {
+                                  setD2cSelectedOrder(null);
+                                  setD2cFulfillForm({ dispatchStatus: "", courierName: "", trackingNumber: "", trackingUrl: "", adminNote: "" });
+                                  await fetchD2cOrders();
+                                }
+                              } catch { setD2cFulfillMsg("Network error."); }
+                              finally { setD2cFulfillSaving(false); }
+                            }}
+                            className="flex-1 bg-slate-800 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50"
+                          >{d2cFulfillSaving ? "Saving…" : "Save"}</button>
+                          <button onClick={() => setD2cSelectedOrder(null)} className="border border-slate-200 rounded px-3 py-1.5 text-xs">Cancel</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setD2cSelectedOrder(order);
+                          setD2cFulfillForm({ dispatchStatus: order.dispatchStatus || "", courierName: order.courierName || "", trackingNumber: order.trackingNumber || "", trackingUrl: order.trackingUrl || "", adminNote: order.adminNote || "" });
+                        }}
+                        className="border border-slate-200 rounded px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                      >Update Status / Tracking</button>
+                    )}
+                    {order.invoiceNumber && (
+                      <a href={`/api/user/quote/pdf?orderId=${order._id}`} target="_blank" rel="noreferrer" className="text-xs text-blue-600 underline text-center">Invoice PDF</a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Correction tool */}
+          <details className="border border-amber-200 rounded-xl bg-amber-50 p-4 mt-4">
+            <summary className="text-xs font-bold uppercase tracking-wider text-amber-700 cursor-pointer">Order Status Correction Tool (use with caution)</summary>
+            <div className="mt-3 space-y-2">
+              <p className="text-xs text-amber-700">Enter comma-separated bundleOrderIds of orders you have manually confirmed were <strong>never shipped</strong>. This resets their dispatchStatus from DISPATCHED to PENDING. A dry-run preview is shown first.</p>
+              <textarea className="w-full border border-amber-300 rounded px-3 py-2 text-xs font-mono" rows={3} placeholder="BSINPUR-..., BDOUPUR-..." value={d2cCorrectIds} onChange={e => setD2cCorrectIds(e.target.value)} />
+              {d2cCorrectMsg && <p className={	ext-xs }>{d2cCorrectMsg}</p>}
+              {d2cCorrectPreview && (
+                <div className="text-xs space-y-1">
+                  <p className="font-bold text-amber-800">Preview — {d2cCorrectPreview.eligible?.length || 0} eligible, {d2cCorrectPreview.skipped?.length || 0} skipped:</p>
+                  {(d2cCorrectPreview.eligible||[]).map(o => <p key={o.bundleOrderId} className="text-emerald-700">✓ {o.bundleOrderId} · {o.paymentStatus}</p>)}
+                  {(d2cCorrectPreview.skipped||[]).map(o => <p key={o.bundleOrderId} className="text-red-600">✗ {o.bundleOrderId}: {o.reason}</p>)}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <button disabled={d2cCorrectSaving || !d2cCorrectIds.trim()} onClick={async () => {
+                  setD2cCorrectSaving(true); setD2cCorrectMsg(""); setD2cCorrectPreview(null);
+                  const ids = d2cCorrectIds.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+                  try {
+                    const r = await fetch("/api/admin/orders/d2c/correct", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ orderIds: ids }) });
+                    const d = await r.json();
+                    if (!r.ok) setD2cCorrectMsg("Error: " + (d.error||"Failed.")); else { setD2cCorrectPreview(d); setD2cCorrectMsg(d.message || "Preview ready. Confirm below to apply."); }
+                  } catch { setD2cCorrectMsg("Error: Network error."); } finally { setD2cCorrectSaving(false); }
+                }} className="bg-amber-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Preview</button>
+                {d2cCorrectPreview?.eligible?.length > 0 && (
+                  <button disabled={d2cCorrectSaving} onClick={async () => {
+                    if (!window.confirm("Confirm: reset " + (d2cCorrectPreview?.eligible?.length||0) + " order(s) to PENDING? Only proceed if certain these were never shipped.")) return;
+                    setD2cCorrectSaving(true); setD2cCorrectMsg("");
+                    const ids = (d2cCorrectPreview.eligible||[]).map(o => o.bundleOrderId);
+                    try {
+                      const r = await fetch("/api/admin/orders/d2c/correct", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ orderIds: ids, confirmed: true }) });
+                      const d = await r.json();
+                      if (!r.ok) setD2cCorrectMsg("Error: " + (d.error||"Failed.")); else { setD2cCorrectMsg(d.message); setD2cCorrectPreview(null); setD2cCorrectIds(""); fetchD2cOrders(); }
+                    } catch { setD2cCorrectMsg("Error: Network error."); } finally { setD2cCorrectSaving(false); }
+                  }} className="bg-red-700 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Apply Correction</button>
+                )}
+              </div>
+            </div>
+          </details>        </div>
+      )}
+
+      {/* ── Returns Tab ────────────────────────────────────────────────── */}
+      {activeTab === "Returns" && (
+        <div className="space-y-6 animate-fadeIn">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-0.5">D2C</p>
+              <h1 className="text-xl font-serif font-bold text-slate-800">Return Requests</h1>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <input className="border border-slate-200 rounded-lg px-3 py-2 text-xs w-48" placeholder="Search request ID…" value={returnsSearch} onChange={e => setReturnsSearch(e.target.value)} onKeyDown={e => e.key === "Enter" && fetchReturnsList(e.target.value, returnsStatusFilter)} />
+              <select className="border border-slate-200 rounded-lg px-3 py-2 text-xs" value={returnsStatusFilter} onChange={e => { setReturnsStatusFilter(e.target.value); fetchReturnsList(returnsSearch, e.target.value); }}>
+                {["ALL","REQUESTED","UNDER_REVIEW","APPROVED","PICKUP_SCHEDULED","PICKED_UP","RECEIVED","INSPECTION_PENDING","INSPECTION_PASSED","INSPECTION_FAILED","RESOLUTION_PENDING","COMPLETED","REJECTED","CANCELLED"].map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <button onClick={() => fetchReturnsList(returnsSearch, returnsStatusFilter)} className="bg-slate-800 text-white rounded-lg px-4 py-2 text-xs font-bold">Search</button>
+            </div>
+          </div>
+          {returnActionMsg && <div className={`border rounded-lg px-4 py-2 text-xs ${returnActionMsg.startsWith("Error") || returnActionMsg.startsWith("Failed") ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>{returnActionMsg}</div>}
+          {returnsLoading ? <div className="text-slate-400 text-sm py-8 text-center">Loading…</div> :
+           returnsList.length === 0 ? <div className="text-slate-400 text-sm py-8 text-center">No return requests found.</div> : (
+            <div className="space-y-3">
+              {returnsList.map(req => {
+                const isOpen = selectedReturn?._id === req._id;
+                const statusColor = {
+                  APPROVED: "bg-emerald-100 text-emerald-700",
+                  REJECTED: "bg-red-100 text-red-700",
+                  REQUESTED: "bg-amber-100 text-amber-700",
+                  COMPLETED: "bg-blue-100 text-blue-700",
+                }[req.status] || "bg-slate-100 text-slate-600";
+                return (
+                  <div key={req._id} className="bg-white border border-slate-200 rounded-xl p-4">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <span className="font-bold text-sm text-slate-800">{req.returnRequestId}</span>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${statusColor}`}>{req.status}</span>
+                      <span className="text-xs text-slate-500">Order: {req.orderRef}</span>
+                      <span className="text-xs text-slate-500">· {req.preferredResolution}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 mb-1">Reason: {req.returnReason}</p>
+                    {req.customerNotes && <p className="text-xs text-slate-500 mb-1 italic">"{req.customerNotes}"</p>}
+                    {(req.returnedItems||[]).map((item,idx) => (
+                      <p key={idx} className="text-xs text-slate-700">· {item.productName} × {item.requestedQty} ({item.reportedCondition})</p>
+                    ))}
+                    {/* Action buttons based on status */}
+                    <div className="flex gap-2 mt-3 flex-wrap">
+                      {req.status === "REQUESTED" && !isOpen && (
+                        <button onClick={() => { setSelectedReturn(req); setReturnRejReason(""); setReturnActionMsg(""); }} className="border border-slate-300 rounded px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Review</button>
+                      )}
+                      {req.status === "APPROVED" && (
+                        <button disabled={returnActionSaving} onClick={async () => {
+                          setReturnActionSaving(true); setReturnActionMsg("");
+                          try {
+                            const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "SCHEDULE_PICKUP" }) });
+                            const d = await r.json();
+                            if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Pickup scheduled."); fetchReturnsList(); }
+                          } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                        }} className="bg-blue-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Schedule Pickup</button>
+                      )}
+                      {req.status === "PICKUP_SCHEDULED" && (
+                        <button disabled={returnActionSaving} onClick={async () => {
+                          setReturnActionSaving(true); setReturnActionMsg("");
+                          try {
+                            const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "MARK_PICKED_UP" }) });
+                            const d = await r.json();
+                            if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Marked as picked up."); fetchReturnsList(); }
+                          } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                        }} className="bg-blue-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Mark Picked Up</button>
+                      )}
+                      {req.status === "PICKED_UP" && (
+                        <button disabled={returnActionSaving} onClick={async () => {
+                          setReturnActionSaving(true); setReturnActionMsg("");
+                          try {
+                            const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "MARK_RECEIVED" }) });
+                            const d = await r.json();
+                            if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Marked as received."); fetchReturnsList(); }
+                          } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                        }} className="bg-blue-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Mark Received</button>
+                      )}
+                      {req.status === "RECEIVED" && (
+                        <button disabled={returnActionSaving} onClick={async () => {
+                          setReturnActionSaving(true); setReturnActionMsg("");
+                          try {
+                            const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "START_INSPECTION" }) });
+                            const d = await r.json();
+                            if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Inspection started."); fetchReturnsList(); }
+                          } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                        }} className="bg-purple-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Start Inspection</button>
+                      )}
+                      {req.status === "INSPECTION_PENDING" && (
+                        <>
+                          <button disabled={returnActionSaving} onClick={async () => {
+                            setReturnActionSaving(true); setReturnActionMsg("");
+                            try {
+                              const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "PASS_INSPECTION" }) });
+                              const d = await r.json();
+                              if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Inspection passed."); fetchReturnsList(); }
+                            } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                          }} className="bg-emerald-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Pass Inspection</button>
+                          <button disabled={returnActionSaving} onClick={async () => {
+                            setReturnActionSaving(true); setReturnActionMsg("");
+                            try {
+                              const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "FAIL_INSPECTION" }) });
+                              const d = await r.json();
+                              if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Inspection failed."); fetchReturnsList(); }
+                            } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                          }} className="bg-red-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Fail Inspection</button>
+                        </>
+                      )}
+                      {req.status === "INSPECTION_PASSED" && req.preferredResolution === "REPLACEMENT" && (
+                        <button disabled={returnActionSaving} onClick={async () => {
+                          setReturnActionSaving(true); setReturnActionMsg("");
+                          try {
+                            const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "RESOLUTION_PENDING" }) });
+                            const d = await r.json();
+                            if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed")); else { setReturnActionMsg("Marked for resolution."); fetchReturnsList(); }
+                          } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                        }} className="bg-purple-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Mark for Replacement Dispatch</button>
+                      )}
+                    </div>
+                    {/* REQUESTED: approve/reject panel */}
+                    {isOpen && req.status === "REQUESTED" && (
+                      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                        <div className="flex gap-2">
+                          <select className="border border-slate-200 rounded px-2 py-1.5 text-xs flex-1" defaultValue="REFUND" id={`res-${req._id}`}>
+                            <option value="REFUND">Resolution: Refund</option>
+                            <option value="REPLACEMENT">Resolution: Replacement</option>
+                          </select>
+                        </div>
+                        <input className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs" placeholder="Rejection reason (required to reject)" value={returnRejReason} onChange={e => setReturnRejReason(e.target.value)} />
+                        <div className="flex gap-2">
+                          <button disabled={returnActionSaving} onClick={async () => {
+                            const resolution = document.getElementById(`res-${req._id}`)?.value || "REFUND";
+                            setReturnActionSaving(true); setReturnActionMsg("");
+                            try {
+                              const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "APPROVE", approvedResolution: resolution }) });
+                              const d = await r.json();
+                              if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed.")); else { setReturnActionMsg("Return approved."); setSelectedReturn(null); fetchReturnsList(); }
+                            } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                          }} className="bg-emerald-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Approve</button>
+                          <button disabled={returnActionSaving || !returnRejReason.trim()} onClick={async () => {
+                            setReturnActionSaving(true); setReturnActionMsg("");
+                            try {
+                              const r = await fetch(`/api/admin/returns/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "REJECT", rejectionReason: returnRejReason }) });
+                              const d = await r.json();
+                              if (!r.ok) setReturnActionMsg("Error: " + (d.error||"Failed.")); else { setReturnActionMsg("Return rejected."); setSelectedReturn(null); setReturnRejReason(""); fetchReturnsList(); }
+                            } catch { setReturnActionMsg("Error: Network error."); } finally { setReturnActionSaving(false); }
+                          }} className="bg-red-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Reject</button>
+                          <button onClick={() => setSelectedReturn(null)} className="border border-slate-200 rounded px-3 py-1.5 text-xs">Cancel</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+{/* ── Cancellations Tab ──────────────────────────────────────────── */}
+      {activeTab === "Cancellations" && (
+        <div className="space-y-6 animate-fadeIn">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-0.5">D2C</p>
+              <h1 className="text-xl font-serif font-bold text-slate-800">Cancellation Requests</h1>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <input className="border border-slate-200 rounded-lg px-3 py-2 text-xs w-48" placeholder="Search request ID…" value={cancellationsSearch} onChange={e => setCancellationsSearch(e.target.value)} onKeyDown={e => e.key === "Enter" && fetchCancellationsList(e.target.value, cancellationsStatusFilter)} />
+              <select className="border border-slate-200 rounded-lg px-3 py-2 text-xs" value={cancellationsStatusFilter} onChange={e => { setCancellationsStatusFilter(e.target.value); fetchCancellationsList(cancellationsSearch, e.target.value); }}>
+                {["ALL","PENDING","APPROVED","REJECTED","COMPLETED"].map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <button onClick={() => fetchCancellationsList(cancellationsSearch, cancellationsStatusFilter)} className="bg-slate-800 text-white rounded-lg px-4 py-2 text-xs font-bold">Search</button>
+            </div>
+          </div>
+          {cancActionMsg && <div className="bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg px-4 py-2 text-xs">{cancActionMsg}</div>}
+          {cancellationsLoading ? <div className="text-slate-400 text-sm py-8 text-center">Loading…</div> :
+           cancellationsList.length === 0 ? <div className="text-slate-400 text-sm py-8 text-center">No cancellation requests found.</div> : (
+            <div className="space-y-3">
+              {cancellationsList.map(req => (
+                <div key={req._id} className="bg-white border border-slate-200 rounded-xl p-4">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="font-bold text-sm text-slate-800">{req.cancellationRequestId}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${req.status === "APPROVED" ? "bg-emerald-100 text-emerald-700" : req.status === "REJECTED" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{req.status}</span>
+                    <span className="text-xs text-slate-500">Order: {req.orderRef}</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-1">Reason: {req.cancellationReason}</p>
+                  {req.customerNotes && <p className="text-xs text-slate-500 italic mb-1">"{req.customerNotes}"</p>}
+                  {req.status === "PENDING" && selectedCancellation?._id === req._id ? (
+                    <div className="mt-3 space-y-2">
+                      <input className="w-full border border-slate-200 rounded px-2 py-1.5 text-xs" placeholder="Rejection reason (required for reject)" value={cancRejReason} onChange={e => setCancRejReason(e.target.value)} />
+                      <div className="flex gap-2">
+                        <button disabled={cancActionSaving} onClick={async () => {
+                          setCancActionSaving(true); setCancActionMsg("");
+                          try {
+                            const res = await fetch(`/api/admin/cancellations/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "APPROVE" }) });
+                            const data = await res.json();
+                            if (!res.ok) setCancActionMsg(data.error || "Failed."); else { setCancActionMsg("Cancellation approved."); setSelectedCancellation(null); fetchCancellationsList(); }
+                          } catch { setCancActionMsg("Network error."); } finally { setCancActionSaving(false); }
+                        }} className="bg-emerald-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Approve</button>
+                        <button disabled={cancActionSaving || !cancRejReason.trim()} onClick={async () => {
+                          setCancActionSaving(true); setCancActionMsg("");
+                          try {
+                            const res = await fetch(`/api/admin/cancellations/${req._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "REJECT", rejectionReason: cancRejReason }) });
+                            const data = await res.json();
+                            if (!res.ok) setCancActionMsg(data.error || "Failed."); else { setCancActionMsg("Cancellation rejected."); setSelectedCancellation(null); setCancRejReason(""); fetchCancellationsList(); }
+                          } catch { setCancActionMsg("Network error."); } finally { setCancActionSaving(false); }
+                        }} className="bg-red-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Reject</button>
+                        <button onClick={() => setSelectedCancellation(null)} className="border border-slate-200 rounded px-3 py-1.5 text-xs">Cancel</button>
+                      </div>
+                    </div>
+                  ) : req.status === "PENDING" ? (
+                    <button onClick={() => setSelectedCancellation(req)} className="mt-2 border border-slate-300 rounded px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Review</button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── D2C Refunds Tab ────────────────────────────────────────────── */}
+      {activeTab === "D2C Refunds" && (
+        <div className="space-y-6 animate-fadeIn">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-0.5">D2C</p>
+              <h1 className="text-xl font-serif font-bold text-slate-800">Purchase Refunds</h1>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <input className="border border-slate-200 rounded-lg px-3 py-2 text-xs w-48" placeholder="Search refund or order ref…" value={d2cRefundsSearch} onChange={e => setD2cRefundsSearch(e.target.value)} onKeyDown={e => e.key === "Enter" && fetchD2cRefunds(e.target.value, d2cRefundsStatusFilter)} />
+              <select className="border border-slate-200 rounded-lg px-3 py-2 text-xs" value={d2cRefundsStatusFilter} onChange={e => { setD2cRefundsStatusFilter(e.target.value); fetchD2cRefunds(d2cRefundsSearch, e.target.value); }}>
+                {["ALL","PENDING","APPROVED","RESERVED","INITIATING","PROCESSING","PROCESSED","FAILED","RECONCILIATION_REQUIRED"].map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <button onClick={() => fetchD2cRefunds(d2cRefundsSearch, d2cRefundsStatusFilter)} className="bg-slate-800 text-white rounded-lg px-4 py-2 text-xs font-bold">Search</button>
+            </div>
+          </div>
+          {d2cRefundActionMsg && <div className="bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg px-4 py-2 text-xs">{d2cRefundActionMsg}</div>}
+          {d2cRefundsLoading ? <div className="text-slate-400 text-sm py-8 text-center">Loading…</div> :
+           d2cRefundsList.length === 0 ? <div className="text-slate-400 text-sm py-8 text-center">No D2C refunds found.</div> : (
+            <div className="space-y-3">
+              {d2cRefundsList.map(refund => (
+                <div key={refund._id} className="bg-white border border-slate-200 rounded-xl p-4">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="font-bold text-sm text-slate-800">{refund.refundRef}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                      refund.status === "PROCESSED" ? "bg-emerald-100 text-emerald-700" :
+                      refund.status === "FAILED" ? "bg-red-100 text-red-700" :
+                      refund.status === "RECONCILIATION_REQUIRED" ? "bg-orange-100 text-orange-700" :
+                      "bg-amber-100 text-amber-700"
+                    }`}>{refund.status}</span>
+                    <span className="text-xs text-slate-500">Order: {refund.orderRef}</span>
+                  </div>
+                  <p className="text-xs text-slate-600 mb-1">Amount: ₹{(refund.approvedAmountPaise ?? 0) / 100} approved</p>
+                  {refund.actualRefundedPaise && <p className="text-xs text-slate-600">Actual refunded: ₹{refund.actualRefundedPaise / 100}</p>}
+                  {refund.razorpayRefundId && <p className="text-xs text-slate-500">Razorpay ID: {refund.razorpayRefundId}</p>}
+                  {refund.failureReason && <p className="text-xs text-red-600">Failure: {refund.failureReason}</p>}
+                  <div className="flex gap-2 mt-3 flex-wrap">
+                    {refund.status === "PENDING_APPROVAL" && (
+                      <div className="mt-2 space-y-2">
+                        <p className="text-xs text-slate-500">Requested: ₹{(refund.requestedAmountPaise||0)/100}. Set approved amount (paise):</p>
+                        <div className="flex gap-2 items-center">
+                          <input type="number" id={`approve-amt-${refund._id}`} className="border border-slate-200 rounded px-2 py-1.5 text-xs w-32" defaultValue={refund.requestedAmountPaise} placeholder="Amount in paise" />
+                          <button disabled={d2cRefundActionSaving} onClick={async () => {
+                            const amt = parseInt(document.getElementById(`approve-amt-${refund._id}`)?.value || "0", 10);
+                            if (!amt || amt <= 0) { setD2cRefundActionMsg("Enter a valid amount in paise."); return; }
+                            setD2cRefundActionSaving(true); setD2cRefundActionMsg("");
+                            try {
+                              const r = await fetch(`/api/admin/refunds/d2c/${refund._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "APPROVE", approvedAmountPaise: amt }) });
+                              const d = await r.json();
+                              if (!r.ok) setD2cRefundActionMsg("Error: " + (d.error||"Failed.")); else { setD2cRefundActionMsg("Refund approved."); fetchD2cRefunds(); }
+                            } catch { setD2cRefundActionMsg("Error: Network error."); } finally { setD2cRefundActionSaving(false); }
+                          }} className="bg-emerald-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Approve Amount</button>
+                          <button disabled={d2cRefundActionSaving} onClick={async () => {
+                            const reason = window.prompt("Rejection reason:");
+                            if (!reason) return;
+                            setD2cRefundActionSaving(true); setD2cRefundActionMsg("");
+                            try {
+                              const r = await fetch(`/api/admin/refunds/d2c/${refund._id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "REJECT", rejectionReason: reason }) });
+                              const d = await r.json();
+                              if (!r.ok) setD2cRefundActionMsg("Error: " + (d.error||"Failed.")); else { setD2cRefundActionMsg("Refund rejected."); fetchD2cRefunds(); }
+                            } catch { setD2cRefundActionMsg("Error: Network error."); } finally { setD2cRefundActionSaving(false); }
+                          }} className="bg-red-600 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Reject</button>
+                        </div>
+                      </div>
+                    )}
+                   {refund.status === "APPROVED" && (
+                      <button disabled={d2cRefundActionSaving} onClick={async () => {
+                        setD2cRefundActionSaving(true); setD2cRefundActionMsg("");
+                        try {
+                          const res = await fetch(`/api/admin/refunds/d2c/${refund._id}/initiate`, { method: "POST" });
+                          const data = await res.json();
+                          if (!res.ok) setD2cRefundActionMsg(data.error || "Failed to initiate refund."); else { setD2cRefundActionMsg(`Refund initiated. Razorpay: ${data.razorpayRefundId}`); fetchD2cRefunds(); }
+                        } catch { setD2cRefundActionMsg("Network error."); } finally { setD2cRefundActionSaving(false); }
+                      }} className="bg-emerald-700 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Initiate Refund via Razorpay</button>
+                    )}
+                    {(refund.status === "RECONCILIATION_REQUIRED" || refund.status === "PROCESSING") && (
+                      <button disabled={d2cRefundActionSaving} onClick={async () => {
+                        setD2cRefundActionSaving(true); setD2cRefundActionMsg("");
+                        try {
+                          const res = await fetch(`/api/admin/refunds/d2c/${refund._id}/reconcile`, { method: "POST" });
+                          const data = await res.json();
+                          if (!res.ok) setD2cRefundActionMsg(data.error || "Failed."); else { setD2cRefundActionMsg(`Reconcile outcome: ${data.outcome}`); fetchD2cRefunds(); }
+                        } catch { setD2cRefundActionMsg("Network error."); } finally { setD2cRefundActionSaving(false); }
+                      }} className="bg-blue-700 text-white rounded px-3 py-1.5 text-xs font-bold disabled:opacity-50">Reconcile with Razorpay</button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
     </AdminShell>
   );
 }

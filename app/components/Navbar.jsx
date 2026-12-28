@@ -1,23 +1,13 @@
 "use client";
 
-/**
- * ClosetRush Navbar — Floating Editorial Bar
- *
- * Visual direction:
- *   - Floating inset architectural bar, 100% opaque Warm Cream (#F5EDE2)
- *   - Oxblood (#48191D) typography, hairline borders, zero drop-shadow bloat
- *   - Subtle corner rounding (6px desktop / 5px mobile)
- *   - Smart sticky: hides smoothly on downward scroll, reappears on upward scroll,
- *     stays visible while keyboard-focused or while any menu/shopping overlay is open
- *
- * Functional preservation:
- *   - Exact existing logo asset (/logo.png), labels, routes, auth logic,
- *     role links, InstallPWA, shopping bag drawer trigger, and logout preserved
- */
-
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, LogOut } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  LogOut,
+  LayoutDashboard,
+} from "lucide-react";
 import InstallPWA from "./InstallPWA";
 import { usePathname } from "next/navigation";
 import NavBagButton from "./shop/NavBagButton";
@@ -35,17 +25,22 @@ export default function Navbar({ forceSolid = false }) {
 
   const pathname = usePathname();
   const isHome = pathname === "/";
+
   const { overlay } = useShopping();
   const overlayOpen = Boolean(overlay && overlay !== OV.NONE);
 
-  // ── Auth session ──────────────────────────────────────────
+  // Auth session
   useEffect(() => {
     const fetchSession = async () => {
       try {
         const res = await fetch("/api/auth/me");
+
         if (res.ok) {
           const data = await res.json();
-          if (data.authenticated) setUser(data.user);
+
+          if (data.authenticated) {
+            setUser(data.user);
+          }
         }
       } catch (err) {
         console.error("Session check error:", err);
@@ -53,12 +48,17 @@ export default function Navbar({ forceSolid = false }) {
         setLoading(false);
       }
     };
+
     fetchSession();
   }, []);
 
+  // Logout
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
       if (res.ok) {
         setUser(null);
         window.location.reload();
@@ -68,10 +68,11 @@ export default function Navbar({ forceSolid = false }) {
     }
   };
 
-  // ── Smart sticky hide on scroll-down / show on scroll-up ─
+  // Smart sticky navbar
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
+
       setScrolled(y > 24);
 
       if (isOpen || overlayOpen || focusWithin || y < 88) {
@@ -85,41 +86,59 @@ export default function Navbar({ forceSolid = false }) {
       } else if (y > lastScrollY.current + 8) {
         setVisible(false);
       }
+
       lastScrollY.current = y;
     };
 
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [isOpen, overlayOpen, focusWithin]);
 
-  // ── Close mobile menu on route change / Escape ────────────
+  // Close mobile menu on route change
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
 
+  // Close mobile menu on Escape
   useEffect(() => {
     if (!isOpen) return;
+
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [isOpen]);
 
-  // ── Prevent body scroll when mobile menu open (respect shopping overlays) ─
+  // Prevent body scrolling while mobile menu is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
     } else if (!overlayOpen) {
       document.body.style.overflow = "";
     }
+
     return () => {
-      if (!overlayOpen) document.body.style.overflow = "";
+      if (!overlayOpen) {
+        document.body.style.overflow = "";
+      }
     };
   }, [isOpen, overlayOpen]);
 
-  // Keep existing navigation labels and destinations intact
+  // Navigation items
   const navItems = [
     { name: "Home", href: "/", num: "01" },
     { name: "Shop", href: "/shop", num: "02" },
@@ -132,12 +151,17 @@ export default function Navbar({ forceSolid = false }) {
       ? pathname === "/"
       : pathname === href || pathname.startsWith(href + "/");
 
-  const showNav = visible || isOpen || overlayOpen || focusWithin;
+  const showNav =
+    visible || isOpen || overlayOpen || focusWithin;
 
   return (
     <>
       <nav
-        className={`${s.nav} ${!showNav ? s.navHidden : ""} ${scrolled || forceSolid ? s.navScrolled : ""}`}
+        className={`${s.nav} ${
+          !showNav ? s.navHidden : ""
+        } ${
+          scrolled || forceSolid ? s.navScrolled : ""
+        }`}
         aria-label="Main navigation"
         onFocusCapture={() => {
           setFocusWithin(true);
@@ -150,59 +174,130 @@ export default function Navbar({ forceSolid = false }) {
         }}
       >
         <div className={s.bar}>
-          {/* ── Existing Brand Logo Asset ── */}
-          <Link href="/" aria-label="ClosetRush home" className={s.brand}>
+
+          {/* Brand Logo */}
+          <Link
+            href="/"
+            aria-label="ClosetRush home"
+            className={s.brand}
+          >
             <span className={s.logoMark}>
-              <img src="/logo.png" alt="ClosetRush" className={s.logoImg} />
+              <img
+                src="/logo.png"
+                alt="ClosetRush"
+                className={s.logoImg}
+              />
             </span>
-            <span className={s.brandWord}>ClosetRush</span>
+
+            <span className={s.brandWord}>
+              ClosetRush
+            </span>
           </Link>
 
-          {/* ── Desktop Nav Links ── */}
+          {/* Desktop Navigation */}
           <div className={s.navLinks}>
             {navItems.map((item) => {
               const active = isActive(item.href);
+
               return (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`${s.navLink} ${active ? s.navLinkActive : ""}`}
+                  className={`${s.navLink} ${
+                    active ? s.navLinkActive : ""
+                  }`}
                   aria-current={active ? "page" : undefined}
                 >
-                  {active && <span className={s.activeDot} aria-hidden="true" />}
+                  {active && (
+                    <span
+                      className={s.activeDot}
+                      aria-hidden="true"
+                    />
+                  )}
+
                   {item.name}
                 </Link>
               );
             })}
           </div>
 
-          {/* ── Desktop Actions ── */}
+          {/* Desktop Actions */}
           <div className={s.navActions}>
-            {!loading && user ? (
+            {loading ? (
               <>
+                <NavBagButton
+                  size={18}
+                  className={s.bagBtn}
+                />
+
+                <span
+                  role="status"
+                  aria-label="Checking session"
+                  style={{
+                    display: "block",
+                    width: "180px",
+                    height: "36px",
+                    borderRadius: "999px",
+                    background: "rgba(250,249,246,0.08)",
+                  }}
+                />
+              </>
+            ) : user ? (
+              <>
+                {/* Logged-in User */}
                 <span className={s.greeting}>
                   Hi, {user.name.split(" ")[0]}
                 </span>
+
+                {/* Admin Panel */}
                 {user.role === "admin" && (
-                  <Link href="/admin" className={s.roleLink}>
+                  <Link
+                    href="/admin"
+                    className={s.roleLink}
+                  >
                     Admin
                   </Link>
                 )}
+
+                {/* Install App */}
                 <InstallPWA />
+
+                {/* Role-based Dashboard */}
                 {user.role === "warehouse" ? (
-                  <Link href="/warehouse" className={s.roleLink}>
+                  <Link
+                    href="/warehouse"
+                    className={s.roleLink}
+                  >
                     Warehouse
                   </Link>
                 ) : user.role === "logistics" ? (
-                  <Link href="/logistics" className={s.roleLink}>
+                  <Link
+                    href="/logistics"
+                    className={s.roleLink}
+                  >
                     Logistics
                   </Link>
                 ) : (
-                  <Link href="/dashboard" className={s.roleLink}>
-                    Dashboard
+                  <Link
+                    href="/dashboard"
+                    className={s.dashboardBtn}
+                    title="Dashboard"
+                    aria-label="Dashboard"
+                  >
+                    <LayoutDashboard
+                      size={18}
+                      strokeWidth={1.75}
+                    />
                   </Link>
                 )}
-                <NavBagButton size={17} className={s.bagBtn} />
+
+                {/* Shopping Bag */}
+                <NavBagButton
+                  size={18}
+                  className={s.bagBtn}
+                />
+
+                {/* Logout */}
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -210,97 +305,168 @@ export default function Navbar({ forceSolid = false }) {
                   aria-label="Logout"
                   className={s.logoutBtn}
                 >
-                  <LogOut size={14} strokeWidth={1.75} />
+                  <LogOut
+                    size={14}
+                    strokeWidth={1.75}
+                  />
                 </button>
               </>
             ) : (
               <>
-                <NavBagButton size={17} className={s.bagBtn} />
-                <Link href="/login" className={s.accountLink}>
+                {/* Logged-out Shopping Bag */}
+                <NavBagButton
+                  size={17}
+                  className={s.bagBtn}
+                />
+
+                {/* Login */}
+                <Link
+                  href="/login"
+                  className={s.accountLink}
+                >
                   Login
                 </Link>
-                <span className={s.divider} aria-hidden="true" />
+
+                <span
+                  className={s.divider}
+                  aria-hidden="true"
+                />
+
+                {/* Install App */}
                 <InstallPWA />
-                <Link href="/shop" className={s.shopCta}>
-                  <span>Shop Now</span>
-                  <ArrowRight size={13} strokeWidth={2} className={s.ctaArrow} />
-                </Link>
               </>
             )}
           </div>
 
-          {/* ── Mobile Right Controls ── */}
+          {/* Mobile Right Controls */}
           <div className={s.mobileActions}>
-            <NavBagButton size={18} className={s.bagBtn} />
+            <NavBagButton
+              size={18}
+              className={s.bagBtn}
+            />
+
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
               aria-controls="mobile-menu"
               aria-expanded={isOpen}
-              aria-label={isOpen ? "Close menu" : "Open main menu"}
-              className={`${s.menuToggle} ${isOpen ? s.menuOpen : ""}`}
+              aria-label={
+                isOpen
+                  ? "Close menu"
+                  : "Open main menu"
+              }
+              className={`${s.menuToggle} ${
+                isOpen ? s.menuOpen : ""
+              }`}
             >
-              <span>{isOpen ? "Close" : "Menu"}</span>
-              <span className={s.menuLines} aria-hidden="true">
-                <span className={`${s.menuLine} ${s.menuLineTop}`} />
-                <span className={`${s.menuLine} ${s.menuLineBottom}`} />
+              <span>
+                {isOpen ? "Close" : "Menu"}
+              </span>
+
+              <span
+                className={s.menuLines}
+                aria-hidden="true"
+              >
+                <span
+                  className={`${s.menuLine} ${s.menuLineTop}`}
+                />
+
+                <span
+                  className={`${s.menuLine} ${s.menuLineBottom}`}
+                />
               </span>
             </button>
           </div>
         </div>
       </nav>
 
-      {/* ── Editorial Mobile Drawer ── */}
+      {/* Mobile Navigation Drawer */}
       <div
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
-        className={`${s.drawer} ${isOpen ? s.drawerOpen : ""}`}
+        className={`${s.drawer} ${
+          isOpen ? s.drawerOpen : ""
+        }`}
         aria-hidden={!isOpen}
         inert={!isOpen}
       >
         <div>
-          <p className={s.drawerMeta}>ClosetRush — Directory</p>
+          <p className={s.drawerMeta}>
+            ClosetRush — Directory
+          </p>
+
           <div className={s.drawerList}>
             {navItems.map((item) => {
               const active = isActive(item.href);
+
               return (
                 <Link
                   key={item.name}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`${s.drawerItem} ${active ? s.drawerItemActive : ""}`}
+                  className={`${s.drawerItem} ${
+                    active ? s.drawerItemActive : ""
+                  }`}
                 >
                   <span className={s.drawerItemLeft}>
-                    <span className={s.drawerNum}>{item.num}</span>
-                    <span className={s.drawerLabel}>{item.name}</span>
+                    <span className={s.drawerNum}>
+                      {item.num}
+                    </span>
+
+                    <span className={s.drawerLabel}>
+                      {item.name}
+                    </span>
                   </span>
+
                   {active && (
-                    <span className={s.drawerActiveBadge}>Current</span>
+                    <span className={s.drawerActiveBadge}>
+                      Current
+                    </span>
                   )}
-                  <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
+
+                  <ArrowUpRight
+                    size={18}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                 </Link>
               );
             })}
           </div>
         </div>
 
+        {/* Mobile Drawer Footer */}
         <div className={s.drawerFooter}>
           <p className={s.drawerSubMeta}>
             The Anime Edit / The Classic Edit
           </p>
+
           <p className={s.drawerTagline}>
             It&apos;s not my problem anymore.
           </p>
 
           <div className={s.drawerActions}>
-            {!loading && user ? (
+            {loading ? (
+              <span
+                role="status"
+                aria-label="Checking session"
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: "48px",
+                  borderRadius: "12px",
+                  background: "rgba(250,249,246,0.08)",
+                }}
+              />
+            ) : user ? (
               <>
                 <span className={s.drawerUserLabel}>
                   Signed in as {user.name}
                 </span>
+
                 {user.role === "warehouse" ? (
                   <Link
                     href="/warehouse"
@@ -326,6 +492,7 @@ export default function Navbar({ forceSolid = false }) {
                     My Account
                   </Link>
                 )}
+
                 {user.role === "admin" && (
                   <Link
                     href="/admin"
@@ -335,6 +502,7 @@ export default function Navbar({ forceSolid = false }) {
                     Admin Panel
                   </Link>
                 )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -348,14 +516,21 @@ export default function Navbar({ forceSolid = false }) {
               </>
             ) : (
               <>
+                {/* Mobile Shop Now Button */}
                 <Link
                   href="/shop"
                   onClick={() => setIsOpen(false)}
                   className={s.drawerBtnPrimary}
                 >
                   <span>Shop Now</span>
-                  <ArrowRight size={14} strokeWidth={2} />
+
+                  <ArrowRight
+                    size={14}
+                    strokeWidth={2}
+                  />
                 </Link>
+
+                {/* Mobile Login */}
                 <Link
                   href="/login"
                   onClick={() => setIsOpen(false)}
@@ -365,6 +540,7 @@ export default function Navbar({ forceSolid = false }) {
                 </Link>
               </>
             )}
+
             <div className={s.drawerPwa}>
               <InstallPWA />
             </div>
@@ -372,16 +548,22 @@ export default function Navbar({ forceSolid = false }) {
         </div>
       </div>
 
-      {/* Homepage hero runs full-bleed underneath the floating navbar; inner pages keep safe offset */}
-      {!isHome && <div className={s.spacer} aria-hidden="true" />}
+      {/* Inner page spacing */}
+      {!isHome && (
+        <div
+          className={s.spacer}
+          aria-hidden="true"
+        />
+      )}
     </>
   );
 }
 
-/** dashLinkStyle kept for backward-compat if anything imports it */
+// Backward compatibility
 export function dashLinkStyle() {
   return {
-    fontFamily: '"General Sans", var(--font-sans), system-ui, sans-serif',
+    fontFamily:
+      '"General Sans", var(--font-sans), system-ui, sans-serif',
     fontSize: "13px",
     fontWeight: 600,
     display: "inline-flex",
@@ -390,9 +572,9 @@ export function dashLinkStyle() {
     borderRadius: "4px",
     textDecoration: "none",
     whiteSpace: "nowrap",
-    background: "rgba(72,25,29,0.06)",
-    color: "#48191D",
-    border: "1px solid rgba(72,25,29,0.18)",
+    background: "rgba(3,32,38,0.06)",
+    color: "#032026",
+    border: "1px solid rgba(3,32,38,0.18)",
     transition: "background 220ms ease",
   };
 }

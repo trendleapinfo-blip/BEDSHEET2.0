@@ -8,16 +8,13 @@ export default function InstallPWA() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Check if app is already installed
-    if (window.matchMedia('(display-mode: standalone)').matches) {
+    if (window.matchMedia("(display-mode: standalone)").matches) {
       setIsInstalled(true);
       return;
     }
 
     const handleBeforeInstallPrompt = (e) => {
-      // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
-      // Stash the event so it can be triggered later.
       setDeferredPrompt(e);
     };
 
@@ -26,61 +23,56 @@ export default function InstallPWA() {
       setDeferredPrompt(null);
     };
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener(
+      "beforeinstallprompt",
+      handleBeforeInstallPrompt
+    );
+
+    window.addEventListener(
+      "appinstalled",
+      handleAppInstalled
+    );
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt
+      );
+
+      window.removeEventListener(
+        "appinstalled",
+        handleAppInstalled
+      );
     };
   }, []);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
-    
-    // Show the install prompt
+
     deferredPrompt.prompt();
-    
-    // Wait for the user to respond to the prompt
+
     const { outcome } = await deferredPrompt.userChoice;
-    
-    // We no longer need the prompt. Clear it up.
+
     setDeferredPrompt(null);
-    
-    if (outcome === 'accepted') {
+
+    if (outcome === "accepted") {
       setIsInstalled(true);
     }
   };
 
   if (isInstalled || !deferredPrompt) {
-    return null; // Don't show anything if already installed or not supported/ready
+    return null;
   }
 
   return (
     <button
+      type="button"
       onClick={handleInstallClick}
-      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest whitespace-nowrap"
-      style={{
-        background: "#F5EDE2",
-        color: "#48191D",
-        border: "1px solid rgba(72,25,29,0.3)",
-        transition: "background 200ms ease, border-color 200ms ease",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.background = "#48191D";
-        e.currentTarget.style.color = "#F5EDE2";
-        e.currentTarget.style.borderColor = "#48191D";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = "#F5EDE2";
-        e.currentTarget.style.color = "#48191D";
-        e.currentTarget.style.borderColor = "rgba(72,25,29,0.3)";
-      }}
+      className="inline-flex items-center justify-center w-9 h-9 p-0 rounded-full shrink-0 cursor-pointer border border-[#FAF9F6]/25 bg-transparent text-[#FAF9F6] hover:text-[#05D4B5] hover:border-[#05D4B5] hover:bg-[#05D4B5]/10 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#05D4B5] focus-visible:outline-offset-2"
       title="Install ClosetRush App"
+      aria-label="Install ClosetRush App"
     >
-      <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-      <span className="hidden sm:inline">Install App</span>
-      <span className="inline sm:hidden">Install</span>
+      <Download size={18} strokeWidth={1.75} />
     </button>
   );
 }

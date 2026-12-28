@@ -9,13 +9,13 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#48191D] text-[#F5EDE2] font-sans antialiased selection:bg-[#C9DDF0] selection:text-white">
+    <div className="min-h-screen bg-[#032026] text-[#FAF9F6] font-sans antialiased selection:bg-[#05D4B5] selection:text-white">
       {/* Navigation Header */}
       <header className="max-w-[1380px] mx-auto px-6 sm:px-12 py-8 flex items-center justify-between border-b border-white/05">
-        <Link href="/" className="text-2xl font-serif font-bold text-[#C9DDF0] tracking-[0.1em] uppercase">
+        <Link href="/" className="text-2xl font-serif font-bold text-[#05D4B5] tracking-[0.1em] uppercase">
           ClosetRush
         </Link>
-        <Link href="/" className="text-2xs font-bold uppercase tracking-widest text-[#F5EDE2]/60 hover:text-white transition-colors border border-white/20 hover:border-white px-4 py-2 rounded-full">
+        <Link href="/" className="text-2xs font-bold uppercase tracking-widest text-[#FAF9F6]/60 hover:text-white transition-colors border border-white/20 hover:border-white px-4 py-2 rounded-full">
           Back to Home
         </Link>
       </header>
@@ -23,21 +23,21 @@ export default function PrivacyPage() {
       {/* Content Container */}
       <main className="max-w-4xl mx-auto px-6 sm:px-12 py-16 sm:py-20 space-y-12">
         <div className="space-y-4">
-          <span className="text-[10px] font-mono font-black uppercase tracking-widest text-[#C9DDF0] bg-white/05 px-3.5 py-1 border border-white/10 rounded-full w-fit block">
+          <span className="text-[10px] font-mono font-black uppercase tracking-widest text-[#05D4B5] bg-white/05 px-3.5 py-1 border border-white/10 rounded-full w-fit block">
             CLOSETRUSH PRIVATE LIMITED • Privacy & Data Protection
           </span>
           <h1 className="text-3xl sm:text-5xl font-serif font-bold text-white leading-tight">Privacy Policy</h1>
-          <p className="text-xs text-[#F5EDE2]/50 font-medium">Last Updated: July 2026</p>
+          <p className="text-xs text-[#FAF9F6]/50 font-medium">Last Updated: July 2026</p>
         </div>
 
-        <div className="prose prose-invert max-w-none text-xs sm:text-sm text-[#F5EDE2]/80 leading-relaxed space-y-8">
+        <div className="prose prose-invert max-w-none text-xs sm:text-sm text-[#FAF9F6]/80 leading-relaxed space-y-8">
           <div className="p-4 bg-white/05 border border-white/10 rounded-2xl text-xs leading-relaxed text-gray-300">
             At <strong>CLOSETRUSH PRIVATE LIMITED</strong> (&quot;Closetrush&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;), we respect your privacy and are committed to protecting the personal information you share with us. This Privacy Policy explains how we collect, use, disclose, store, and safeguard your data when you visit our website, mobile application, or use our linen subscription and replacement services.
           </div>
 
           {/* Section 1 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>1.</span> Information We Collect
             </h2>
             <p>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
           {/* Section 2 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>2.</span> How We Use Your Information
             </h2>
             <p>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
 
           {/* Section 3 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>3.</span> Sharing & Disclosure of Data
             </h2>
             <p>
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
 
           {/* Section 4 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>4.</span> Cookies & Tracking Technologies
             </h2>
             <p>
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
 
           {/* Section 5 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>5.</span> Data Security & Storage
             </h2>
             <p>
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
 
           {/* Section 6 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>6.</span> Data Retention & Your Rights
             </h2>
             <p>
@@ -137,7 +137,7 @@ export default function PrivacyPage() {
 
           {/* Section 7 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>7.</span> Children&apos;s Privacy
             </h2>
             <p>
@@ -147,7 +147,7 @@ export default function PrivacyPage() {
 
           {/* Section 8 */}
           <div className="space-y-3 border-b border-white/05 pb-6">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>8.</span> Changes to This Privacy Policy
             </h2>
             <p>
@@ -157,7 +157,7 @@ export default function PrivacyPage() {
 
           {/* Section 9 */}
           <div className="space-y-3 pt-2">
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#C9DDF0] flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#05D4B5] flex items-center gap-2">
               <span>9.</span> Contact Us & Grievance Redressal
             </h2>
             <div className="p-4 bg-white/05 border border-white/10 rounded-2xl space-y-2">

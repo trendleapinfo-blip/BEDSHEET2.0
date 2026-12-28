@@ -31,7 +31,7 @@ export default function ClosingSection() {
       ref={sectionRef}
       aria-label="Brand manifesto"
       style={{
-        background: "#48191D",
+        background: "#032026",
         overflow: "hidden",
         position: "relative",
         paddingBlock: "clamp(5rem, 10vw, 10rem)",
@@ -43,7 +43,7 @@ export default function ClosingSection() {
         style={{
           position: "absolute",
           inset: 0,
-          backgroundImage: "radial-gradient(circle, rgba(201,221,240,0.04) 1px, transparent 1px)",
+          backgroundImage: "radial-gradient(circle, rgba(5,212,181,0.04) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
           pointerEvents: "none",
         }}
@@ -61,7 +61,7 @@ export default function ClosingSection() {
           fontSize: "clamp(14rem, 40vw, 36rem)",
           lineHeight: 1,
           letterSpacing: "-0.065em",
-          color: "rgba(201,221,240,0.03)",
+          color: "rgba(5,212,181,0.03)",
           pointerEvents: "none",
           userSelect: "none",
         }}
@@ -95,7 +95,7 @@ export default function ClosingSection() {
               display: "inline-block",
               width: "2rem",
               height: "1px",
-              background: "rgba(201,221,240,0.4)",
+              background: "rgba(5,212,181,0.4)",
             }}
           />
           <span
@@ -105,7 +105,7 @@ export default function ClosingSection() {
               fontWeight: 700,
               letterSpacing: "0.22em",
               textTransform: "uppercase",
-              color: "#A3BED8",
+              color: "#04BCA0",
             }}
           >
             Brand Manifesto
@@ -130,7 +130,7 @@ export default function ClosingSection() {
                   fontSize: "clamp(3.5rem, 12vw, 11rem)",
                   letterSpacing: "-0.055em",
                   textTransform: "uppercase",
-                  color: i === 1 ? "#C9DDF0" : "#F5EDE2",
+                  color: i === 1 ? "#05D4B5" : "#FAF9F6",
                   lineHeight: 0.9,
                   transform: visible ? "translateY(0)" : "translateY(110%)",
                   transition: `transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.12}s`,
@@ -161,7 +161,7 @@ export default function ClosingSection() {
               fontFamily: "'General Sans', sans-serif",
               fontSize: "clamp(1rem, 2.2vw, 1.3125rem)",
               lineHeight: 1.68,
-              color: "rgba(245,237,226,0.55)",
+              color: "rgba(250,249,246,0.55)",
               maxWidth: "46ch",
               fontStyle: "italic",
             }}
@@ -187,8 +187,8 @@ export default function ClosingSection() {
                 alignItems: "center",
                 gap: "0.5rem",
                 padding: "0.9375rem 2rem",
-                background: "#C9DDF0",
-                color: "#48191D",
+                background: "#05D4B5",
+                color: "#032026",
                 fontFamily: "'General Sans', sans-serif",
                 fontSize: "0.875rem",
                 fontWeight: 700,
@@ -203,7 +203,7 @@ export default function ClosingSection() {
                 e.currentTarget.style.transform = "translateY(-1px)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#C9DDF0";
+                e.currentTarget.style.background = "#05D4B5";
                 e.currentTarget.style.transform = "none";
               }}
             >
@@ -218,19 +218,19 @@ export default function ClosingSection() {
                 gap: "0.5rem",
                 padding: "0.9375rem 1.75rem",
                 background: "transparent",
-                color: "#F5EDE2",
+                color: "#FAF9F6",
                 fontFamily: "'General Sans', sans-serif",
                 fontSize: "0.875rem",
                 fontWeight: 600,
                 letterSpacing: "0.04em",
                 textDecoration: "none",
-                border: "2px solid rgba(245,237,226,0.25)",
+                border: "2px solid rgba(250,249,246,0.25)",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
                 transition: "border-color 180ms ease",
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(245,237,226,0.75)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(245,237,226,0.25)"; }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(250,249,246,0.75)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(250,249,246,0.25)"; }}
             >
               Our Story
             </Link>
@@ -242,7 +242,7 @@ export default function ClosingSection() {
           style={{
             marginTop: "clamp(3rem, 6vw, 5rem)",
             paddingTop: "1.5rem",
-            borderTop: "1px solid rgba(245,237,226,0.1)",
+            borderTop: "1px solid rgba(250,249,246,0.1)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -259,7 +259,7 @@ export default function ClosingSection() {
               fontSize: "clamp(0.875rem, 2vw, 1.125rem)",
               letterSpacing: "0.1em",
               textTransform: "uppercase",
-              color: "rgba(245,237,226,0.25)",
+              color: "rgba(250,249,246,0.25)",
             }}
           >
             CLOSETRUSH
@@ -268,7 +268,7 @@ export default function ClosingSection() {
             style={{
               fontFamily: "'General Sans', sans-serif",
               fontSize: "0.75rem",
-              color: "rgba(245,237,226,0.25)",
+              color: "rgba(250,249,246,0.25)",
               letterSpacing: "0.08em",
             }}
           >

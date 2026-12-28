@@ -113,18 +113,18 @@ export default async function BlogIndexPage({ searchParams }) {
     : blogs;
 
   return (
-    <div className="min-h-screen bg-[#F5EDE2] text-[#48191D] flex flex-col font-sans selection:bg-[#C9DDF0]/30">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#032026] flex flex-col font-sans selection:bg-[#05D4B5]/30">
       <Navbar forceSolid={true} />
 
       {/* HERO SECTION */}
       <section className="pt-28 sm:pt-36 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C9DDF0]/15 border border-[#C9DDF0]/30 text-[#48191D] text-xs font-bold tracking-wider uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-[#C9DDF0]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#05D4B5]/15 border border-[#05D4B5]/30 text-[#032026] text-xs font-bold tracking-wider uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-[#05D4B5]" />
             <span>The ClosetRush Sleep Journal</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#48191D] tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#032026] tracking-tight leading-tight">
             Rest Better, Live Cleaner.
           </h1>
 
@@ -136,7 +136,7 @@ export default async function BlogIndexPage({ searchParams }) {
           <form
             action="/blog"
             method="GET"
-            className="pt-2 max-w-xl mx-auto flex items-center gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm focus-within:border-[#C9DDF0] focus-within:ring-2 focus-within:ring-[#C9DDF0]/20 transition"
+            className="pt-2 max-w-xl mx-auto flex items-center gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-sm focus-within:border-[#05D4B5] focus-within:ring-2 focus-within:ring-[#05D4B5]/20 transition"
           >
             <Search className="w-5 h-5 text-gray-400 ml-2 shrink-0" />
             <input
@@ -144,14 +144,14 @@ export default async function BlogIndexPage({ searchParams }) {
               name="search"
               defaultValue={searchQuery}
               placeholder="Search topics: acne, thread count, dust mites, rental savings..."
-              className="w-full bg-transparent px-2 py-1.5 text-sm text-[#48191D] placeholder-gray-400 outline-none"
+              className="w-full bg-transparent px-2 py-1.5 text-sm text-[#032026] placeholder-gray-400 outline-none"
             />
             {activeCategory && activeCategory !== "All" && (
               <input type="hidden" name="category" value={activeCategory} />
             )}
             <button
               type="submit"
-              className="px-5 py-2.5 bg-[#48191D] hover:bg-[#3A1216] text-white rounded-xl text-xs font-bold transition shrink-0"
+              className="px-5 py-2.5 bg-[#032026] hover:bg-[#021519] text-white rounded-xl text-xs font-bold transition shrink-0"
             >
               Search
             </button>
@@ -175,7 +175,7 @@ export default async function BlogIndexPage({ searchParams }) {
                 href={href}
                 className={`inline-flex items-center px-4 py-2 rounded-full text-xs font-bold transition-all ${
                   isSelected
-                    ? "bg-[#48191D] text-white shadow-sm"
+                    ? "bg-[#032026] text-white shadow-sm"
                     : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
                 }`}
               >
@@ -210,8 +210,8 @@ export default async function BlogIndexPage({ searchParams }) {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute top-4 left-4">
-                  <span className="px-3 py-1 bg-[#48191D]/90 backdrop-blur-md text-[#C9DDF0] text-xs font-bold rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-md border border-white/10">
-                    <Sparkles className="w-3 h-3 text-[#C9DDF0]" />
+                  <span className="px-3 py-1 bg-[#032026]/90 backdrop-blur-md text-[#05D4B5] text-xs font-bold rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-md border border-white/10">
+                    <Sparkles className="w-3 h-3 text-[#05D4B5]" />
                     Featured Story
                   </span>
                 </div>
@@ -221,7 +221,7 @@ export default async function BlogIndexPage({ searchParams }) {
               <div className="lg:col-span-5 p-6 sm:p-8 lg:p-8 flex flex-col justify-between lg:h-full bg-white">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2.5 text-xs">
-                    <span className="bg-[#C9DDF0]/15 text-[#48191D] font-bold px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wider">
+                    <span className="bg-[#05D4B5]/15 text-[#032026] font-bold px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wider">
                       {heroPost.category}
                     </span>
                     <span className="flex items-center gap-1 text-gray-400 font-medium">
@@ -231,7 +231,7 @@ export default async function BlogIndexPage({ searchParams }) {
                   </div>
 
                   <Link href={`/blog/${heroPost.slug}`} className="block group/title">
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-[#48191D] group-hover/title:text-[#3A1216] transition line-clamp-3 leading-snug">
+                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-[#032026] group-hover/title:text-[#021519] transition line-clamp-3 leading-snug">
                       {heroPost.title}
                     </h2>
                   </Link>
@@ -243,7 +243,7 @@ export default async function BlogIndexPage({ searchParams }) {
 
                 <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-[#48191D] text-[#C9DDF0] flex items-center justify-center font-serif font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#032026] text-[#05D4B5] flex items-center justify-center font-serif font-bold text-xs shrink-0">
                       {heroPost.author?.name?.charAt(0) || "C"}
                     </div>
                     <div>
@@ -260,7 +260,7 @@ export default async function BlogIndexPage({ searchParams }) {
 
                   <Link
                     href={`/blog/${heroPost.slug}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#48191D] hover:bg-[#3A1216] text-white rounded-xl text-xs font-bold transition shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#032026] hover:bg-[#021519] text-white rounded-xl text-xs font-bold transition shadow-2xs"
                   >
                     <span>Read Story</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -276,7 +276,7 @@ export default async function BlogIndexPage({ searchParams }) {
           <div>
             <div className="flex items-center justify-between mb-8">
               <div>
-                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#48191D]">
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#032026]">
                   {searchQuery
                     ? `Search Results for "${searchQuery}"`
                     : activeCategory !== "All"
@@ -291,7 +291,7 @@ export default async function BlogIndexPage({ searchParams }) {
               {searchQuery && (
                 <Link
                   href="/blog"
-                  className="text-xs font-semibold text-[#48191D] underline underline-offset-2 hover:text-[#3A1216]"
+                  className="text-xs font-semibold text-[#032026] underline underline-offset-2 hover:text-[#021519]"
                 >
                   Clear Search
                 </Link>
@@ -307,7 +307,7 @@ export default async function BlogIndexPage({ searchParams }) {
                 </p>
                 <Link
                   href="/blog"
-                  className="inline-block px-5 py-2.5 bg-[#48191D] text-white rounded-xl text-xs font-bold hover:bg-[#3A1216] transition"
+                  className="inline-block px-5 py-2.5 bg-[#032026] text-white rounded-xl text-xs font-bold hover:bg-[#021519] transition"
                 >
                   Clear Search Filter
                 </Link>
@@ -326,7 +326,7 @@ export default async function BlogIndexPage({ searchParams }) {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 left-3">
-                      <span className="bg-white/95 backdrop-blur-xs text-[#48191D] text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-xs">
+                      <span className="bg-white/95 backdrop-blur-xs text-[#032026] text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider shadow-xs">
                         {blog.category}
                       </span>
                     </div>
@@ -351,7 +351,7 @@ export default async function BlogIndexPage({ searchParams }) {
                       </div>
 
                       <Link href={`/blog/${blog.slug}`} className="block group/link">
-                        <h3 className="text-lg font-serif font-bold text-[#48191D] group-hover/link:text-[#3A1216] transition line-clamp-2 leading-snug">
+                        <h3 className="text-lg font-serif font-bold text-[#032026] group-hover/link:text-[#021519] transition line-clamp-2 leading-snug">
                           {blog.title}
                         </h3>
                       </Link>
@@ -363,7 +363,7 @@ export default async function BlogIndexPage({ searchParams }) {
 
                     <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-gray-100 text-[#48191D] font-serif font-bold text-xs flex items-center justify-center border">
+                        <div className="w-7 h-7 rounded-full bg-gray-100 text-[#032026] font-serif font-bold text-xs flex items-center justify-center border">
                           {blog.author?.name?.charAt(0) || "C"}
                         </div>
                         <span className="text-xs font-semibold text-gray-700 truncate max-w-[120px]">
@@ -373,7 +373,7 @@ export default async function BlogIndexPage({ searchParams }) {
 
                       <Link
                         href={`/blog/${blog.slug}`}
-                        className="text-xs font-bold text-[#3A1216] group-hover:text-[#C9DDF0] transition flex items-center gap-1"
+                        className="text-xs font-bold text-[#021519] group-hover:text-[#05D4B5] transition flex items-center gap-1"
                       >
                         <span>Read</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -388,9 +388,9 @@ export default async function BlogIndexPage({ searchParams }) {
       ) : null}
 
         {/* CTA BANNER: SUBSCRIBE TO CLOSETRUSH */}
-        <section className="bg-gradient-to-r from-[#48191D] via-[#48191D] to-[#3A1216] rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
+        <section className="bg-gradient-to-r from-[#032026] via-[#032026] to-[#021519] rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
           <div className="relative z-10 max-w-2xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C9DDF0]/20 text-[#C9DDF0] text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#05D4B5]/20 text-[#05D4B5] text-xs font-bold uppercase tracking-wider">
               <ShieldCheck className="w-4 h-4" />
               <span>Doorstep Linen Hygiene</span>
             </div>
@@ -403,7 +403,7 @@ export default async function BlogIndexPage({ searchParams }) {
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
                 href="/shop"
-                className="px-6 py-3 bg-[#C9DDF0] hover:bg-[#3A1216] text-[#48191D] font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-lg flex items-center gap-2"
+                className="px-6 py-3 bg-[#05D4B5] hover:bg-[#021519] text-[#032026] font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-lg flex items-center gap-2"
               >
                 <span>View Bedding Plans</span>
                 <ArrowRight className="w-4 h-4" />

@@ -8,28 +8,28 @@
   root-scoped variables remain available to layout-mounted overlays.
 */
 :global(html).tokenScope {
-  /* V4 Brand Palette — updated from old teal/forest palette */
-  --s-ivory:   #F5EDE2;   /* Warm Cream — was #F8F7F2 */
-  --s-forest:  #48191D;   /* Oxblood — was #233D35 */
-  --s-ink:     #1A0A0C;   /* Near-black — was #191919 */
-  --s-sage:    #A3BED8;   /* Muted Blue — was #B8C9B2 */
-  --s-red:     #48191D;   /* Oxblood for accents — was #D94B40 */
-  --s-butter:  #C9DDF0;   /* Powder Blue for highlights — was #F5E6A3 */
-  --s-muted:   rgba(72,25,29,0.55); /* Oxblood-muted — was #5C6861 */
+  /* design.md palette — Deep Petrol / Turquoise / Alabaster Linen */
+  --s-ivory:   #FAF9F6;   /* Alabaster Linen */
+  --s-forest:  #032026;   /* Deep Petrol */
+  --s-ink:     #0D1518;   /* Dark Ink */
+  --s-sage:    #04BCA0;   /* Secondary Turquoise */
+  --s-red:     #E53E3E;   /* Semantic error — unchanged */
+  --s-butter:  #05D4B5;   /* Turquoise highlight */
+  --s-muted:   rgba(3,32,38,0.55);
   --s-white:   #FFFFFF;
-  --s-border:  rgba(72,25,29,0.12);
-  /* V4 extras */
-  --s-powder:  #C9DDF0;
-  --s-ox:      #48191D;
-  --s-cream:   #F5EDE2;
-  --s-ox-line: rgba(72,25,29,0.12);
+  --s-border:  rgba(13,21,24,0.10);
+  /* aliases */
+  --s-powder:  #05D4B5;   /* Turquoise */
+  --s-ox:      #032026;   /* Deep Petrol */
+  --s-cream:   #FAF9F6;   /* Alabaster Linen */
+  --s-ox-line: rgba(13,21,24,0.10);
 }
 
 .shop {
   --s-px: clamp(1rem, 4vw, 4rem);
   --s-max: 1440px;
-  background: var(--s-ivory, #F5EDE2);
-  color: var(--s-ink, #1A0A0C);
+  background: var(--s-ivory, #FAF9F6);
+  color: var(--s-ink, #0D1518);
   min-height: 100vh;
   overflow-x: clip;
   font-family: "General Sans", var(--font-sans);
@@ -41,7 +41,7 @@
   width: 100%;
   height: clamp(240px, 32vw, 400px);
   overflow: hidden;
-  background: var(--s-ox, #48191D);
+  background: #032026;
 }
 .bannerImg {
   position: absolute;
@@ -78,7 +78,7 @@
   letter-spacing: -0.045em;
   line-height: 0.95;
   text-transform: uppercase;
-  color: var(--s-ivory, #F5EDE2);
+  color: var(--s-ivory, #FAF9F6);
   margin-bottom: 0.5rem;
 }
 .bannerSub {
@@ -123,8 +123,8 @@
 }
 .collectionTab:hover { color: var(--s-ink); }
 .collectionTab.active {
-  color: var(--s-ox, #48191D);
-  border-bottom-color: var(--s-ox, #48191D);
+  color: #05D4B5;
+  border-bottom-color: #05D4B5;
   font-weight: 800;
 }
 
@@ -418,14 +418,14 @@
   transition: border-color 0.18s, background-color 0.18s;
   letter-spacing: 0.03em;
 }
-.sizeBtn:hover { border-color: var(--s-forest, #48191D); }
+.sizeBtn:hover { border-color: var(--s-forest, #032026); }
 .sizeBtnActive {
-  background-color: #48191D;
-  background-color: var(--s-forest, #48191D);
-  color: #F5EDE2;
-  color: var(--s-ivory, #F5EDE2);
-  border-color: #48191D;
-  border-color: var(--s-forest, #48191D);
+  background-color: #05D4B5;
+  background-color: var(--s-butter, #05D4B5);
+  color: #032026;
+  color: var(--s-ox, #032026);
+  border-color: #05D4B5;
+  border-color: var(--s-butter, #05D4B5);
 }
 .sizeBtnError { border-color: var(--s-red, #D94B40) !important; }
 
@@ -482,16 +482,16 @@
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  border: 2px solid var(--s-forest, #48191D);
-  color: var(--s-forest, #48191D);
-  background-color: var(--s-ivory, #F5EDE2);
+  border: 2px solid var(--s-forest, #032026);
+  color: var(--s-forest, #032026);
+  background-color: var(--s-ivory, #FAF9F6);
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
   white-space: nowrap;
 }
 .btnCart:hover {
-  background-color: var(--s-forest, #48191D);
-  color: var(--s-ivory, #F5EDE2);
+  background-color: var(--s-forest, #032026);
+  color: var(--s-ivory, #FAF9F6);
 }
 
 .btnBuyNow {
@@ -502,14 +502,14 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   border: 2px solid transparent;
-  background-color: var(--s-forest, #48191D);
-  color: var(--s-ivory, #F5EDE2);
+  background-color: #05D4B5;
+  color: #032026;
   cursor: pointer;
   transition: background-color 0.2s;
   white-space: nowrap;
 }
 .btnBuyNow:hover {
-  background-color: var(--s-ink, #1A0A0C);
+  background-color: #04BCA0;
 }
 
 .btnPair {
@@ -808,7 +808,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid rgba(72,25,29,0.12);
+  border-bottom: 1px solid rgba(3,32,38,0.12);
   gap: 1rem;
 }
 .drawerTitle {
@@ -897,6 +897,8 @@
   color: var(--s-ink);
 }
 .cartItemRemove {
+  align-self: flex-start;
+  padding: 0;
   background: none;
   border: none;
   cursor: pointer;
@@ -935,30 +937,30 @@
   outline: none;
   transition: border-color 0.2s;
 }
-.couponInput:focus { border-color: #48191D; }
+.couponInput:focus { border-color: #032026; }
 .couponInput::placeholder { text-transform: none; font-weight: 500; letter-spacing: 0; opacity: 0.5; }
 .couponApplyBtn {
   padding: 0.625rem 1rem;
   font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  background: #48191D;
-  color: #F5EDE2;
+  background: #05D4B5;
+  color: #032026;
   border: none;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s;
 }
-.couponApplyBtn:hover { background: #1A0A0C; }
+.couponApplyBtn:hover { background: #04BCA0; }
 .couponMsg { font-size: 0.8125rem; font-weight: 600; }
-.couponOk  { color: #48191D; }
+.couponOk  { color: #032026; }
 .couponErr { color: var(--s-red); }
 .couponApplied {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem 0.875rem;
-  background: rgba(72,25,29,0.06);
+  background: rgba(3,32,38,0.06);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -1000,7 +1002,7 @@
   padding-top: 0.5rem;
   border-top: 1px solid var(--s-border, #B8C9B2);
 }
-.summaryDiscount { color: #48191D; }
+.summaryDiscount { color: #032026; }
 .summaryShipping { font-style: italic; }
 
 .btnCheckout {
@@ -1009,13 +1011,13 @@
   font-size: 0.9375rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  background: #48191D;
-  color: #F5EDE2;
+  background: #05D4B5;
+  color: #032026;
   border: none;
   cursor: pointer;
   transition: background 0.2s;
 }
-.btnCheckout:hover { background: #1A0A0C; }
+.btnCheckout:hover { background: #04BCA0; }
 
 /* Empty cart */
 .emptyCart {
@@ -1040,12 +1042,12 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   background: none;
-  border: 1.5px solid #48191D;
-  color: #48191D;
+  border: 1.5px solid #05D4B5;
+  color: #032026;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.emptyContinue:hover { background: #48191D; color: #F5EDE2; }
+.emptyContinue:hover { background: #05D4B5; color: #032026; }
 
 /* ════════════════════════════════════════
    CHECKOUT DRAWER
@@ -1054,7 +1056,7 @@
   position: fixed;
   top: 0; right: 0; bottom: 0;
   width: min(100vw, 540px);
-  background-color: #F5EDE2;
+  background-color: #FAF9F6;
   z-index: 110;
   display: flex;
   flex-direction: column;
@@ -1068,7 +1070,7 @@
   align-items: center;
   padding: 0 1.5rem 0;
   gap: 0;
-  border-bottom: 1px solid rgba(72,25,29,0.12);
+  border-bottom: 1px solid rgba(3,32,38,0.12);
 }
 .progressStep {
   display: flex;
@@ -1077,19 +1079,19 @@
   padding: 1rem 0;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgba(72,25,29,0.4);
+  color: rgba(3,32,38,0.4);
   letter-spacing: 0.04em;
   flex-shrink: 0;
 }
-.progressStep.active { color: #48191D; }
-.progressStep.done { color: #48191D; }
+.progressStep.active { color: #05D4B5; }
+.progressStep.done { color: #05D4B5; }
 .progressDot {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(72,25,29,0.2);
+  border: 1px solid rgba(3,32,38,0.2);
   background: #FFFFFF;
-  color: rgba(72,25,29,0.4);
+  color: rgba(3,32,38,0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1099,14 +1101,14 @@
 }
 .progressStep.active .progressDot,
 .progressStep.done .progressDot {
-  border-color: #48191D;
-  background: #48191D;
-  color: #F5EDE2;
+  border-color: #05D4B5;
+  background: #05D4B5;
+  color: #032026;
 }
 .progressLine {
   flex: 1;
   height: 1px;
-  background: rgba(72,25,29,0.12);
+  background: rgba(3,32,38,0.12);
   margin: 0 0.375rem;
 }
 
@@ -1121,7 +1123,7 @@
 .checkoutFoot {
   flex-shrink: 0;
   padding: 1.25rem 1.5rem;
-  border-top: 1px solid rgba(72,25,29,0.12);
+  border-top: 1px solid rgba(3,32,38,0.12);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -1143,17 +1145,17 @@
   padding: 12px 16px;
   font-size: 0.9375rem;
   font-weight: 500;
-  border: 1px solid rgba(72,25,29,0.2);
+  border: 1px solid rgba(3,32,38,0.2);
   border-radius: 8px;
   background: #FFFFFF;
-  color: #1A0A0C;
+  color: #0D1518;
   font-family: var(--font-sans);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .formInput:focus {
-  border-color: #48191D;
-  box-shadow: 0 0 0 2px rgba(72,25,29,0.1);
+  border-color: #05D4B5;
+  box-shadow: 0 0 0 2px rgba(5,212,181,0.15);
 }
 .formInputError {
   border-color: #D94B40 !important;
@@ -1207,20 +1209,20 @@
   font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  background: #48191D;
-  color: #F5EDE2;
+  background: #05D4B5;
+  color: #032026;
   border: none;
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
-.btnNext:hover { background: #1A0A0C; }
+.btnNext:hover { background: #04BCA0; }
 .btnNext:disabled {
-  background: rgba(72,25,29,0.15);
-  color: rgba(72,25,29,0.4);
+  background: rgba(3,32,38,0.15);
+  color: rgba(3,32,38,0.4);
   cursor: not-allowed;
 }
-.btnNext:disabled:hover { background: rgba(72,25,29,0.15); }
+.btnNext:disabled:hover { background: rgba(3,32,38,0.15); }
 
 /* Order review items */
 .reviewItem {
@@ -1228,7 +1230,7 @@
   align-items: center;
   gap: 0.875rem;
   padding: 0.875rem 0;
-  border-bottom: 1px solid rgba(72,25,29,0.1);
+  border-bottom: 1px solid rgba(3,32,38,0.1);
 }
 .reviewItemImg {
   width: 3.5rem;
@@ -1447,4 +1449,75 @@
 .checkoutDrawer .checkoutFoot {
   border-top: 1px solid #B8C9B2 !important;
   background-color: #F8F7F2 !important;
+}
+
+
+/* ── Saved address selector in checkout delivery step ──────────────────── */
+.savedAddressesPanel {
+  margin-bottom: 1.25rem;
+}
+.savedAddressesLabel {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #032026;
+  opacity: 0.6;
+  margin-bottom: 0.5rem;
+}
+.savedAddressList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.savedAddressCard {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid rgba(3,32,38,0.15);
+  background: #FAF9F6;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.savedAddressCard:hover {
+  border-color: #05D4B5;
+}
+.selectedAddress {
+  border-color: #05D4B5 !important;
+  background: rgba(5,212,181,0.06);
+}
+.addressTypeBadge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #05D4B5;
+}
+.addressRecipient {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #032026;
+}
+.addressLine {
+  font-size: 0.7rem;
+  color: rgba(3,32,38,0.65);
+}
+.saveAddressCheck {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #032026;
+  cursor: pointer;
+  margin-top: 0.75rem;
+}
+.saveAddressCheck input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: #05D4B5;
+  cursor: pointer;
 }

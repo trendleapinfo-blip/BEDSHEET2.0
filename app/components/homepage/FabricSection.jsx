@@ -40,18 +40,18 @@ export default function FabricSection() {
       ref={sectionRef}
       aria-label="Fabric and craftsmanship"
       style={{
-        background: "#F5EDE2",
+        background: "#FAF9F6",
         paddingBlock: "clamp(5rem, 9vw, 9rem)",
         overflow: "hidden",
-        borderTop: "1px solid rgba(72,25,29,0.08)",
+        borderTop: "1px solid rgba(3,32,38,0.08)",
       }}
     >
       <div className={s.col}>
 
         {/* Chapter label */}
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "clamp(2.5rem, 5vw, 4rem)", ...revealStyle(0) }}>
-          <span style={{ display: "inline-block", width: "2rem", height: "1px", background: "rgba(72,25,29,0.3)" }} />
-          <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.6875rem", fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(72,25,29,0.5)" }}>
+          <span style={{ display: "inline-block", width: "2rem", height: "1px", background: "rgba(3,32,38,0.3)" }} />
+          <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.6875rem", fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(3,32,38,0.5)" }}>
             Chapter 03
           </span>
         </div>
@@ -69,7 +69,7 @@ export default function FabricSection() {
             }}
           >
             {/* Tall spanning image */}
-            <div style={{ gridRow: "span 2", position: "relative", overflow: "hidden", background: "#A3BED8", aspectRatio: "2 / 3" }}>
+            <div style={{ gridRow: "span 2", position: "relative", overflow: "hidden", background: "#04BCA0", aspectRatio: "2 / 3" }}>
               <img
                 src={ASSETS.fabricTall}
                 alt="Premium cotton weave macro"
@@ -82,7 +82,7 @@ export default function FabricSection() {
             </div>
 
             {/* Top-right square */}
-            <div style={{ position: "relative", overflow: "hidden", background: "#C9DDF0", aspectRatio: "1 / 1" }}>
+            <div style={{ position: "relative", overflow: "hidden", background: "#05D4B5", aspectRatio: "1 / 1" }}>
               <img
                 src={ASSETS.fabricSq1}
                 alt="Fabric craftsmanship detail"
@@ -95,7 +95,7 @@ export default function FabricSection() {
             </div>
 
             {/* Bottom-right square */}
-            <div style={{ position: "relative", overflow: "hidden", background: "#C9DDF0", aspectRatio: "1 / 1" }}>
+            <div style={{ position: "relative", overflow: "hidden", background: "#05D4B5", aspectRatio: "1 / 1" }}>
               <img
                 src={ASSETS.fabricSq2}
                 alt="Bedsheet finishing detail"
@@ -119,18 +119,18 @@ export default function FabricSection() {
               fontStyle: "italic",
               lineHeight: 1.05,
               letterSpacing: "-0.025em",
-              color: "#48191D",
+              color: "#032026",
               margin: 0,
             }}>
               Comfort in<br />
-              <span style={{ color: "#A3BED8" }}>every</span> detail.
+              <span style={{ color: "#04BCA0" }}>every</span> detail.
             </h2>
 
             <p style={{
               fontFamily: "'General Sans', sans-serif",
               fontSize: "1.0625rem",
               lineHeight: 1.72,
-              color: "rgba(72,25,29,0.6)",
+              color: "rgba(3,32,38,0.6)",
               maxWidth: "44ch",
               margin: 0,
             }}>
@@ -148,7 +148,7 @@ export default function FabricSection() {
                 fontWeight: 700,
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                color: "rgba(72,25,29,0.4)",
+                color: "rgba(3,32,38,0.4)",
                 marginBottom: "1rem",
               }}>
                 Each set includes
@@ -160,21 +160,21 @@ export default function FabricSection() {
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.625rem",
-                borderLeft: "2px solid rgba(72,25,29,0.12)",
+                borderLeft: "2px solid rgba(3,32,38,0.12)",
                 paddingLeft: "1.25rem",
               }}>
                 {["1 Fitted Bedsheet", "2 Coordinating Pillow Covers", "Machine washable cotton"].map((item) => (
                   <li key={item} style={{
                     fontFamily: "'General Sans', sans-serif",
                     fontSize: "0.9375rem",
-                    color: "rgba(72,25,29,0.7)",
+                    color: "rgba(3,32,38,0.7)",
                     display: "flex",
                     alignItems: "center",
                     gap: "0.75rem",
                   }}>
                     <span style={{
                       display: "inline-block", width: "0.3rem", height: "0.3rem",
-                      borderRadius: "50%", background: "rgba(72,25,29,0.3)", flexShrink: 0,
+                      borderRadius: "50%", background: "rgba(3,32,38,0.3)", flexShrink: 0,
                     }} />
                     {item}
                   </li>
@@ -185,7 +185,7 @@ export default function FabricSection() {
             <p style={{
               fontFamily: "'General Sans', sans-serif",
               fontSize: "0.75rem",
-              color: "rgba(72,25,29,0.35)",
+              color: "rgba(3,32,38,0.35)",
               fontStyle: "italic",
               lineHeight: 1.6,
               margin: 0,
@@ -200,8 +200,8 @@ export default function FabricSection() {
                 alignItems: "center",
                 gap: "0.5rem",
                 padding: "0.9375rem 2rem",
-                background: "#48191D",
-                color: "#F5EDE2",
+                background: "#032026",
+                color: "#FAF9F6",
                 fontFamily: "'General Sans', sans-serif",
                 fontSize: "0.875rem",
                 fontWeight: 600,
@@ -213,11 +213,11 @@ export default function FabricSection() {
                 transition: "background 180ms ease, transform 160ms ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#3A1216";
+                e.currentTarget.style.background = "#021519";
                 e.currentTarget.style.transform = "translateY(-1px)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#48191D";
+                e.currentTarget.style.background = "#032026";
                 e.currentTarget.style.transform = "none";
               }}
             >

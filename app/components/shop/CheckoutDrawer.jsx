@@ -42,6 +42,67 @@ import { useShopping, OV } from "./ShoppingProvider";
 import { BED_SIZES } from "./data/demoProducts";
 import s from "./shop.module.css";
 
+/**
+ * CheckoutCouponSection — Coupon input inside the checkout order review step.
+ * For Buy Now: coupons are not supported (Buy Now uses a one-off purchase).
+ */
+function CheckoutCouponSection({ isBuyNow }) {
+  const { cart, applyCoupon, removeCoupon, couponInput, setCouponInput, couponError, couponSuccess, couponLoading } = useShopping();
+
+  if (isBuyNow) return null;
+
+  return (
+    <div style={{ padding: "1rem", background: "rgba(3,32,38,0.03)", border: "1px solid rgba(3,32,38,0.08)", marginBottom: "0.5rem" }}>
+      <p style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--s-muted)", marginBottom: "0.5rem" }}>Coupon Code</p>
+      {cart.coupon ? (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+          <div>
+            <span style={{ fontWeight: 800, fontSize: "0.875rem", color: "var(--s-forest)" }}>{cart.coupon.code}</span>
+            <span style={{ marginLeft: "0.5rem", fontSize: "0.75rem", color: "var(--s-muted)" }}>
+              −₹{(cart.coupon.discount || 0).toLocaleString("en-IN")} off
+            </span>
+          </div>
+          <button
+            onClick={removeCoupon}
+            type="button"
+            style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--s-red)", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", flexShrink: 0 }}
+          >
+            Remove
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <input
+            className={s.couponInput}
+            placeholder="Enter coupon code"
+            value={couponInput}
+            onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+            onKeyDown={(e) => e.key === "Enter" && applyCoupon(couponInput)}
+            aria-label="Coupon code"
+            disabled={couponLoading}
+            style={{ flex: 1 }}
+          />
+          <button
+            className={s.couponApplyBtn}
+            onClick={() => applyCoupon(couponInput)}
+            type="button"
+            disabled={couponLoading || !couponInput.trim()}
+            style={{ flexShrink: 0 }}
+          >
+            {couponLoading ? "…" : "Apply"}
+          </button>
+        </div>
+      )}
+      {couponError && (
+        <p className={s.formError} style={{ marginTop: "0.375rem" }}>{couponError}</p>
+      )}
+      {couponSuccess && cart.coupon && (
+        <p style={{ fontSize: "0.75rem", color: "#04BCA0", marginTop: "0.375rem", fontWeight: 600 }}>✓ {couponSuccess}</p>
+      )}
+    </div>
+  );
+}
+
 const STEPS = [
   { num: 1, label: "Contact"  },
   { num: 2, label: "Delivery" },
@@ -98,6 +159,14 @@ export default function CheckoutDrawer() {
   const [payLoading,     setPayLoading]     = useState(false);
   const [payError,       setPayError]       = useState("");
   const [sdkLoadError,   setSdkLoadError]   = useState(false);
+  // ── Saved addresses ──────────────────────────────────────
+  const [savedAddresses,    setSavedAddresses]    = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [showAddressForm,   setShowAddressForm]   = useState(false);
+  const [saveNewAddress,    setSaveNewAddress]    = useState(false);
+  const [addressesLoaded,   setAddressesLoaded]   = useState(false);
+  // Track whether the user has manually edited address fields (prevents auto-overwrite)
+  const addressManuallyEdited = useRef(false);
   const [razorpayReady,  setRazorpayReady]  = useState(false);
   const [checkoutPreview, setCheckoutPreview] = useState(null);
   const [serverTotal,    setServerTotal]    = useState(null);
@@ -118,6 +187,8 @@ export default function CheckoutDrawer() {
   // won't fire those callbacks a second time for an already-loaded script).
   useEffect(() => {
     if (overlay !== OV.CHECKOUT) return;
+    // Reset address manual-edit flag on each new checkout open
+    addressManuallyEdited.current = false;
     let attempts = 0;
     const MAX_ATTEMPTS = 40; // 40 × 250ms = 10 seconds max wait
     const timer = setInterval(() => {
@@ -149,16 +220,48 @@ export default function CheckoutDrawer() {
           if (cancelled) return;
           if (data?.authenticated && data.user) {
             setAuthUser(data.user);
+            // Only set contact fields if not already filled
             setName((n) => n || data.user.name || "");
             setEmail((e) => e || data.user.email || "");
             setPhone((p) => p || data.user.mobile || "");
-            if (data.user.address) setStreet((current) => current || data.user.address);
+
+            // Load saved addresses
+            fetch("/api/user/addresses")
+              .then(r => r.ok ? r.json() : null)
+              .then(addrData => {
+                if (!addrData || cancelled) return;
+                const addrs = addrData.addresses || [];
+                setSavedAddresses(addrs);
+                setAddressesLoaded(true);
+
+                if (addrs.length > 0 && !addressManuallyEdited.current) {
+                  // Auto-select: prefer defaultAddressId, fall back to first
+                  const defaultAddr = addrs.find(a => a.addressId === addrData.defaultAddressId)
+                    || addrs[0];
+                  if (defaultAddr) {
+                    populateFromAddress(defaultAddr);
+                    setSelectedAddressId(defaultAddr.addressId);
+                    setShowAddressForm(false);
+                  }
+                } else if (addrs.length === 0) {
+                  // No saved addresses — show form, optionally prefill legacy profile address
+                  setShowAddressForm(true);
+                  if (data.user.address && !addressManuallyEdited.current) {
+                    setStreet((s) => s || data.user.address);
+                  }
+                }
+              })
+              .catch(() => {
+                setAddressesLoaded(true);
+                setShowAddressForm(true);
+              });
           } else {
             setAuthUser(null);
+            setShowAddressForm(true);
           }
         })
         .catch(() => {
-          if (!cancelled) setAuthUser(null);
+          if (!cancelled) { setAuthUser(null); setShowAddressForm(true); }
         })
         .finally(() => {
           if (!cancelled) setAuthLoading(false);
@@ -168,7 +271,7 @@ export default function CheckoutDrawer() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [overlay]);
+  }, [overlay]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Derived values ───────────────────────────────────────
   const isBuyNow     = !!buyNowItem;
@@ -192,6 +295,7 @@ export default function CheckoutDrawer() {
     return Object.keys(e).length === 0;
   }
   function validateDelivery() {
+    // If a saved address is selected and the form isn't open, fields are populated from populateFromAddress
     const e = {};
     if (!flatNo.trim())            e.flatNo  = "Flat / house number is required";
     if (!street.trim())            e.street  = "Street address is required";
@@ -200,6 +304,20 @@ export default function CheckoutDrawer() {
     if (!stateVal.trim())          e.state   = "State is required";
     setErrors(e);
     return Object.keys(e).length === 0;
+  }
+
+  // ── Populate delivery form from a saved address ──────────
+  function populateFromAddress(addr) {
+    setFlatNo(addr.flatNo || "");
+    // Combine building + area into the street field for display
+    const streetVal = [addr.building, addr.area].filter(Boolean).join(", ");
+    setStreet(streetVal || "");
+    setLandmark(addr.landmark || "");
+    setPincode(addr.pincode || "");
+    setCity(addr.city || "");
+    setStateVal(addr.state || "");
+    if (!name) setName(addr.recipientName || "");
+    if (!phone) setPhone(addr.mobile || "");
   }
 
   function handleNext() {
@@ -389,7 +507,7 @@ export default function CheckoutDrawer() {
         email: rzpUser.email,
         contact: rzpUser.mobile || phone.trim(),
       },
-      theme: { color: "#48191D" },
+      theme: { color: "#032026" },
       handler: async (paymentResponse) => {
         rzpOpenRef.current = false;
         verificationAttemptRef.current = { checkoutId };
@@ -506,10 +624,50 @@ export default function CheckoutDrawer() {
       }
       setCheckoutPreview(checkoutJson);
       setServerTotal(serverPaise / 100);
+
+      // Silently save new address if the customer opted in
+      if (saveNewAddress && authUser && !selectedAddressId && flatNo && street && pincode && city && stateVal) {
+        const [building, ...areaParts] = street.split(",");
+        fetch("/api/user/addresses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipientName: name.trim(),
+            mobile: phone.trim(),
+            flatNo: flatNo.trim(),
+            building: building?.trim() || street.trim(),
+            area: areaParts.join(",").trim() || street.trim(),
+            landmark: landmark.trim(),
+            pincode: pincode.trim(),
+            city: city.trim(),
+            state: stateVal.trim(),
+          }),
+        }).catch(() => {}); // non-blocking, never fails checkout
+      }
       if (serverPaise !== reviewedPaise) {
         setPayError("The server-calculated total differs from your reviewed total. Confirm the corrected amount below before continuing.");
       } else {
         setPayError("");
+      }
+      // If saveNewAddress is requested and user is authenticated, silently save the address
+      if (saveNewAddress && authUser) {
+        const building = street.split(",")[0]?.trim() || street;
+        const area = street.split(",").slice(1).join(",").trim() || street;
+        fetch("/api/user/addresses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipientName: name.trim(),
+            mobile: phone.trim(),
+            flatNo: flatNo.trim(),
+            building: building || flatNo.trim(),
+            area: area || building || flatNo.trim(),
+            landmark: landmark.trim(),
+            pincode: pincode.trim(),
+            city: city.trim(),
+            state: stateVal.trim(),
+          }),
+        }).catch(() => {});
       }
     } catch (error) {
       setPayError(error.message || "A network error occurred. Please check your connection and try again.");
@@ -646,47 +804,180 @@ export default function CheckoutDrawer() {
           {checkoutStep === 2 && (
             <>
               <p className={s.checkoutSectionTitle}>Delivery Address</p>
-              <div className={s.formGroup}>
-                <label className={s.formLabel} htmlFor="del-flat">Flat / House Number</label>
-                <input id="del-flat" className={[s.formInput, errors.flatNo ? s.formInputError : ""].join(" ")}
-                  value={flatNo} onChange={(e) => setFlatNo(e.target.value)} placeholder="Flat 4B, Block C" autoComplete="address-line1" />
-                {errors.flatNo && <span className={s.formError}>{errors.flatNo}</span>}
-              </div>
-              <div className={s.formGroup}>
-                <label className={s.formLabel} htmlFor="del-street">Street & Area</label>
-                <input id="del-street" className={[s.formInput, errors.street ? s.formInputError : ""].join(" ")}
-                  value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Street name, area" autoComplete="address-line2" />
-                {errors.street && <span className={s.formError}>{errors.street}</span>}
-              </div>
-              <div className={s.formGroup}>
-                <label className={s.formLabel} htmlFor="del-landmark">
-                  Landmark <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: 0, fontSize: "0.75rem" }}>(optional)</span>
-                </label>
-                <input id="del-landmark" className={s.formInput}
-                  value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Near metro station, etc." />
-              </div>
-              <div className={s.formRow}>
-                <div className={s.formGroup}>
-                  <label className={s.formLabel} htmlFor="del-pin">PIN Code</label>
-                  <input id="del-pin" className={[s.formInput, errors.pincode ? s.formInputError : ""].join(" ")}
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="110001" inputMode="numeric" autoComplete="postal-code" />
-                  {errors.pincode && <span className={s.formError}>{errors.pincode}</span>}
+
+              {/* ── Selected address compact card ─────────── */}
+              {selectedAddressId && !showAddressForm && (
+                <>
+                  {(() => {
+                    const addr = savedAddresses.find(a => a.addressId === selectedAddressId);
+                    if (!addr) return null;
+                    return (
+                      <div style={{ border: "1.5px solid var(--s-forest)", padding: "1rem", marginBottom: "1rem", position: "relative" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                          <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--s-forest)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                            Delivering to
+                          </span>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.25rem" }}>
+                          <span style={{ fontWeight: 800, fontSize: "0.9375rem", color: "var(--s-ink)" }}>{addr.recipientName}</span>
+                        </div>
+                        <p style={{ fontSize: "0.8125rem", color: "var(--s-muted)", lineHeight: 1.6, margin: "0 0 0.5rem" }}>
+                          {addr.flatNo}, {addr.building},<br />
+                          {addr.area}{addr.landmark ? `, ${addr.landmark}` : ""},<br />
+                          {addr.city}, {addr.state} — {addr.pincode}
+                        </p>
+                        <p style={{ fontSize: "0.8125rem", color: "var(--s-muted)" }}>{addr.mobile}</p>
+                        <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.75rem" }}>
+                          <button
+                            type="button"
+                            onClick={() => { setSelectedAddressId(null); setShowAddressForm(false); }}
+                            style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--s-forest)", background: "none", border: "1px solid var(--s-forest)", padding: "0.4rem 0.75rem", cursor: "pointer" }}
+                          >
+                            Change Address
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              populateFromAddress(addr);
+                              setShowAddressForm(true);
+                              addressManuallyEdited.current = true;
+                            }}
+                            style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--s-muted)", background: "none", border: "1px solid rgba(3,32,38,0.2)", padding: "0.4rem 0.75rem", cursor: "pointer" }}
+                          >
+                            Edit Address
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </>
+              )}
+
+              {/* ── Saved address list (shown when no address selected or changing) ── */}
+              {!selectedAddressId && !showAddressForm && savedAddresses.length > 0 && (
+                <div className={s.savedAddressesPanel}>
+                  <p className={s.savedAddressesLabel}>Your saved addresses</p>
+                  <div className={s.savedAddressList}>
+                    {savedAddresses.map((addr) => (
+                      <button
+                        key={addr.addressId}
+                        type="button"
+                        className={[s.savedAddressCard, selectedAddressId === addr.addressId ? s.selectedAddress : ""].join(" ")}
+                        onClick={() => {
+                          populateFromAddress(addr);
+                          setSelectedAddressId(addr.addressId);
+                          setShowAddressForm(false);
+                          setErrors({});
+                        }}
+                      >
+                        <span className={s.addressTypeBadge}>{addr.addressType}</span>
+                        <span className={s.addressRecipient}>{addr.recipientName}</span>
+                        <span className={s.addressLine}>{addr.flatNo}, {addr.building}, {addr.area}</span>
+                        <span className={s.addressLine}>{addr.city} — {addr.pincode}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className={s.savedAddressCard}
+                      onClick={() => {
+                        setSelectedAddressId(null);
+                        setShowAddressForm(true);
+                        setFlatNo(""); setStreet(""); setLandmark("");
+                        setPincode(""); setCity(""); setStateVal("");
+                        setErrors({});
+                        addressManuallyEdited.current = true;
+                      }}
+                    >
+                      <span className={s.addressTypeBadge}>New</span>
+                      <span className={s.addressRecipient}>+ Enter a different address</span>
+                    </button>
+                  </div>
                 </div>
-                <div className={s.formGroup}>
-                  <label className={s.formLabel} htmlFor="del-city">City</label>
-                  <input id="del-city" className={[s.formInput, errors.city ? s.formInputError : ""].join(" ")}
-                    value={city} onChange={(e) => setCity(e.target.value)} placeholder="New Delhi" autoComplete="address-level2" />
-                  {errors.city && <span className={s.formError}>{errors.city}</span>}
+              )}
+
+              {/* ── Address entry form ─────────────────────── */}
+              {(showAddressForm || (!selectedAddressId && savedAddresses.length === 0)) && (
+                <>
+                  {savedAddresses.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => { setShowAddressForm(false); setErrors({}); }}
+                      style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--s-forest)", background: "none", border: "none", cursor: "pointer", marginBottom: "0.75rem", display: "flex", alignItems: "center", gap: "0.375rem" }}
+                    >
+                      ← Back to saved addresses
+                    </button>
+                  )}
+                  <div className={s.formGroup}>
+                    <label className={s.formLabel} htmlFor="del-flat">Flat / House Number</label>
+                    <input id="del-flat" className={[s.formInput, errors.flatNo ? s.formInputError : ""].join(" ")}
+                      value={flatNo}
+                      onChange={(e) => { setFlatNo(e.target.value); addressManuallyEdited.current = true; }}
+                      placeholder="Flat 4B, Block C" autoComplete="address-line1" />
+                    {errors.flatNo && <span className={s.formError}>{errors.flatNo}</span>}
+                  </div>
+                  <div className={s.formGroup}>
+                    <label className={s.formLabel} htmlFor="del-street">Street & Area</label>
+                    <input id="del-street" className={[s.formInput, errors.street ? s.formInputError : ""].join(" ")}
+                      value={street}
+                      onChange={(e) => { setStreet(e.target.value); addressManuallyEdited.current = true; }}
+                      placeholder="Street name, area" autoComplete="address-line2" />
+                    {errors.street && <span className={s.formError}>{errors.street}</span>}
+                  </div>
+                  <div className={s.formGroup}>
+                    <label className={s.formLabel} htmlFor="del-landmark">
+                      Landmark <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: 0, fontSize: "0.75rem" }}>(optional)</span>
+                    </label>
+                    <input id="del-landmark" className={s.formInput}
+                      value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Near metro station, etc." />
+                  </div>
+                  <div className={s.formRow}>
+                    <div className={s.formGroup}>
+                      <label className={s.formLabel} htmlFor="del-pin">PIN Code</label>
+                      <input id="del-pin" className={[s.formInput, errors.pincode ? s.formInputError : ""].join(" ")}
+                        value={pincode}
+                        onChange={(e) => { setPincode(e.target.value.replace(/\D/g, "").slice(0, 6)); addressManuallyEdited.current = true; }}
+                        placeholder="110001" inputMode="numeric" autoComplete="postal-code" />
+                      {errors.pincode && <span className={s.formError}>{errors.pincode}</span>}
+                    </div>
+                    <div className={s.formGroup}>
+                      <label className={s.formLabel} htmlFor="del-city">City</label>
+                      <input id="del-city" className={[s.formInput, errors.city ? s.formInputError : ""].join(" ")}
+                        value={city}
+                        onChange={(e) => { setCity(e.target.value); addressManuallyEdited.current = true; }}
+                        placeholder="New Delhi" autoComplete="address-level2" />
+                      {errors.city && <span className={s.formError}>{errors.city}</span>}
+                    </div>
+                  </div>
+                  <div className={s.formGroup}>
+                    <label className={s.formLabel} htmlFor="del-state">State</label>
+                    <input id="del-state" className={[s.formInput, errors.state ? s.formInputError : ""].join(" ")}
+                      value={stateVal}
+                      onChange={(e) => { setStateVal(e.target.value); addressManuallyEdited.current = true; }}
+                      placeholder="Delhi" autoComplete="address-level1" />
+                    {errors.state && <span className={s.formError}>{errors.state}</span>}
+                  </div>
+
+                  {/* Save address checkbox — only for authenticated users entering a new address */}
+                  {authUser && !selectedAddressId && (
+                    <label className={s.saveAddressCheck}>
+                      <input
+                        type="checkbox"
+                        checked={saveNewAddress}
+                        onChange={(e) => setSaveNewAddress(e.target.checked)}
+                      />
+                      Save this address to my account
+                    </label>
+                  )}
+                </>
+              )}
+
+              {/* Loading state */}
+              {authLoading && !addressesLoaded && (
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 0", fontSize: "0.8125rem", color: "var(--s-muted)" }}>
+                  <Loader size={13} style={{ animation: "spin 1s linear infinite" }} />
+                  Loading your saved addresses…
                 </div>
-              </div>
-              <div className={s.formGroup}>
-                <label className={s.formLabel} htmlFor="del-state">State</label>
-                <input id="del-state" className={[s.formInput, errors.state ? s.formInputError : ""].join(" ")}
-                  value={stateVal} onChange={(e) => setStateVal(e.target.value)} placeholder="Delhi" autoComplete="address-level1" />
-                {errors.state && <span className={s.formError}>{errors.state}</span>}
-              </div>
+              )}
             </>
           )}
 
@@ -712,9 +1003,16 @@ export default function CheckoutDrawer() {
                 <p className={s.formLabel} style={{ marginBottom: "0.25rem" }}>Contact</p>
                 <p style={{ fontSize: "0.875rem", color: "var(--s-muted)" }}>{name} · {phone}</p>
               </div>
+
+              {/* ── Coupon section ─────────────────────── */}
+              <CheckoutCouponSection
+                isBuyNow={isBuyNow}
+                lineItems={lineItems}
+              />
+
               <div>
                 <div className={s.summaryRow}><span>Subtotal</span><span>₹{lineSubtotal.toLocaleString("en-IN")}</span></div>
-                {discount > 0 && <div className={`${s.summaryRow} ${s.summaryDiscount}`}><span>Discount</span><span>−₹{discount.toLocaleString("en-IN")}</span></div>}
+                {discount > 0 && <div className={`${s.summaryRow} ${s.summaryDiscount}`}><span>Coupon discount</span><span>−₹{discount.toLocaleString("en-IN")}</span></div>}
                 <div className={`${s.summaryRow} ${s.summaryShipping}`}><span>Shipping</span><span>Free</span></div>
                 <div className={s.summaryRowBold}><span>Total</span><span>₹{orderTotal.toLocaleString("en-IN")}</span></div>
               </div>
@@ -741,8 +1039,8 @@ export default function CheckoutDrawer() {
               {/* before the existing Razorpay order is re-opened.             */}
               {resumableCheckout && (
                 <div style={{
-                  border: "1.5px solid rgba(72,25,29,0.2)",
-                  background: "rgba(201,221,240,0.08)",
+                  border: "1.5px solid rgba(3,32,38,0.2)",
+                  background: "rgba(5,212,181,0.08)",
                   padding: "1rem",
                   display: "flex",
                   flexDirection: "column",

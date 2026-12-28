@@ -1,85 +1,80 @@
 /* ═══════════════════════════════════════════════════════════════════
-   CLOSETRUSH STOREFRONT DESIGN SYSTEM v3.0
+   CLOSETRUSH STOREFRONT DESIGN SYSTEM
    Central design token file — imported by storefront pages only.
-   
-   TYPOGRAPHY NOTE (V3):
-   - Clash Display is a commercial font not available via next/font/google.
-     We use Outfit (weight 900, already loaded) as the display font.
-     Variable: --font-display → resolves to --font-outfit
-   - PP Editorial New is unavailable without a license.
-     We use Cormorant Garamond (already loaded) as the editorial serif.
-     Variable: --font-editorial → resolves to --font-serif
-   - General Sans functionality is covered by Plus Jakarta Sans.
-     Variable: --font-ui → resolves to --font-sans
-   
-   COLORS (V3 Palette):
-   - Powder Blue:  #C9DDF0  — primary brand surface
-   - Oxblood:      #48191D  — primary typography + buttons
-   - Muted Blue:   #A3BED8  — secondary surface
-   - Warm Cream:   #F5EDE2  — reading surfaces, forms, commerce
+
+   TYPOGRAPHY:
+   - Cormorant Garamond — headings, editorial titles
+   - Plus Jakarta Sans  — body, navigation, buttons, prices, forms
+
+   COLORS (design.md palette):
+   - Deep Petrol:  #032026  — dark sections, footer, navbar, feature headers
+   - Turquoise:    #05D4B5  — primary CTA, active states, accent
+   - Alabaster Linen: #FAF9F6 — main background, light surfaces
+   - Canvas:       #FCFBF9  — secondary background
+   - Dark Ink:     #0D1518  — primary text on light surfaces
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── V3 Brand Tokens ── */
-  --cr-powder:   #C9DDF0;   /* Powder Blue — hero, brand bg */
-  --cr-oxblood:  #48191D;   /* Oxblood — headlines, CTAs, dark editorial */
-  --cr-muted-bl: #A3BED8;   /* Muted Blue — secondary surfaces */
-  --cr-cream:    #F5EDE2;   /* Warm Cream — reading, forms, commerce */
+  /* ── Core palette ── */
+  --cr-petrol:   #032026;   /* Deep Petrol */
+  --cr-teal:     #05D4B5;   /* Turquoise */
+  --cr-teal-2:   #04BCA0;   /* Secondary Turquoise */
+  --cr-linen:    #FAF9F6;   /* Alabaster Linen */
+  --cr-canvas:   #FCFBF9;   /* Secondary Background */
+  --cr-ink:      #0D1518;   /* Dark Ink */
+  --cr-white:    #FFFFFF;
 
   /* ── Semantic ── */
-  --cr-ink:      #1A0A0C;   /* Near-black body text on cream */
-  --cr-mid:      #6B4B50;   /* Muted oxblood — subheadings on cream */
-  --cr-ghost:    rgba(72,25,29,0.45); /* Ghost text on cream */
-  --cr-line:     rgba(72,25,29,0.12); /* Borders on cream surfaces */
-  --cr-linebl:   rgba(201,221,240,0.2); /* Borders on powder surfaces */
+  --cr-muted:    rgba(250,249,246,0.6);  /* Muted linen text on dark */
+  --cr-ghost:    rgba(13,21,24,0.45);    /* Ghost text on light */
+  --cr-line:     rgba(13,21,24,0.12);    /* Borders on light surfaces */
+  --cr-line-dk:  rgba(250,249,246,0.12); /* Borders on dark surfaces */
 
-  /* Semantic status */
+  /* Semantic status — unchanged */
   --cr-success:  #2D6A4F;
   --cr-warning:  #B46A00;
   --cr-error:    #C0392B;
-  --cr-disabled: rgba(72,25,29,0.3);
+  --cr-disabled: rgba(13,21,24,0.3);
 
   /* ── Typography ── */
-  --font-display:    var(--font-outfit),  'Outfit',    sans-serif; /* Display / Clash substitute */
-  --font-editorial:  var(--font-serif),   'Cormorant Garamond', Georgia, serif; /* Editorial / PP substitute */
-  --font-ui:         var(--font-sans),    'Plus Jakarta Sans', system-ui, sans-serif; /* UI / General Sans */
+  --font-display:   "Cormorant Garamond", var(--font-serif), Georgia, serif;
+  --font-editorial: "Cormorant Garamond", var(--font-serif), Georgia, serif;
+  --font-ui:        "Plus Jakarta Sans",  var(--font-sans), system-ui, sans-serif;
 
   /* ── Spacing ── */
-  --cr-nav-h: 72px;        /* Navbar height */
+  --cr-nav-h:  72px;
   --cr-max:  1440px;
   --cr-inner: 1280px;
   --cr-gutter: clamp(1.25rem, 4vw, 4rem);
-  --cr-sec: clamp(5rem, 9vw, 9rem);     /* Section vertical rhythm */
+  --cr-sec: clamp(5rem, 9vw, 9rem);
   --cr-sec-sm: clamp(3rem, 5vw, 5rem);
 
   /* ── Motion ── */
   --cr-ease:      cubic-bezier(0.4, 0, 0.2, 1);
   --cr-ease-out:  cubic-bezier(0, 0, 0.2, 1);
-  --cr-ease-in:   cubic-bezier(0.4, 0, 1, 1);
   --cr-spring:    cubic-bezier(0.34, 1.56, 0.64, 1);
   --cr-dur-fast:  180ms;
   --cr-dur-mid:   320ms;
   --cr-dur-slow:  560ms;
+
+  /* ── Legacy aliases (maintain backward compat with any remaining usage) ── */
+  --cr-oxblood:  #032026;   /* was oxblood — now deep petrol */
+  --cr-powder:   #05D4B5;   /* was powder blue — now turquoise */
+  --cr-cream:    #FAF9F6;   /* was warm cream — now alabaster linen */
+  --cr-muted-bl: #04BCA0;   /* was muted blue — now secondary turquoise */
 }
 
-/* ── Utility: inner content wrapper ── */
-.cr-inner {
-  max-width: var(--cr-inner);
-  margin-inline: auto;
-  padding-inline: var(--cr-gutter);
-}
-
-/* ── Utility: section rhythm ── */
-.cr-sec  { padding-block: var(--cr-sec); }
+/* ── Utility wrappers ── */
+.cr-inner { max-width: var(--cr-inner); margin-inline: auto; padding-inline: var(--cr-gutter); }
+.cr-sec    { padding-block: var(--cr-sec); }
 .cr-sec-sm { padding-block: var(--cr-sec-sm); }
 
 /* ── Typography primitives ── */
 .cr-display {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 0.92;
-  text-transform: uppercase;
 }
 .cr-editorial {
   font-family: var(--font-editorial);
@@ -87,10 +82,7 @@
   font-style: italic;
   letter-spacing: -0.01em;
 }
-.cr-ui {
-  font-family: var(--font-ui);
-  font-weight: 500;
-}
+.cr-ui    { font-family: var(--font-ui); font-weight: 500; }
 .cr-label {
   font-family: var(--font-ui);
   font-size: 0.6875rem;
@@ -99,7 +91,7 @@
   text-transform: uppercase;
 }
 
-/* ── Button base ── */
+/* ── Buttons ── */
 .cr-btn {
   display: inline-flex;
   align-items: center;
@@ -112,56 +104,47 @@
   text-decoration: none;
   cursor: pointer;
   border: none;
+  border-radius: 9999px;
   padding: 0.9375rem 2rem;
   transition: background var(--cr-dur-fast) var(--cr-ease),
-              color      var(--cr-dur-fast) var(--cr-ease),
-              transform  var(--cr-dur-fast) var(--cr-spring);
+              color var(--cr-dur-fast) var(--cr-ease),
+              transform var(--cr-dur-fast) var(--cr-spring);
   white-space: nowrap;
 }
-.cr-btn:hover { transform: translateY(-1px); }
+.cr-btn:hover  { transform: translateY(-1px); }
 .cr-btn:active { transform: translateY(0); }
 
-.cr-btn-primary {
-  composes: cr-btn;
-  background: var(--cr-oxblood);
-  color: var(--cr-cream);
-}
-.cr-btn-primary:hover { background: #3A1216; }
+/* Primary: turquoise bg, petrol text */
+.cr-btn-primary { composes: cr-btn; background: var(--cr-teal); color: var(--cr-petrol); box-shadow: 0 8px 20px rgba(5,212,181,0.2); }
+.cr-btn-primary:hover { background: var(--cr-white); }
 
-.cr-btn-powder {
-  composes: cr-btn;
-  background: var(--cr-powder);
-  color: var(--cr-oxblood);
-}
-.cr-btn-powder:hover { background: #B8CFE8; }
+/* Secondary petrol: petrol bg, linen text */
+.cr-btn-petrol  { composes: cr-btn; background: var(--cr-petrol); color: var(--cr-linen); }
+.cr-btn-petrol:hover { background: #021519; }
 
+/* Ghost on light */
 .cr-btn-ghost {
   composes: cr-btn;
   background: transparent;
-  color: var(--cr-oxblood);
+  color: var(--cr-petrol);
   border: 1.5px solid var(--cr-line);
+  border-radius: 9999px;
 }
-.cr-btn-ghost:hover { border-color: var(--cr-oxblood); background: rgba(72,25,29,0.04); }
+.cr-btn-ghost:hover { border-color: var(--cr-petrol); background: rgba(3,32,38,0.04); }
 
-.cr-btn-ghost-cream {
+/* Ghost on dark */
+.cr-btn-ghost-dk {
   composes: cr-btn;
   background: transparent;
-  color: var(--cr-cream);
-  border: 1.5px solid rgba(245,237,226,0.4);
+  color: var(--cr-linen);
+  border: 1.5px solid rgba(250,249,246,0.3);
+  border-radius: 9999px;
 }
-.cr-btn-ghost-cream:hover { border-color: var(--cr-cream); background: rgba(245,237,226,0.08); }
+.cr-btn-ghost-dk:hover { border-color: var(--cr-linen); background: rgba(250,249,246,0.08); }
 
-/* ── Scroll-revealed element ── */
-.cr-reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity var(--cr-dur-slow) var(--cr-ease-out),
-              transform var(--cr-dur-slow) var(--cr-ease-out);
-}
-.cr-reveal.in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* ── Scroll reveal ── */
+.cr-reveal { opacity: 0; transform: translateY(28px); transition: opacity var(--cr-dur-slow) var(--cr-ease-out), transform var(--cr-dur-slow) var(--cr-ease-out); }
+.cr-reveal.in-view { opacity: 1; transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
   .cr-reveal { transition: none; opacity: 1; transform: none; }

@@ -80,8 +80,8 @@ export default function Footer() {
     <footer
       id="footer"
       style={{
-        backgroundColor: "#48191D",
-        color: "#F5EDE2",
+        backgroundColor: "#032026",
+        color: "#FAF9F6",
         position: "relative",
         zIndex: 20,
       }}
@@ -104,7 +104,7 @@ export default function Footer() {
             gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
             gap: "48px 40px",
             paddingBottom: 56,
-            borderBottom: "1px solid rgba(245,237,226,0.12)",
+            borderBottom: "1px solid rgba(250,249,246,0.12)",
           }}
         >
           {/* Brand column */}
@@ -116,18 +116,18 @@ export default function Footer() {
                 fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
                 letterSpacing: "-0.02em",
                 lineHeight: 1.1,
-                color: "#F5EDE2",
+                color: "#FAF9F6",
                 marginBottom: 16,
               }}
             >
               Premium bedding,<br />
-              <span style={{ color: "#C9DDF0" }}>no compromise.</span>
+              <span style={{ color: "#05D4B5" }}>no compromise.</span>
             </p>
             <p
               style={{
                 fontSize: 13,
                 lineHeight: 1.65,
-                color: "rgba(245,237,226,0.6)",
+                color: "rgba(250,249,246,0.6)",
                 maxWidth: 280,
                 marginBottom: 24,
                 fontFamily: "'General Sans', sans-serif",
@@ -152,22 +152,22 @@ export default function Footer() {
                       width: 36,
                       height: 36,
                       borderRadius: "50%",
-                      border: "1px solid rgba(245,237,226,0.2)",
+                      border: "1px solid rgba(250,249,246,0.2)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      color: "rgba(245,237,226,0.7)",
+                      color: "rgba(250,249,246,0.7)",
                       transition: "background 0.2s, border-color 0.2s, color 0.2s",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(201,221,240,0.15)";
-                      e.currentTarget.style.borderColor = "#C9DDF0";
-                      e.currentTarget.style.color = "#C9DDF0";
+                      e.currentTarget.style.background = "rgba(5,212,181,0.15)";
+                      e.currentTarget.style.borderColor = "#05D4B5";
+                      e.currentTarget.style.color = "#05D4B5";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = "transparent";
-                      e.currentTarget.style.borderColor = "rgba(245,237,226,0.2)";
-                      e.currentTarget.style.color = "rgba(245,237,226,0.7)";
+                      e.currentTarget.style.borderColor = "rgba(250,249,246,0.2)";
+                      e.currentTarget.style.color = "rgba(250,249,246,0.7)";
                     }}
                   >
                     <Icon className="w-4 h-4" />
@@ -186,7 +186,7 @@ export default function Footer() {
                 fontSize: 10,
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                color: "#C9DDF0",
+                color: "#05D4B5",
                 marginBottom: 20,
               }}
             >
@@ -206,12 +206,12 @@ export default function Footer() {
                     style={{
                       fontFamily: "'General Sans', sans-serif",
                       fontSize: 13,
-                      color: "rgba(245,237,226,0.65)",
+                      color: "rgba(250,249,246,0.65)",
                       textDecoration: "none",
                       transition: "color 0.2s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#F5EDE2")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(245,237,226,0.65)")}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FAF9F6")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(250,249,246,0.65)")}
                   >
                     {l.label}
                   </Link>
@@ -229,7 +229,7 @@ export default function Footer() {
                 fontSize: 10,
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                color: "#C9DDF0",
+                color: "#05D4B5",
                 marginBottom: 20,
               }}
             >
@@ -249,12 +249,12 @@ export default function Footer() {
                     style={{
                       fontFamily: "'General Sans', sans-serif",
                       fontSize: 13,
-                      color: "rgba(245,237,226,0.65)",
+                      color: "rgba(250,249,246,0.65)",
                       textDecoration: "none",
                       transition: "color 0.2s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#F5EDE2")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(245,237,226,0.65)")}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FAF9F6")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(250,249,246,0.65)")}
                   >
                     {l.label}
                   </Link>
@@ -272,7 +272,7 @@ export default function Footer() {
                 fontSize: 10,
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                color: "#C9DDF0",
+                color: "#05D4B5",
                 marginBottom: 20,
               }}
             >
@@ -292,13 +292,13 @@ export default function Footer() {
                         alignItems: "center",
                         gap: 10,
                         textDecoration: "none",
-                        color: "rgba(245,237,226,0.65)",
+                        color: "rgba(250,249,246,0.65)",
                         fontFamily: "'General Sans', sans-serif",
                         fontSize: 13,
                         transition: "color 0.2s",
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "#C9DDF0")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(245,237,226,0.65)")}
+                      onMouseEnter={(e) => (e.currentTarget.style.color = "#05D4B5")}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(250,249,246,0.65)")}
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{s.handle}</span>
@@ -325,7 +325,7 @@ export default function Footer() {
             style={{
               fontFamily: "'General Sans', sans-serif",
               fontSize: 11,
-              color: "rgba(245,237,226,0.35)",
+              color: "rgba(250,249,246,0.35)",
               margin: 0,
             }}
           >
@@ -335,7 +335,7 @@ export default function Footer() {
             style={{
               fontFamily: "'General Sans', sans-serif",
               fontSize: 11,
-              color: "rgba(245,237,226,0.35)",
+              color: "rgba(250,249,246,0.35)",
               margin: 0,
             }}
           >

@@ -4,7 +4,34 @@ import { BED_SIZES } from "./data/demoProducts";
 import s from "./shop.module.css";
 
 export default function SizeSelector({ product, selectedSize, onSelect, showError }) {
-  const available = BED_SIZES.filter((sz) => product.sizes.includes(sz.id));
+  const availableSizes = product.sizes || product.availableSizes || [];
+  const available = BED_SIZES.filter((sz) => availableSizes.includes(sz.id));
+
+  // Single size: show as a static label — no selection needed
+  if (available.length === 1) {
+    return (
+      <div>
+        <span className={s.sizeLabel}>Size</span>
+        <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <span style={{
+            display: "inline-flex",
+            alignItems: "center",
+            padding: "0.4rem 1rem",
+            background: "var(--s-forest, #032026)",
+            color: "var(--s-ivory, #FAF9F6)",
+            fontSize: "0.8125rem",
+            fontWeight: 700,
+            letterSpacing: "0.04em",
+          }}>
+            {available[0].label}
+          </span>
+          <span style={{ fontSize: "0.75rem", color: "var(--s-muted)", fontStyle: "italic" }}>
+            {available[0].dims}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

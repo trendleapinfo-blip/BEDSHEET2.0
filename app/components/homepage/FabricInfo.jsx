@@ -14,7 +14,7 @@ export default function FabricInfo() {
   return (
     <section
       aria-label="Product quality and fabric"
-      style={{ background: "#48191D", overflow: "hidden" }}
+      style={{ background: "#032026", overflow: "hidden" }}
     >
       <div style={{
         maxWidth: 1280,
@@ -28,7 +28,7 @@ export default function FabricInfo() {
       className="fabric-grid"
       >
         {/* Photo */}
-        <div style={{ position: "relative", overflow: "hidden", background: "#A3BED8", aspectRatio: "4/3" }}>
+        <div style={{ position: "relative", overflow: "hidden", background: "#04BCA0", aspectRatio: "4/3" }}>
           <img
             src="/material_touch.png"
             alt="Premium cotton bedsheet fabric detail"
@@ -46,12 +46,12 @@ export default function FabricInfo() {
             fontWeight: 700,
             letterSpacing: "0.22em",
             textTransform: "uppercase",
-            color: "rgba(201,221,240,0.6)",
+            color: "rgba(5,212,181,0.6)",
             display: "flex",
             alignItems: "center",
             gap: "0.75rem",
           }}>
-            <span style={{ display: "inline-block", width: "1.5rem", height: "1px", background: "rgba(201,221,240,0.4)" }} />
+            <span style={{ display: "inline-block", width: "1.5rem", height: "1px", background: "rgba(5,212,181,0.4)" }} />
             What's in the box
           </span>
 
@@ -61,12 +61,12 @@ export default function FabricInfo() {
             fontWeight: 400,
             fontStyle: "italic",
             lineHeight: 1.1,
-            color: "#F5EDE2",
+            color: "#FAF9F6",
             margin: 0,
             letterSpacing: "-0.02em",
           }}>
             Soft. Breathable.<br />
-            <span style={{ color: "#C9DDF0" }}>Wash after wash.</span>
+            <span style={{ color: "#05D4B5" }}>Wash after wash.</span>
           </h2>
 
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -79,14 +79,14 @@ export default function FabricInfo() {
               <li key={item} style={{
                 fontFamily: "'General Sans', sans-serif",
                 fontSize: "0.9375rem",
-                color: "rgba(245,237,226,0.7)",
+                color: "rgba(250,249,246,0.7)",
                 display: "flex",
                 alignItems: "center",
                 gap: "0.75rem",
               }}>
                 <span style={{
                   display: "inline-block", width: "0.3rem", height: "0.3rem",
-                  borderRadius: "50%", background: "#C9DDF0", flexShrink: 0,
+                  borderRadius: "50%", background: "#05D4B5", flexShrink: 0,
                 }} />
                 {item}
               </li>
@@ -101,18 +101,18 @@ export default function FabricInfo() {
               gap: "0.5rem",
               padding: "0.875rem 1.75rem",
               background: "transparent",
-              color: "#F5EDE2",
+              color: "#FAF9F6",
               fontFamily: "'General Sans', sans-serif",
               fontSize: "0.8125rem",
               fontWeight: 700,
               letterSpacing: "0.05em",
               textDecoration: "none",
-              border: "2px solid rgba(245,237,226,0.25)",
+              border: "2px solid rgba(250,249,246,0.25)",
               alignSelf: "flex-start",
               transition: "border-color 180ms ease",
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(245,237,226,0.7)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(245,237,226,0.25)"; }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(250,249,246,0.7)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(250,249,246,0.25)"; }}
           >
             Shop Bedding <ArrowRight size={14} strokeWidth={2} />
           </Link>

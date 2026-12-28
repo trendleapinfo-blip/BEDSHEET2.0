@@ -91,6 +91,15 @@ const OrderSchema = new mongoose.Schema(
     dispatchedAt: {
       type: Date,
     },
+    // ── deliveredAt: set once on first confirmed delivery transition.
+    // Never reset — preserves the return window start date.
+    // NULL for historical orders and undelivered orders.
+    // Orders where deliveredAt is null and status is DELIVERED are
+    // flagged as MANUAL_ELIGIBILITY_REVIEW for return purposes.
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
     dispatchStatus: {
       type: String,
       default: "DISPATCHED",
@@ -174,6 +183,10 @@ const OrderSchema = new mongoose.Schema(
     lineItems: {
       type: [
         {
+          // ── Stable identifier for return/refund references ──────────
+          // Deterministic: sha1(productId + ":" + sizeId) first 16 chars.
+          // Set by finalizePurchaseCheckout and never updated.
+          lineItemId:      { type: String, trim: true },
           productId:       { type: String, trim: true },
           productName:     { type: String, trim: true },
           collection:      { type: String, trim: true },
@@ -192,6 +205,24 @@ const OrderSchema = new mongoose.Schema(
     shippingRupees: { type: Number, default: 0 },
     /** Currency — always INR */
     currency: { type: String, default: "INR", enum: ["INR"] },
+    // ── Immutable coupon discount allocation snapshot (D2C) ───────────
+    // Set once at order creation; never modified.
+    // Required for accurate partial-return refund calculations.
+    // allocatedDiscountPaise entries sum exactly to round(discount * 100).
+    discountAllocation: {
+      type: [
+        {
+          lineItemId:               { type: String, trim: true },
+          productId:                { type: String, trim: true },
+          sizeId:                   { type: String, trim: true },
+          allocatedDiscountRupees:  { type: Number, default: 0 },
+          allocatedDiscountPaise:   { type: Number, default: 0 },
+          _id: false,
+        },
+      ],
+      default: [],
+      immutable: false, // set once; enforced at the application layer
+    },
     /** Payment capture status from Razorpay */
     paymentStatus: {
       type: String,
@@ -202,8 +233,58 @@ const OrderSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    // ── Return lifecycle summary (D2C BUY only) ───────────────────────
+    // These are denormalized summaries pointing to the canonical records
+    // in ReturnRequest, CancellationRequest and PurchaseRefund collections.
+    // Fulfilment status (Order.status) remains independent — an order can
+    // be DELIVERED while also having an open return request.
+    returnSummary: {
+      hasActiveRequest:    { type: Boolean, default: false },
+      returnRequestId:     { type: mongoose.Schema.Types.ObjectId, ref: "ReturnRequest", default: null },
+      // Per-lineItem quantities already in an active or completed return
+      returnedQty: {
+        type: Map,
+        of: Number,
+        default: {},
+      },
+    },
+    // ── Cancellation lifecycle summary (D2C BUY only) ─────────────────
+    cancellationSummary: {
+      hasActiveRequest:       { type: Boolean, default: false },
+      cancellationRequestId:  { type: mongoose.Schema.Types.ObjectId, ref: "CancellationRequest", default: null },
+      cancelledAt:            { type: Date, default: null },
+    },
+    // ── Refund lifecycle summary (D2C BUY only) ───────────────────────
+    refundSummary: {
+      totalRefundedPaise:   { type: Number, default: 0 },  // sum of PROCESSED PurchaseRefunds
+      totalReservedPaise:   { type: Number, default: 0 },  // sum of RESERVED PurchaseRefunds
+      lastRefundAt:         { type: Date, default: null },
+      hasOpenRefund:        { type: Boolean, default: false },
+    },
     lastSwapDate: {
       type: Date,
+    },
+    // ── D2C fulfillment tracking ───────────────────────────────────────
+    courierName: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    trackingNumber: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    trackingUrl: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    adminNote: {
+      type: String,
+      trim: true,
+      default: null,
+      maxlength: 500,
     },
     swapCount: {
       type: Number,
@@ -220,6 +301,24 @@ const OrderSchema = new mongoose.Schema(
     },
   },
   { timestamps: true }
+);
+
+// ── Indexes for return/refund queries ──────────────────────────────────
+// Apply via Atlas UI or a migration script — not auto-created in production.
+// 1. Fast lookup of a user's BUY orders by delivery timestamp (return window check)
+OrderSchema.index(
+  { userId: 1, orderType: 1, deliveredAt: 1 },
+  { name: "buy_orders_by_delivery", sparse: true }
+);
+// 2. Return summary denormalization lookup
+OrderSchema.index(
+  { "returnSummary.returnRequestId": 1 },
+  { name: "return_request_ref", sparse: true }
+);
+// 3. Refund summary: find orders with open refunds
+OrderSchema.index(
+  { "refundSummary.hasOpenRefund": 1, userId: 1 },
+  { name: "open_refunds_by_user", sparse: true }
 );
 
 export default mongoose.models.Order || mongoose.model("Order", OrderSchema);

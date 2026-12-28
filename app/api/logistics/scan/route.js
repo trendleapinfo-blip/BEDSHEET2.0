@@ -23,12 +23,23 @@ export async function POST(request) {
       bundle.status = "DISPATCHED";
       bundle.logisticsHistory.push({ action: "Dispatched by Logistics", operator: "Logistics Scanner" });
       
-      // Sync Order
+      // Sync Order — set dispatchedAt on BUY orders (idempotent, BUY only)
       if (bundle.orderId) {
-        if (bundle.orderId.match(/^[0-9a-fA-F]{24}$/)) {
-          await Order.findByIdAndUpdate(bundle.orderId, { status: "ACTIVE" });
-        } else {
-          await Order.findOneAndUpdate({ bundleOrderId: bundle.orderId }, { status: "ACTIVE" });
+        try {
+          const { markOrderDispatched } = await import("@/lib/returnTransitions");
+          await markOrderDispatched(bundle.orderId, false);
+        } catch (dispatchErr) {
+          console.warn("[LOGISTICS-SCAN] markOrderDispatched failed:", dispatchErr?.message);
+        }
+        // Also update RENT order status (existing behavior preserved)
+        try {
+          if (bundle.orderId.match(/^[0-9a-fA-F]{24}$/)) {
+            await Order.findByIdAndUpdate(bundle.orderId, { status: "ACTIVE" });
+          } else {
+            await Order.findOneAndUpdate({ bundleOrderId: bundle.orderId }, { status: "ACTIVE" });
+          }
+        } catch (orderErr) {
+          console.warn("[LOGISTICS-SCAN] Order status sync failed:", orderErr?.message);
         }
       }
 
@@ -43,12 +54,30 @@ export async function POST(request) {
       bundle.status = "DELIVERED";
       bundle.logisticsHistory.push({ action: "Delivered to Customer", operator: "Logistics Scanner" });
       
-      // Sync Order
+      // Sync Order — set deliveredAt on first delivery (BUY orders only, idempotent)
       if (bundle.orderId) {
-        if (bundle.orderId.match(/^[0-9a-fA-F]{24}$/)) {
-          await Order.findByIdAndUpdate(bundle.orderId, { status: "DELIVERED" });
-        } else {
-          await Order.findOneAndUpdate({ bundleOrderId: bundle.orderId }, { status: "DELIVERED" });
+        try {
+          const { markOrderDelivered } = await import("@/lib/returnTransitions");
+          await markOrderDelivered(bundle.orderId, false);
+        } catch (deliveredErr) {
+          // Non-fatal: log but don't block the logistics scan
+          console.warn("[LOGISTICS-SCAN] markOrderDelivered failed:", deliveredErr?.message);
+        }
+        // Also update RENT orders with just status (existing behavior preserved)
+        try {
+          if (bundle.orderId.match(/^[0-9a-fA-F]{24}$/)) {
+            await Order.findByIdAndUpdate(bundle.orderId,
+              { $set: { status: "DELIVERED" } },
+              { upsert: false }
+            );
+          } else {
+            await Order.findOneAndUpdate(
+              { bundleOrderId: bundle.orderId },
+              { $set: { status: "DELIVERED" } }
+            );
+          }
+        } catch (orderErr) {
+          console.warn("[LOGISTICS-SCAN] Order status sync failed:", orderErr?.message);
         }
       }
     } else if (action === "COLLECT_RETURN") {

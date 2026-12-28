@@ -9,10 +9,10 @@
    · Outfit          — next/font 900wt for display fallback  → var(--font-outfit)
 
    V4 PALETTE:
-   · #C9DDF0 Powder Blue  — hero surface, campaign bg
-   · #48191D Oxblood      — headlines, CTAs, dark editorial
-   · #A3BED8 Muted Blue   — secondary surface
-   · #F5EDE2 Warm Cream   — commerce + editorial backgrounds
+   · #05D4B5 Powder Blue  — hero surface, campaign bg
+   · #032026 Oxblood      — headlines, CTAs, dark editorial
+   · #04BCA0 Muted Blue   — secondary surface
+   · #FAF9F6 Warm Cream   — commerce + editorial backgrounds
 
    IMPORTANT: globals.css sets body { background: #FAF9F6 }
    The .hp wrapper overrides this for the homepage. All section
@@ -22,23 +22,23 @@
 /* ── Root tokens scoped to homepage wrapper ──────────────────────────── */
 .hp {
   /* Brand palette */
-  --cr-powder:   #C9DDF0;
-  --cr-ox:       #48191D;
-  --cr-muted-bl: #A3BED8;
-  --cr-cream:    #F5EDE2;
-  --cr-ox-dark:  #3A1216;
-  --cr-ox-mid:   rgba(72, 25, 29, 0.55);
-  --cr-ox-low:   rgba(72, 25, 29, 0.35);
-  --cr-ox-line:  rgba(72, 25, 29, 0.12);
-  --cr-ox-bg:    rgba(72, 25, 29, 0.05);
-  --cr-cream-80: rgba(245, 237, 226, 0.80);
-  --cr-cream-50: rgba(245, 237, 226, 0.50);
-  --cr-cream-25: rgba(245, 237, 226, 0.25);
+  --cr-powder:   #05D4B5;
+  --cr-ox:       #032026;
+  --cr-muted-bl: #04BCA0;
+  --cr-cream:    #FAF9F6;
+  --cr-ox-dark:  #021519;
+  --cr-ox-mid:   rgba(3, 32, 38, 0.55);
+  --cr-ox-low:   rgba(3, 32, 38, 0.35);
+  --cr-ox-line:  rgba(13, 21, 24, 0.12);
+  --cr-ox-bg:    rgba(3, 32, 38, 0.05);
+  --cr-cream-80: rgba(250, 249, 246, 0.80);
+  --cr-cream-50: rgba(250, 249, 246, 0.50);
+  --cr-cream-25: rgba(250, 249, 246, 0.25);
 
   /* Typography */
   --cr-display: 'Clash Display', var(--font-outfit, 'Outfit'), sans-serif;
-  --cr-serif:   var(--font-instrument-serif, 'Instrument Serif'), 'Cormorant Garamond', Georgia, serif;
-  --cr-ui:      'General Sans', var(--font-sans, 'Plus Jakarta Sans'), system-ui, sans-serif;
+--cr-serif: var(--font-instrument-serif, 'Instrument Serif'), 'Cormorant Garamond', Georgia, serif;
+--cr-ui: 'General Sans', var(--font-sans, 'Plus Jakarta Sans'), system-ui, sans-serif;
 
   /* Layout */
   --cr-max:  1440px;
@@ -55,7 +55,7 @@
   --cr-dur-s:  620ms;
 
   /* Base */
-  background: var(--cr-cream);
+  background: var(--cr-linen, #FAF9F6);
   color: var(--cr-ox);
   font-family: var(--cr-ui);
   overflow-x: clip;
@@ -81,7 +81,7 @@
    Only the section background token is needed here.
    ════════════════════════════════════════════════════════════════════ */
 .hero {
-  background: var(--cr-cream);
+  background: var(--cr-linen, #FAF9F6);
   overflow: hidden;
 }
 
@@ -126,7 +126,7 @@
   width: 0.25rem;
   height: 0.25rem;
   border-radius: 50%;
-  background: rgba(201, 221, 240, 0.4);
+  background: rgba(5,212,181, 0.4);
   flex-shrink: 0;
 }
 
@@ -146,7 +146,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(201,221,240,0.055) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(5,212,181,0.055) 1px, transparent 1px);
   background-size: 22px 22px;
   pointer-events: none;
 }
@@ -165,7 +165,7 @@
   font-weight: 700;
   font-size: clamp(5rem, 15vw, 12rem);
   letter-spacing: -0.065em;
-  color: rgba(201, 221, 240, 0.08);
+  color: rgba(5,212,181, 0.08);
   line-height: 0.82;
   user-select: none;
   pointer-events: none;
@@ -218,13 +218,13 @@
   position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: rgba(201, 221, 240, 0.08);
+  background: rgba(5,212,181, 0.08);
 }
 .animeImgSecondWrap {
   position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: rgba(201, 221, 240, 0.06);
+  background: rgba(5,212,181, 0.06);
   /* Intentional stagger — offset secondary image downward */
   margin-top: clamp(2rem, 5vw, 5rem);
 }
@@ -292,7 +292,7 @@
   font-family: var(--cr-ui);
   font-size: 0.875rem;
   line-height: 1.65;
-  color: rgba(201, 221, 240, 0.35);
+  color: rgba(5,212,181, 0.35);
 }
 .animeCtas {
   display: flex;
@@ -307,7 +307,7 @@
    Warm Cream bg, editorial serif, shoppable spread
    ════════════════════════════════════════════════════════════════════ */
 .classicSec {
-  background: var(--cr-cream);
+  background: var(--cr-linen, #FAF9F6);
   padding-block: var(--cr-sy);
   border-top: 1px solid var(--cr-ox-line);
 }
@@ -384,13 +384,13 @@
   gap: 1.125rem;
   align-items: center;
   padding: 1.125rem;
-  background: var(--cr-cream);
+  background: var(--cr-linen, #FAF9F6);
   text-decoration: none;
   color: inherit;
   transition: background 180ms ease;
   cursor: pointer;
 }
-.classicCard:hover { background: #EDE5D8; }
+.classicCard:hover { background: #F0FEFB; }
 .classicCardImg {
   display: block;
   width: 90px;
@@ -484,13 +484,13 @@
   position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  background: rgba(201,221,240,0.08);
+  background: rgba(5,212,181,0.08);
 }
 .detailsImgSq {
   position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: rgba(201,221,240,0.06);
+  background: rgba(5,212,181,0.06);
 }
 .detailsImg {
   position: absolute;
@@ -541,7 +541,7 @@
 .detailsNote {
   font-family: var(--cr-ui);
   font-size: 0.75rem;
-  color: rgba(201,221,240,0.3);
+  color: rgba(5,212,181,0.3);
   font-style: italic;
   line-height: 1.6;
 }
@@ -586,7 +586,7 @@
   font-size: clamp(1.25rem, 3vw, 2.25rem);
   font-weight: 400;
   font-style: italic;
-  color: rgba(72, 25, 29, 0.6);
+  color: rgba(3,32,38, 0.6);
   letter-spacing: 0.01em;
   line-height: 1.4;
   max-width: 50ch;
@@ -699,7 +699,7 @@
   font-weight: 600;
   color: var(--cr-cream);
   text-decoration: none;
-  border-bottom: 1px solid rgba(245,237,226,0.3);
+  border-bottom: 1px solid rgba(250,249,246,0.3);
   padding-bottom: 0.1rem;
   transition: border-color 180ms ease;
   white-space: nowrap;

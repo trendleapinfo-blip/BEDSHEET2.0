@@ -41,15 +41,15 @@ export default function LocationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDE2] text-[#48191D] font-sans">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#032026] font-sans">
       <Navbar user={user} loading={loading} handleLogout={handleLogout} forceSolid={true} />
       
       <main className="pt-32 pb-24 max-w-[1200px] mx-auto px-6 sm:px-12">
         <div className="text-center space-y-6 max-w-2xl mx-auto">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#C9DDF0] font-mono">
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#05D4B5] font-mono">
             Where We Serve
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#48191D]">
+          <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#032026]">
             Our Locations
           </h1>
           <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
@@ -59,18 +59,18 @@ export default function LocationPage() {
 
         <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Example Location Card */}
-          <div className="bg-white border border-[#48191D]/06 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow">
-            <h3 className="font-serif text-2xl font-bold text-[#48191D] mb-2">Bangalore</h3>
+          <div className="bg-white border border-[#032026]/06 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow">
+            <h3 className="font-serif text-2xl font-bold text-[#032026] mb-2">Bangalore</h3>
             <p className="text-sm text-gray-500">Currently serving all major zones.</p>
             <div className="mt-6">
-              <span className="inline-block px-3 py-1 bg-[#C9DDF0]/10 text-[#C9DDF0] text-xs font-bold rounded-full">
+              <span className="inline-block px-3 py-1 bg-[#05D4B5]/10 text-[#05D4B5] text-xs font-bold rounded-full">
                 Active Now
               </span>
             </div>
           </div>
           
-          <div className="bg-white/50 border border-[#48191D]/06 p-8 rounded-3xl">
-            <h3 className="font-serif text-2xl font-bold text-[#48191D] mb-2 text-opacity-50">Mumbai</h3>
+          <div className="bg-white/50 border border-[#032026]/06 p-8 rounded-3xl">
+            <h3 className="font-serif text-2xl font-bold text-[#032026] mb-2 text-opacity-50">Mumbai</h3>
             <p className="text-sm text-gray-400">Expanding soon to your city.</p>
             <div className="mt-6">
               <span className="inline-block px-3 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded-full">
@@ -79,8 +79,8 @@ export default function LocationPage() {
             </div>
           </div>
 
-          <div className="bg-white/50 border border-[#48191D]/06 p-8 rounded-3xl">
-            <h3 className="font-serif text-2xl font-bold text-[#48191D] mb-2 text-opacity-50">Delhi NCR</h3>
+          <div className="bg-white/50 border border-[#032026]/06 p-8 rounded-3xl">
+            <h3 className="font-serif text-2xl font-bold text-[#032026] mb-2 text-opacity-50">Delhi NCR</h3>
             <p className="text-sm text-gray-400">Expanding soon to your city.</p>
             <div className="mt-6">
               <span className="inline-block px-3 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded-full">

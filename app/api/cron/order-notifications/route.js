@@ -1,7 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import { processPendingOrderNotifications } from "@/lib/orderNotifications";
+import {
+  processPendingOrderNotifications,
+  processPendingReturnNotifications,
+} from "@/lib/orderNotifications";
 
 export const runtime = "nodejs";
 
@@ -26,12 +29,22 @@ export async function GET(request) {
 
   try {
     await dbConnect();
-    const results = await processPendingOrderNotifications();
+
+    // Process order confirmation notifications (OrderNotification)
+    const orderResults = await processPendingOrderNotifications();
+
+    // Process return/refund/cancellation notifications (ReturnNotification)
+    const returnResults = await processPendingReturnNotifications();
+
+    const allResults = [...orderResults, ...returnResults];
+
     return NextResponse.json({
       success: true,
-      processed: results.length,
-      sent: results.filter((result) => result.status === "SENT").length,
-      failed: results.filter((result) => result.status === "FAILED").length,
+      processed: allResults.length,
+      sent:   allResults.filter((r) => r.status === "SENT").length,
+      failed: allResults.filter((r) => r.status === "FAILED").length,
+      orderNotifications:  orderResults.length,
+      returnNotifications: returnResults.length,
     });
   } catch (error) {
     console.error(

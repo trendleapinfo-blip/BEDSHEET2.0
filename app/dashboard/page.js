@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import ReturnsTab from "../components/dashboard/returns/ReturnsTab";
+import AddressBook from "../components/dashboard/AddressBook";
 import {
   AlertCircle,
   ArrowDownToLine,
@@ -99,16 +101,23 @@ const getFulfillment = (order) => {
   if (orderStatus === "DELIVERED" || dispatchStatus === "DELIVERED") {
     return { label: "Delivered", state: "delivered" };
   }
+  if (dispatchStatus === "OUT_FOR_DELIVERY") {
+    return { label: "Out for delivery", state: "shipped" };
+  }
   if (
     order.dispatchedAt ||
-    ["SHIPPED", "IN_TRANSIT", "OUT_FOR_DELIVERY"].includes(dispatchStatus)
+    dispatchStatus === "DISPATCHED" ||
+    ["SHIPPED", "IN_TRANSIT"].includes(dispatchStatus)
   ) {
-    return { label: "Shipped", state: "shipped" };
+    return { label: "Dispatched", state: "shipped" };
   }
   if (["PACKED", "READY_TO_DISPATCH"].includes(dispatchStatus)) {
     return { label: "Packed", state: "packed" };
   }
-  if (["ACTIVE", "PENDING"].includes(orderStatus)) {
+  if (dispatchStatus === "PROCESSING") {
+    return { label: "Processing", state: "confirmed" };
+  }
+  if (["ACTIVE", "PENDING"].includes(orderStatus) || dispatchStatus === "PENDING") {
     return { label: "Order confirmed", state: "confirmed" };
   }
   return { label: "Status not recorded", state: "unknown" };
@@ -171,6 +180,8 @@ export default function Dashboard() {
   const [profileError, setProfileError] = useState("");
   const [addressEditorOpen, setAddressEditorOpen] = useState(false);
   const [profileDeleting, setProfileDeleting] = useState(false);
+  const [addresses, setAddresses] = useState([]);
+  const [addressesLoading, setAddressesLoading] = useState(false);
 
   const fetchOrders = useCallback(async (page = 1) => {
     setOrdersLoading(true);
@@ -268,6 +279,16 @@ export default function Dashboard() {
     }
   }, []);
 
+  const fetchAddresses = useCallback(async () => {
+    setAddressesLoading(true);
+    try {
+      const res = await fetch("/api/user/addresses");
+      const data = await res.json();
+      if (res.ok) setAddresses(data.addresses || []);
+    } catch {}
+    finally { setAddressesLoading(false); }
+  }, []);
+
   useEffect(() => {
     const timer = window.setTimeout(() => { void fetchDashboard(); }, 0);
     return () => window.clearTimeout(timer);
@@ -277,9 +298,10 @@ export default function Dashboard() {
     const timer = window.setTimeout(() => {
       if (activeTab === "support") void fetchTickets();
       if (activeTab === "legacy-rentals") void fetchRentals(rentalPage);
+      if (activeTab === "addresses") void fetchAddresses();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [activeTab, fetchRentals, fetchTickets, rentalPage]);
+  }, [activeTab, fetchAddresses, fetchRentals, fetchTickets, rentalPage]);
 
   const hasLegacyRentals = stats.legacyRentalCount > 0 ||
     (user?.selectedPlan?.orderType === "RENT" && Boolean(user?.selectedPlan?.planName));
@@ -307,7 +329,12 @@ export default function Dashboard() {
       const response = await fetch("/api/user/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profileForm),
+        body: JSON.stringify({
+          name: profileForm.name,
+          email: profileForm.email,
+          mobile: profileForm.mobile,
+          accountType: profileForm.accountType,
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Your details could not be saved.");
@@ -317,12 +344,8 @@ export default function Dashboard() {
         name: data.user.name || "",
         email: data.user.email || "",
         mobile: data.user.mobile || "",
-        address: data.user.address || "",
-        city: data.user.city || "",
-        pincode: data.user.pincode || "",
       }));
       setProfileMessage(successMessage);
-      if (successMessage === "Address saved.") setAddressEditorOpen(false);
     } catch (error) {
       setProfileError(error.message || "Your details could not be saved.");
     } finally {
@@ -652,9 +675,16 @@ export default function Dashboard() {
                       <div><p className={styles.eyebrow}>DELIVERY</p><h3>Saved address</h3></div>
                       <button className={styles.iconButton} type="button" onClick={() => chooseTab("addresses")} aria-label="Edit saved address"><Pencil size={16} /></button>
                     </div>
-                    {addressCard
-                      ? <p>{addressCard}</p>
-                      : <p>No saved delivery address yet.</p>}
+                    {/* Show default saved address if present, otherwise legacy profile address */}
+                    {(() => {
+                      const defaultAddr = addresses.find(a => a.addressId === user?.defaultAddressId);
+                      if (defaultAddr) {
+                        return <p>{defaultAddr.recipientName} · {defaultAddr.flatNo}, {defaultAddr.building}, {defaultAddr.area}, {defaultAddr.city} — {defaultAddr.pincode}</p>;
+                      }
+                      return addressCard
+                        ? <p>{addressCard}</p>
+                        : <p>No saved delivery address yet.</p>;
+                    })()}
                   </div>
                   <div className={styles.invoiceShortcut}>
                     <span className={styles.statIcon}><FileText size={18} /></span>
@@ -754,32 +784,11 @@ export default function Dashboard() {
 
             {activeTab === "addresses" && (
               <div className={styles.sectionStack}>
-                <SectionHeading eyebrow="DELIVERY DETAILS" title="Saved address" description="Keep your delivery details up to date for your next order." />
-                {profileMessage && <Notice success message={profileMessage} />}
-                {profileError && <Notice message={profileError} />}
-                {addressCard && !addressEditorOpen ? (
-                  <article className={styles.savedAddress}>
-                    <div className={styles.addressTop}><span className={styles.addressLabel}><House size={15} /> Default address</span><span className={styles.addressTag}>ONE ADDRESS ON FILE</span></div>
-                    <p>{addressCard}</p>
-                    <div className={styles.addressActions}>
-                      <button type="button" className={styles.secondaryButton} onClick={() => setAddressEditorOpen(true)}><Pencil size={15} /> Edit address</button>
-                      <button type="button" className={styles.textButton} onClick={removeAddress} disabled={profileSaving}>Remove address</button>
-                    </div>
-                  </article>
-                ) : (
-                  <form className={styles.formCard} onSubmit={(event) => updateProfile(event, "Address saved.")}>
-                    <p className={styles.formNote}>Your account currently supports one saved address. Historical order delivery details are stored separately and will not change.</p>
-                    <label>Street address<textarea rows="3" value={profileForm.address} onChange={(event) => setProfileForm({ ...profileForm, address: event.target.value })} required placeholder="Flat, building, street and area" /></label>
-                    <div className={styles.formGrid}>
-                      <label>City<input value={profileForm.city} onChange={(event) => setProfileForm({ ...profileForm, city: event.target.value })} required /></label>
-                      <label>PIN code<input inputMode="numeric" maxLength={6} value={profileForm.pincode} onChange={(event) => setProfileForm({ ...profileForm, pincode: event.target.value.replace(/\D/g, "") })} required /></label>
-                    </div>
-                    <div className={styles.formActions}>
-                      <button className={styles.primaryButton} type="submit" disabled={profileSaving}>{profileSaving ? "Saving…" : "Save address"} <Check size={16} /></button>
-                      {addressCard && <button className={styles.textButton} type="button" onClick={() => setAddressEditorOpen(false)}>Cancel</button>}
-                    </div>
-                  </form>
-                )}
+                <SectionHeading eyebrow="YOUR DELIVERY ADDRESSES" title="Saved addresses" description="Manage your saved delivery addresses. Up to 10 addresses per account." />
+                {addressesLoading
+                  ? <LoadingMessage label="Loading addresses…" />
+                  : <AddressBook user={user} onUpdate={(updated) => { setUser(updated); setAddresses(updated.savedAddresses || []); }} />
+                }
               </div>
             )}
 
@@ -811,14 +820,10 @@ export default function Dashboard() {
               </div>
             )}
 
-            {activeTab === "returns" && (
+ {activeTab === "returns" && (
               <div className={styles.sectionStack}>
-                <SectionHeading eyebrow="AFTER YOUR ORDER" title="Returns & refunds" description="We’ll help you with a product or payment concern." />
-                <div className={styles.supportFallback}>
-                  <span className={styles.emptyMark}><RotateCcw size={25} strokeWidth={1.4} /></span>
-                  <div><h3>Purchase returns are handled by our support team.</h3><p>Self-service D2C return and refund requests are not available in the current account APIs. No refund or return policy is stated here.</p></div>
-                  <button type="button" className={styles.primaryButton} onClick={() => { setTicketSubject("Purchase return or refund request: "); chooseTab("support"); }}>Contact support <ArrowRight size={16} /></button>
-                </div>
+                <SectionHeading eyebrow="AFTER YOUR ORDER" title="Returns & refunds" description="Manage return requests, cancellations and track refunds." />
+                <ReturnsTab />
               </div>
             )}
 

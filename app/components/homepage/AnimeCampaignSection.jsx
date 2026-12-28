@@ -69,7 +69,7 @@ export default function AnimeCampaignSection() {
               position: "relative",
               aspectRatio: "3 / 4",
               overflow: "hidden",
-              background: "rgba(201,221,240,0.06)",
+              background: "rgba(5,212,181,0.06)",
               opacity: visible ? 1 : 0,
               transform: visible ? "none" : "translateY(24px)",
               transition: "opacity 0.8s ease 0.1s, transform 0.8s ease 0.1s",
@@ -104,8 +104,8 @@ export default function AnimeCampaignSection() {
                 fontWeight: 700,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
-                color: "#48191D",
-                background: "#C9DDF0",
+                color: "#032026",
+                background: "#05D4B5",
                 padding: "0.25rem 0.625rem",
               }}
             >
@@ -119,7 +119,7 @@ export default function AnimeCampaignSection() {
               position: "relative",
               aspectRatio: "1 / 1",
               overflow: "hidden",
-              background: "rgba(201,221,240,0.06)",
+              background: "rgba(5,212,181,0.06)",
               marginTop: "clamp(1.5rem, 4vw, 4rem)",
               opacity: visible ? 1 : 0,
               transform: visible ? "none" : "translateY(24px)",
@@ -163,7 +163,7 @@ export default function AnimeCampaignSection() {
                 fontWeight: 700,
                 fontSize: "clamp(3rem, 7vw, 6rem)",
                 letterSpacing: "-0.065em",
-                color: "rgba(201,221,240,0.1)",
+                color: "rgba(5,212,181,0.1)",
                 lineHeight: 1,
                 userSelect: "none",
               }}

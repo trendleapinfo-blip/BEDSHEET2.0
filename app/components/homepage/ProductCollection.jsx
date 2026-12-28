@@ -11,31 +11,34 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { DEMO_PRODUCTS } from "../shop/data/demoProducts";
+import { STOREFRONT_PRODUCTS } from "../shop/data/demoProducts";
 import { useShopping } from "../shop/ShoppingProvider";
 
 const TABS = [
-  { id: "all",     label: "All Products"  },
-  { id: "anime",   label: "Anime Edit"    },
-  { id: "classic", label: "Classic Edit"  },
+  { id: "all",   label: "All Products" },
+  { id: "anime", label: "Anime Edit"   },
 ];
 
 export default function ProductCollection() {
   const [activeTab, setActiveTab] = useState("all");
-  const { openProduct, openQuickShop } = useShopping();
+  const { openProduct, openQuickShop, catalogueProducts } = useShopping();
+
+  // Use live catalogue products if available, fall back to static
+  const sourceProducts = catalogueProducts || STOREFRONT_PRODUCTS;
 
   const products = useMemo(() =>
-    activeTab === "all"
-      ? DEMO_PRODUCTS
-      : DEMO_PRODUCTS.filter((p) => p.collection === activeTab),
-    [activeTab]
+    (activeTab === "all"
+      ? sourceProducts
+      : sourceProducts.filter((p) => p.collection === activeTab)
+    ).filter((p) => !p.hideFromStorefront),
+    [activeTab, sourceProducts]
   );
 
   return (
     <section
       id="collection"
       aria-label="Shop our collection"
-      style={{ background: "#F5EDE2", borderTop: "1px solid rgba(72,25,29,0.08)" }}
+      style={{ background: "#FAF9F6", borderTop: "1px solid rgba(3,32,38,0.08)" }}
     >
       <div style={{ maxWidth: 1280, marginInline: "auto", padding: "clamp(3rem,6vw,5rem) clamp(1.25rem,4.5vw,4.5rem)" }}>
 
@@ -46,7 +49,7 @@ export default function ProductCollection() {
             fontSize: "clamp(1.5rem,3.5vw,2.5rem)",
             fontWeight: 700,
             letterSpacing: "-0.03em",
-            color: "#48191D",
+            color: "#032026",
             lineHeight: 1.05,
             margin: 0,
           }}>
@@ -58,12 +61,12 @@ export default function ProductCollection() {
               fontFamily: "'General Sans', sans-serif",
               fontSize: "0.8125rem",
               fontWeight: 600,
-              color: "#48191D",
+              color: "#032026",
               textDecoration: "none",
               display: "inline-flex",
               alignItems: "center",
               gap: "0.375rem",
-              borderBottom: "1.5px solid rgba(72,25,29,0.2)",
+              borderBottom: "1.5px solid rgba(3,32,38,0.2)",
               paddingBottom: "0.1rem",
               whiteSpace: "nowrap",
               flexShrink: 0,
@@ -80,7 +83,7 @@ export default function ProductCollection() {
           style={{
             display: "flex",
             gap: 0,
-            borderBottom: "1px solid rgba(72,25,29,0.12)",
+            borderBottom: "1px solid rgba(3,32,38,0.12)",
             marginBottom: "clamp(1.5rem,3vw,2.5rem)",
             overflowX: "auto",
             scrollbarWidth: "none",
@@ -99,10 +102,10 @@ export default function ProductCollection() {
                   fontFamily: "'General Sans', sans-serif",
                   fontSize: "0.8125rem",
                   fontWeight: active ? 800 : 600,
-                  color: active ? "#48191D" : "rgba(72,25,29,0.5)",
+                  color: active ? "#032026" : "rgba(13,21,24,0.5)",
                   background: "none",
                   border: "none",
-                  borderBottom: `2px solid ${active ? "#48191D" : "transparent"}`,
+                  borderBottom: `2px solid ${active ? "#05D4B5" : "transparent"}`,
                   marginBottom: "-1px",
                   cursor: "pointer",
                   whiteSpace: "nowrap",
@@ -119,7 +122,7 @@ export default function ProductCollection() {
 
         {/* Product grid */}
         {products.length === 0 ? (
-          <p style={{ textAlign: "center", color: "rgba(72,25,29,0.4)", padding: "3rem 0", fontFamily: "'General Sans', sans-serif" }}>
+          <p style={{ textAlign: "center", color: "rgba(3,32,38,0.4)", padding: "3rem 0", fontFamily: "'General Sans', sans-serif" }}>
             No products in this collection yet.
           </p>
         ) : (
@@ -150,8 +153,8 @@ export default function ProductCollection() {
               alignItems: "center",
               gap: "0.5rem",
               padding: "0.9375rem 2.5rem",
-              background: "#48191D",
-              color: "#F5EDE2",
+              background: "#05D4B5",
+              color: "#032026",
               fontFamily: "'General Sans', sans-serif",
               fontSize: "0.875rem",
               fontWeight: 700,
@@ -160,8 +163,8 @@ export default function ProductCollection() {
               textTransform: "uppercase",
               transition: "background 180ms ease",
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = "#3A1216"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "#48191D"; }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "#04BCA0"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "#032026"; }}
           >
             View All Products
             <ArrowRight size={15} strokeWidth={2} />
@@ -222,12 +225,12 @@ function ProductCard({ product, onOpen, onQuickShop }) {
 
         {/* Badge */}
         {product.isComingSoon && (
-          <span style={{ position: "absolute", top: "0.75rem", left: "0.75rem", zIndex: 2, background: "#48191D", color: "#F5EDE2", fontSize: "0.55rem", fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", padding: "0.2rem 0.5rem" }}>
+          <span style={{ position: "absolute", top: "0.75rem", left: "0.75rem", zIndex: 2, background: "#05D4B5", color: "#032026", fontSize: "0.55rem", fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", padding: "0.2rem 0.5rem" }}>
             Coming Soon
           </span>
         )}
         {product.isNew && !product.isComingSoon && (
-          <span style={{ position: "absolute", top: "0.75rem", left: "0.75rem", zIndex: 2, background: "#48191D", color: "#F5EDE2", fontSize: "0.55rem", fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", padding: "0.2rem 0.5rem" }}>
+          <span style={{ position: "absolute", top: "0.75rem", left: "0.75rem", zIndex: 2, background: "#05D4B5", color: "#032026", fontSize: "0.55rem", fontWeight: 800, letterSpacing: "0.15em", textTransform: "uppercase", padding: "0.2rem 0.5rem" }}>
             New
           </span>
         )}
@@ -239,8 +242,8 @@ function ProductCard({ product, onOpen, onQuickShop }) {
           style={{
             position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 3,
             padding: "0.75rem",
-            background: "rgba(245,237,226,0.96)",
-            color: "#48191D",
+            background: "rgba(250,249,246,0.96)",
+            color: "#032026",
             fontSize: "0.6875rem",
             fontWeight: 800,
             letterSpacing: "0.1em",
@@ -265,7 +268,7 @@ function ProductCard({ product, onOpen, onQuickShop }) {
           fontWeight: 800,
           letterSpacing: "0.18em",
           textTransform: "uppercase",
-          color: isAnime ? "#48191D" : "rgba(72,25,29,0.5)",
+          color: isAnime ? "#032026" : "rgba(3,32,38,0.5)",
         }}>
           {product.collectionLabel}
         </span>
@@ -273,7 +276,7 @@ function ProductCard({ product, onOpen, onQuickShop }) {
           fontFamily: "'General Sans', sans-serif",
           fontSize: "clamp(0.875rem,1.3vw,1rem)",
           fontWeight: 700,
-          color: "#1A0A0C",
+          color: "#0D1518",
           lineHeight: 1.3,
           letterSpacing: "-0.01em",
         }}>
@@ -281,16 +284,16 @@ function ProductCard({ product, onOpen, onQuickShop }) {
         </span>
         <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginTop: "0.1rem" }}>
           {product.isComingSoon ? (
-            <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.6875rem", fontWeight: 700, color: "rgba(72,25,29,0.5)", fontStyle: "italic" }}>
+            <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.6875rem", fontWeight: 700, color: "rgba(3,32,38,0.5)", fontStyle: "italic" }}>
               Available soon
             </span>
           ) : (
             <>
-              <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.9375rem", fontWeight: 800, color: "#1A0A0C" }}>
+              <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.9375rem", fontWeight: 800, color: "#0D1518" }}>
                 ₹{product.price.toLocaleString("en-IN")}
               </span>
               {product.mrp > product.price && (
-                <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.75rem", color: "rgba(72,25,29,0.45)", textDecoration: "line-through" }}>
+                <span style={{ fontFamily: "'General Sans', sans-serif", fontSize: "0.75rem", color: "rgba(3,32,38,0.45)", textDecoration: "line-through" }}>
                   ₹{product.mrp.toLocaleString("en-IN")}
                 </span>
               )}

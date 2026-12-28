@@ -1,10 +1,10 @@
 .dashboard {
-  --ivory: #f8f7f2;
-  --forest: #233d35;
-  --ink: #191919;
-  --sage: #b8c9b2;
-  --red: #d94b40;
-  --cream: #f5e6a3;
+  --ivory: #FAF9F6;
+  --forest: #032026;
+  --ink: #0D1518;
+  --sage: #05D4B5;
+  --red: #DC2626;
+  --cream: #FAF9F6;
   min-height: 70vh;
   padding: 0 24px 88px;
   color: var(--ink);
@@ -15,7 +15,7 @@
   margin: 0 -24px;
   padding: 50px 24px 42px;
   background: var(--ivory);
-  border-bottom: 1px solid rgba(35, 61, 53, 0.1);
+  border-bottom: 1px solid rgba(3,32,38,0.1);
 }
 
 .accountHeaderInner,
@@ -47,7 +47,7 @@
 
 .headerMessage {
   margin: 13px 0 0;
-  color: rgba(25, 25, 25, 0.65);
+  color: rgba(13,21,24, 0.65);
   font-size: 14px;
 }
 
@@ -88,7 +88,7 @@
 }
 
 .headerIdentity small {
-  color: rgba(25, 25, 25, 0.55);
+  color: rgba(13,21,24, 0.55);
   font-size: 11px;
 }
 
@@ -98,7 +98,7 @@
   height: 42px;
   flex: 0 0 42px;
   place-items: center;
-  border: 1px solid rgba(35, 61, 53, 0.2);
+  border: 1px solid rgba(3,32,38, 0.2);
   border-radius: 50%;
   background: #fff;
   color: var(--forest);
@@ -136,7 +136,7 @@
   padding: 10px 12px;
   border: 0;
   background: transparent;
-  color: rgba(25, 25, 25, 0.65);
+  color: rgba(13,21,24, 0.65);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -146,8 +146,8 @@
 
 .navItem:hover,
 .navActive {
-  background: rgba(35, 61, 53, 0.08);
-  color: var(--forest);
+  background: rgba(3,32,38, 0.08);
+  color: #05D4B5;
 }
 
 .navActive {
@@ -158,7 +158,7 @@
   display: grid;
   gap: 12px;
   padding: 20px 12px 0;
-  border-top: 1px solid rgba(35, 61, 53, 0.13);
+  border-top: 1px solid rgba(3,32,38, 0.13);
 }
 
 .accountTools :global(button) {
@@ -169,9 +169,9 @@
   min-width: 0;
   min-height: 580px;
   padding: 32px;
-  border: 1px solid rgba(35, 61, 53, 0.09);
+  border: 1px solid rgba(3,32,38, 0.09);
   background: #fff;
-  box-shadow: 0 14px 45px rgba(35, 61, 53, 0.035);
+  box-shadow: 0 14px 45px rgba(3,32,38, 0.035);
 }
 
 .sectionStack {
@@ -193,7 +193,7 @@
 
 .sectionIntro > p:last-child {
   margin: 2px 0 0;
-  color: rgba(25, 25, 25, 0.6);
+  color: rgba(13,21,24, 0.6);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -212,7 +212,7 @@
   justify-items: start;
   gap: 9px;
   padding: 17px;
-  border: 1px solid rgba(35, 61, 53, 0.1);
+  border: 1px solid rgba(3,32,38,0.1);
   background: var(--ivory);
   color: var(--ink);
   text-align: left;
@@ -242,7 +242,7 @@ button.statCard:hover {
 }
 
 .statLabel {
-  color: rgba(25, 25, 25, 0.62);
+  color: rgba(13,21,24, 0.62);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -292,14 +292,14 @@ button.statCard:hover {
   align-items: center;
   gap: 17px;
   padding: 15px;
-  border: 1px solid rgba(35, 61, 53, 0.1);
+  border: 1px solid rgba(3,32,38,0.1);
   background: #fff;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .orderCard:hover {
-  border-color: rgba(35, 61, 53, 0.24);
-  box-shadow: 0 7px 22px rgba(35, 61, 53, 0.05);
+  border-color: rgba(3,32,38, 0.24);
+  box-shadow: 0 7px 22px rgba(3,32,38, 0.05);
 }
 
 .orderImage {
@@ -309,7 +309,7 @@ button.statCard:hover {
   place-items: center;
   overflow: hidden;
   background: #f0eee7;
-  color: rgba(35, 61, 53, 0.55);
+  color: rgba(3,32,38, 0.55);
 }
 
 .orderImage img {
@@ -324,7 +324,7 @@ button.statCard:hover {
 
 .orderMeta {
   margin: 0;
-  color: rgba(25, 25, 25, 0.49);
+  color: rgba(13,21,24, 0.49);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.025em;
@@ -342,7 +342,7 @@ button.statCard:hover {
 
 .orderDescription {
   margin: 0;
-  color: rgba(25, 25, 25, 0.55);
+  color: rgba(13,21,24, 0.55);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -362,7 +362,7 @@ button.statCard:hover {
   align-items: center;
   min-height: 23px;
   padding: 3px 8px;
-  border: 1px solid rgba(35, 61, 53, 0.14);
+  border: 1px solid rgba(3,32,38, 0.14);
   border-radius: 999px;
   background: #f7f6f1;
   color: var(--forest);
@@ -373,14 +373,14 @@ button.statCard:hover {
 }
 
 .paymentPill {
-  border-color: rgba(25, 25, 25, 0.09);
+  border-color: rgba(13,21,24, 0.09);
   background: #fff;
-  color: rgba(25, 25, 25, 0.62);
+  color: rgba(13,21,24, 0.62);
   font-weight: 500;
 }
 
 .delivered {
-  border-color: rgba(35, 61, 53, 0.2);
+  border-color: rgba(3,32,38, 0.2);
   background: #edf3eb;
 }
 
@@ -400,7 +400,7 @@ button.statCard:hover {
 }
 
 .unknown {
-  color: rgba(25, 25, 25, 0.6);
+  color: rgba(13,21,24, 0.6);
 }
 
 .orderActions {
@@ -463,8 +463,8 @@ button.statCard:hover {
 
 .primaryButton {
   border: 1px solid var(--forest);
-  background: var(--forest);
-  color: #fff;
+  background: #05D4B5;
+  color: #032026;
 }
 
 .primaryButton:hover {
@@ -473,7 +473,7 @@ button.statCard:hover {
 }
 
 .secondaryButton {
-  border: 1px solid rgba(35, 61, 53, 0.2);
+  border: 1px solid rgba(3,32,38, 0.2);
   background: #fff;
   color: var(--forest);
 }
@@ -496,7 +496,7 @@ button.statCard:hover {
   width: 38px;
   min-width: 38px;
   height: 38px;
-  border: 1px solid rgba(35, 61, 53, 0.13);
+  border: 1px solid rgba(3,32,38, 0.13);
   border-radius: 50%;
 }
 
@@ -513,7 +513,7 @@ button.statCard:hover {
 .securityNote,
 .deleteAccount {
   padding: 20px;
-  border: 1px solid rgba(35, 61, 53, 0.11);
+  border: 1px solid rgba(3,32,38, 0.11);
   background: #fff;
 }
 
@@ -540,7 +540,7 @@ button.statCard:hover {
   display: grid;
   justify-items: center;
   gap: 8px;
-  color: rgba(25, 25, 25, 0.42);
+  color: rgba(13,21,24, 0.42);
   font-size: 10px;
   text-align: center;
 }
@@ -550,7 +550,7 @@ button.statCard:hover {
   width: 29px;
   height: 29px;
   place-items: center;
-  border: 1px solid rgba(35, 61, 53, 0.16);
+  border: 1px solid rgba(3,32,38, 0.16);
   border-radius: 50%;
   background: #fff;
   font-size: 9px;
@@ -571,7 +571,7 @@ button.statCard:hover {
 .terminalNotice {
   grid-column: 1 / -1;
   margin: 0;
-  color: rgba(25, 25, 25, 0.56);
+  color: rgba(13,21,24, 0.56);
   font-size: 10px;
   line-height: 1.5;
   text-align: center;
@@ -598,7 +598,7 @@ button.statCard:hover {
 
 .addressSummary > p {
   margin: 0;
-  color: rgba(25, 25, 25, 0.67);
+  color: rgba(13,21,24, 0.67);
   font-size: 12px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -654,7 +654,7 @@ button.statCard:hover {
 .supportFallback p {
   max-width: 400px;
   margin: 0;
-  color: rgba(25, 25, 25, 0.6);
+  color: rgba(13,21,24, 0.6);
   font-size: 12px;
   line-height: 1.65;
 }
@@ -662,7 +662,7 @@ button.statCard:hover {
 .emptyPanel {
   min-height: 220px;
   align-content: center;
-  color: rgba(35, 61, 53, 0.7);
+  color: rgba(3,32,38, 0.7);
 }
 
 .emptyPanel h3 {
@@ -677,7 +677,7 @@ button.statCard:hover {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: rgba(25, 25, 25, 0.62);
+  color: rgba(13,21,24, 0.62);
   font-size: 12px;
 }
 
@@ -707,7 +707,7 @@ button.statCard:hover {
   justify-content: space-between;
   gap: 10px;
   padding-top: 4px;
-  color: rgba(25, 25, 25, 0.6);
+  color: rgba(13,21,24, 0.6);
   font-size: 11px;
 }
 
@@ -761,7 +761,7 @@ button.statCard:hover {
 }
 
 .addressTag {
-  color: rgba(25, 25, 25, 0.46);
+  color: rgba(13,21,24, 0.46);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -787,7 +787,7 @@ button.statCard:hover {
 
 .formNote {
   margin: 0;
-  color: rgba(25, 25, 25, 0.6);
+  color: rgba(13,21,24, 0.6);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -802,7 +802,7 @@ button.statCard:hover {
 .supportFormBottom label {
   display: grid;
   gap: 7px;
-  color: rgba(25, 25, 25, 0.75);
+  color: rgba(13,21,24, 0.75);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -816,7 +816,7 @@ button.statCard:hover {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid rgba(35, 61, 53, 0.19);
+  border: 1px solid rgba(3,32,38, 0.19);
   border-radius: 0;
   outline: none;
   background: #fff;
@@ -837,7 +837,7 @@ button.statCard:hover {
 .formCard select:focus,
 .supportFormBottom select:focus {
   border-color: var(--forest);
-  box-shadow: 0 0 0 2px rgba(35, 61, 53, 0.09);
+  box-shadow: 0 0 0 2px rgba(3,32,38, 0.09);
 }
 
 .formActions {
@@ -858,20 +858,20 @@ button.statCard:hover {
 }
 
 .successNotice {
-  border-color: rgba(35, 61, 53, 0.18);
+  border-color: rgba(3,32,38, 0.18);
   background: #f0f5ed;
   color: var(--forest);
 }
 
 .securityNote {
-  border-color: rgba(35, 61, 53, 0.1);
+  border-color: rgba(3,32,38,0.1);
   background: #f8f7f2;
   color: var(--forest);
 }
 
 .securityNote p {
   margin: 0;
-  color: rgba(25, 25, 25, 0.65);
+  color: rgba(13,21,24, 0.65);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -892,7 +892,7 @@ button.statCard:hover {
 
 .deleteAccount p {
   margin: 5px 0 0;
-  color: rgba(25, 25, 25, 0.58);
+  color: rgba(13,21,24, 0.58);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -906,7 +906,7 @@ button.statCard:hover {
   padding: 0;
   border: 0;
   background: transparent;
-  color: rgba(25, 25, 25, 0.6);
+  color: rgba(13,21,24, 0.6);
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -925,7 +925,7 @@ button.statCard:hover {
   align-items: center;
   gap: 15px;
   padding: 17px;
-  border: 1px solid rgba(35, 61, 53, 0.11);
+  border: 1px solid rgba(3,32,38, 0.11);
 }
 
 .invoiceIcon {
@@ -948,7 +948,7 @@ button.statCard:hover {
 
 .invoiceInfo > p:last-child {
   margin: 0;
-  color: rgba(25, 25, 25, 0.56);
+  color: rgba(13,21,24, 0.56);
   font-size: 11px;
 }
 
@@ -971,7 +971,7 @@ button.statCard:hover {
 
 .legacyNote p {
   margin: 4px 0 0;
-  color: rgba(25, 25, 25, 0.58);
+  color: rgba(13,21,24, 0.58);
   font-size: 11px;
 }
 
@@ -993,7 +993,7 @@ button.statCard:hover {
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border: 1px solid rgba(35, 61, 53, 0.1);
+  border: 1px solid rgba(3,32,38,0.1);
 }
 
 .rentalCard h3,
@@ -1010,13 +1010,13 @@ button.statCard:hover {
 
 .rentalCard > div > p:last-child {
   margin: 0;
-  color: rgba(25, 25, 25, 0.55);
+  color: rgba(13,21,24, 0.55);
   font-size: 11px;
 }
 
 .legacyFootnote {
   margin: 0;
-  color: rgba(25, 25, 25, 0.52);
+  color: rgba(13,21,24, 0.52);
   font-size: 10px;
   line-height: 1.6;
 }
@@ -1027,7 +1027,7 @@ button.statCard:hover {
   align-items: center;
   gap: 18px;
   padding: 23px;
-  border: 1px solid rgba(35, 61, 53, 0.11);
+  border: 1px solid rgba(3,32,38, 0.11);
   background: #f8f7f2;
 }
 
@@ -1053,7 +1053,7 @@ button.statCard:hover {
 }
 
 .closed {
-  color: rgba(25, 25, 25, 0.56);
+  color: rgba(13,21,24, 0.56);
 }
 
 .shopAgain {
@@ -1144,7 +1144,7 @@ button.statCard:hover {
   justify-content: space-between;
   gap: 14px;
   padding: 23px 24px 19px;
-  border-bottom: 1px solid rgba(35, 61, 53, 0.11);
+  border-bottom: 1px solid rgba(3,32,38, 0.11);
 }
 
 .dialogHeader h2 {
@@ -1156,7 +1156,7 @@ button.statCard:hover {
 
 .dialogHeader p:last-child {
   margin: 0;
-  color: rgba(25, 25, 25, 0.57);
+  color: rgba(13,21,24, 0.57);
   font-size: 11px;
 }
 
@@ -1169,8 +1169,8 @@ button.statCard:hover {
 
 .dialogBody .timeline {
   padding: 15px 0;
-  border-top: 1px solid rgba(35, 61, 53, 0.1);
-  border-bottom: 1px solid rgba(35, 61, 53, 0.1);
+  border-top: 1px solid rgba(3,32,38,0.1);
+  border-bottom: 1px solid rgba(3,32,38,0.1);
 }
 
 .detailSection {
@@ -1189,7 +1189,7 @@ button.statCard:hover {
   justify-content: space-between;
   gap: 15px;
   padding-bottom: 11px;
-  border-bottom: 1px solid rgba(35, 61, 53, 0.08);
+  border-bottom: 1px solid rgba(3,32,38, 0.08);
 }
 
 .detailItem strong {
@@ -1201,7 +1201,7 @@ button.statCard:hover {
 .detailItem small {
   display: block;
   margin: 4px 0 0;
-  color: rgba(25, 25, 25, 0.57);
+  color: rgba(13,21,24, 0.57);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -1217,7 +1217,7 @@ button.statCard:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: rgba(25, 25, 25, 0.63);
+  color: rgba(13,21,24, 0.63);
   font-size: 11px;
 }
 
@@ -1229,7 +1229,7 @@ button.statCard:hover {
 .totalRow {
   margin-top: 3px;
   padding-top: 12px;
-  border-top: 1px solid rgba(35, 61, 53, 0.16);
+  border-top: 1px solid rgba(3,32,38, 0.16);
   color: var(--ink);
   font-weight: 700;
 }
@@ -1243,7 +1243,7 @@ button.statCard:hover {
   justify-content: flex-end;
   flex-wrap: wrap;
   padding: 14px 24px;
-  border-top: 1px solid rgba(35, 61, 53, 0.11);
+  border-top: 1px solid rgba(3,32,38, 0.11);
 }
 
 .loadingPage {
@@ -1260,7 +1260,7 @@ button.statCard:hover {
 
 .loadingPage p {
   margin: 0;
-  color: rgba(25, 25, 25, 0.65);
+  color: rgba(13,21,24, 0.65);
   font-size: 13px;
 }
 
@@ -1354,7 +1354,7 @@ button.statCard:hover {
   }
 
   .mobileNav label {
-    color: rgba(25, 25, 25, 0.58);
+    color: rgba(13,21,24, 0.58);
     font-size: 10px;
     font-weight: 700;
   }
@@ -1364,7 +1364,7 @@ button.statCard:hover {
     min-width: 0;
     height: 42px;
     padding: 0 10px;
-    border: 1px solid rgba(35, 61, 53, 0.18);
+    border: 1px solid rgba(3,32,38, 0.18);
     border-radius: 0;
     background: #fff;
     color: var(--forest);

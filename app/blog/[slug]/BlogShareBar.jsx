@@ -25,7 +25,7 @@ export default function BlogShareBar({ title, url }) {
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs text-gray-500 font-semibold">
         <span className="flex items-center gap-1">
-          <Share2 className="w-3 h-3 text-[#C9DDF0]" />
+          <Share2 className="w-3 h-3 text-[#05D4B5]" />
           <span>Share Story</span>
         </span>
         {copied && <span className="text-emerald-600 font-bold text-[11px]">Link copied!</span>}

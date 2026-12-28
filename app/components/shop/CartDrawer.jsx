@@ -14,7 +14,7 @@ export default function CartDrawer() {
   const {
     overlay, cart, totals, closeOverlay, openCheckout,
     removeFromCart, updateQty,
-    couponInput, setCouponInput, couponError, couponSuccess,
+    couponInput, setCouponInput, couponError, couponSuccess, couponLoading,
     applyCoupon, removeCoupon,
   } = useShopping();
 
@@ -72,19 +72,14 @@ export default function CartDrawer() {
                       <div className={s.cartItemFooter}>
                         <QtyControl
                           qty={item.qty}
+                          min={0}
                           onChange={(q) => updateQty(item.key, q)}
                         />
                         <span className={s.cartItemPrice}>
                           ₹{(item.product.price * item.qty).toLocaleString("en-IN")}
                         </span>
                       </div>
-                      <button
-                        className={s.cartItemRemove}
-                        onClick={() => removeFromCart(item.key)}
-                        type="button"
-                      >
-                        Remove
-                      </button>
+                     
                     </div>
                   </div>
                   {i < cart.items.length - 1 && <hr className={s.cartDivider} />}
@@ -99,7 +94,6 @@ export default function CartDrawer() {
                   <div className={s.couponApplied}>
                     <span>
                       {cart.coupon.code}
-                      <span className={s.demoBadge}>Demo</span>
                     </span>
                     <button className={s.couponRemove} onClick={removeCoupon} type="button">Remove</button>
                   </div>
@@ -112,13 +106,15 @@ export default function CartDrawer() {
                       onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                       onKeyDown={(e) => e.key === "Enter" && applyCoupon(couponInput)}
                       aria-label="Coupon code"
+                      disabled={couponLoading}
                     />
                     <button
                       className={s.couponApplyBtn}
                       onClick={() => applyCoupon(couponInput)}
                       type="button"
+                      disabled={couponLoading}
                     >
-                      Apply
+                      {couponLoading ? "…" : "Apply"}
                     </button>
                   </div>
                 )}
@@ -126,12 +122,6 @@ export default function CartDrawer() {
                 {couponSuccess && (
                   <p className={`${s.couponMsg} ${s.couponOk}`}>
                     ✓ {couponSuccess}
-                    <span className={s.demoBadge}>Demo</span>
-                  </p>
-                )}
-                {!cart.coupon && (
-                  <p className={s.couponMsg} style={{ opacity: 0.55, fontSize: "0.75rem" }}>
-                    Try DEMO10 or DEMO200 for a demo discount.
                   </p>
                 )}
               </div>

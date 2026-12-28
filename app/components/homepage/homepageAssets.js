@@ -1,41 +1,33 @@
 /**
- * ClosetRush Homepage — Centralized Asset Configuration V4
+ * ClosetRush Homepage — Centralized Asset Configuration V5
  *
- * All homepage image paths in one place. Update here when real photography arrives.
+ * All homepage image paths in one place.
+ * Updated to use actual product photographs from /public/products/.
  *
- * CURRENT STATUS — using existing /public assets:
- * Photography gaps documented below each section.
- *
- * REQUIRED FUTURE ASSETS:
- *   /public/hero-anime.jpg         1200×1500  Anime Edit printed bedsheet + pillow editorial
- *   /public/hero-center.jpg        1920×1080  Dominant cinematic flagship lifestyle shot
- *   /public/hero-classic.jpg       1200×1500  Classic print textile macro / detail
- *   /public/anime-campaign-1.jpg   1200×1600  Dark editorial Anime bedroom lifestyle
- *   /public/anime-campaign-2.jpg   1200×1200  Anime print close-up / pillow detail
- *   /public/classic-lifestyle.jpg  1200×1600  Warm Scandinavian bedroom with Classic sheets
- *   /public/fabric-macro-1.jpg     1200×1600  Extreme macro cotton weave
- *   /public/fabric-macro-2.jpg     1200×1200  Print detail / stitching
- *   /public/fabric-macro-3.jpg     1200×1200  Pillow piping / corner fold detail
+ * Product images discovered on disk:
+ *   /public/products/luffy.png    — Luffy Anime Bedsheet Set (ACTIVE)
+ *   /public/products/gojo.png     — Gojo Anime Bedsheet Set (inactive)
+ *   /public/products/luffy-2.png  — Luffy Design 2 (inactive)
+ *   /public/products/luiffy3.png  — Luffy Design 3 (inactive, exact spelling)
  */
 
 export const ASSETS = {
-  /* ── Hero editorial collage (three images, different roles) ── */
-  heroLeft:   "/cat_single.png",          // SQUARE overlay — Classic Edit product
-  heroCenter: "/hero_bedding.png",        // DOMINANT tall — cinematic lifestyle
-  heroRight:  "/material_touch.png",      // NARROW STRIP — fabric detail / texture
+  /* ── Hero editorial collage ── */
+  heroLeft:   "/products/luffy.png",      // Product image — Luffy active launch
+  heroCenter: "/products/luffy.png",      // Dominant hero — actual product
+  heroRight:  "/products/luffy.png",      // Strip — same product, different crop
 
   /* ── Anime Edit section ── */
-  animeMain:   "/banner_3.png",           // primary gallery (4:5) — dark editorial
-  animeSecond: "/banner_4.png",           // secondary staggered (1:1) — campaign
+  animeMain:   "/products/luffy.png",     // Primary gallery — Luffy
+  animeSecond: "/products/gojo.png",      // Secondary staggered — Gojo (coming soon)
 
   /* ── Classic Edit section ── */
-  classicLifestyle: "/cat_single.png",    // lifestyle photography (3:4)
+  classicLifestyle: "/cat_single.png",    // Legacy lifestyle placeholder
 
   /* ── Details / Fabric section ── */
-  fabricTall:  "/material_touch.png",     // tall fabric macro (2:3)
-  fabricSq1:   "/material_craft.png",     // square detail (1:1)
-  fabricSq2:   "/material_hygiene.png",   // square detail (1:1)
+  fabricTall:  "/material_touch.png",
+  fabricSq1:   "/material_craft.png",
+  fabricSq2:   "/material_hygiene.png",
 };
 
-// Legacy alias — some older components imported as ASSETS
 export { ASSETS as default };
