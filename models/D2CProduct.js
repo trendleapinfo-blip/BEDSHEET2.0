@@ -47,7 +47,10 @@ const D2CProductSchema = new mongoose.Schema(
 
     collection: {
       type: String,
-      enum: ["anime", "classic", "other"],
+      required: true,
+      trim: true,
+      maxlength: 60,
+      match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       default: "anime",
     },
 

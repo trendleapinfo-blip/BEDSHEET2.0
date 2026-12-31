@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+// import { ShoppingBag } from "lucide-react";
 import D2CInventory from "../components/admin/D2CInventory";
 import D2CProductsAdmin from "../components/admin/D2CProductsAdmin";
 import { ShoppingBag } from "lucide-react";

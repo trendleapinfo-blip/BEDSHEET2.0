@@ -1,147 +1,626 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   CLOSETRUSH V4 — CINEMATIC STREETWEAR EDITORIAL
-   Homepage CSS Module — all tokens on .hp wrapper
+   CLOSETRUSH — HOMEPAGE CSS MODULE
+   Issues 1–15 usability audit fixes applied.
 
-   FONT STRATEGY (confirmed available):
-   · Clash Display  — fontshare CDN, free commercial (ITF)   → 'Clash Display'
-   · Instrument Serif — next/font, SIL OFL (PP Editorial sub) → var(--font-instrument-serif)
-   · Plus Jakarta Sans — next/font                            → var(--font-sans)
-   · Outfit          — next/font 900wt for display fallback  → var(--font-outfit)
+   FONT STRATEGY (max 3 intentional families):
+   · Display:  'Clash Display' → var(--cr-display)
+   · Serif:    Instrument Serif → var(--cr-serif)
+   · UI/Body:  'General Sans' / Plus Jakarta Sans → var(--cr-ui)
+   (Outfit, WindSong, Josefin Slab, Geist Mono kept in layout for
+    other pages but NOT used on the homepage.)
 
-   V4 PALETTE:
-   · #05D4B5 Powder Blue  — hero surface, campaign bg
-   · #032026 Oxblood      — headlines, CTAs, dark editorial
-   · #04BCA0 Muted Blue   — secondary surface
-   · #FAF9F6 Warm Cream   — commerce + editorial backgrounds
-
-   IMPORTANT: globals.css sets body { background: #FAF9F6 }
-   The .hp wrapper overrides this for the homepage. All section
-   backgrounds are set explicitly to prevent inheritance leakage.
+   TYPE SCALE (Issue 5):
+   --cr-text-xs:    0.75rem  / 12px  — small labels
+   --cr-text-sm:    0.875rem / 14px  — supporting text
+   --cr-text-base:  1rem     / 16px  — body text
+   --cr-text-lg:    1.125rem / 18px  — emphasized body
+   --cr-text-xl:    1.5rem   / 24px  — small headings
+   --cr-text-2xl:   2rem     / 32px  — section headings
+   --cr-text-3xl:   2.5rem   / 40px  — large headings
+   --cr-text-4xl:   3.5rem   / 56px  — display headings
+   --cr-text-hero:  clamp(3rem,6.5vw,4.5rem)  — large desktop hero
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── Root tokens scoped to homepage wrapper ──────────────────────────── */
 .hp {
-  /* Brand palette */
-  --cr-powder:   #05D4B5;
-  --cr-ox:       #032026;
-  --cr-muted-bl: #04BCA0;
-  --cr-cream:    #FAF9F6;
-  --cr-ox-dark:  #021519;
-  --cr-ox-mid:   rgba(3, 32, 38, 0.55);
-  --cr-ox-low:   rgba(3, 32, 38, 0.35);
-  --cr-ox-line:  rgba(13, 21, 24, 0.12);
-  --cr-ox-bg:    rgba(3, 32, 38, 0.05);
-  --cr-cream-80: rgba(250, 249, 246, 0.80);
-  --cr-cream-50: rgba(250, 249, 246, 0.50);
-  --cr-cream-25: rgba(250, 249, 246, 0.25);
+  /* ── Brand palette (Issue 6) ── */
+  --cr-primary:    #032026;
+  --cr-accent:     #05D4B5;
+  --cr-accent-2:   #04BCA0;
+  --cr-cream:      #FAF9F6;
+  --cr-white:      #FFFFFF;
+  --cr-text:       #10282B;
+  --cr-muted:      #526466;
+  --cr-light-muted:#C4D1CF;
 
-  /* Typography */
+  /* Semantic opacity variants — derived from primary, never freestanding low-opacity colours */
+  --cr-primary-80: rgba(3,32,38,0.80);
+  --cr-primary-55: rgba(3,32,38,0.55);
+  --cr-primary-35: rgba(3,32,38,0.35);
+  --cr-primary-12: rgba(3,32,38,0.12);
+  --cr-primary-05: rgba(3,32,38,0.05);
+  --cr-cream-85:   rgba(250,249,246,0.85);
+  --cr-cream-50:   rgba(250,249,246,0.50);
+  --cr-cream-25:   rgba(250,249,246,0.25);
+
+  /* Legacy aliases kept for internal use only */
+  --cr-powder:     #05D4B5;
+  --cr-ox:         #032026;
+  --cr-muted-bl:   #04BCA0;
+  --cr-ox-dark:    #021519;
+  --cr-ox-mid:     rgba(3,32,38,0.55);
+  --cr-ox-low:     rgba(3,32,38,0.35);
+  --cr-ox-line:    rgba(13,21,24,0.12);
+  --cr-ox-bg:      rgba(3,32,38,0.05);
+
+  /* ── Typography (Issue 1) ── */
   --cr-display: 'Clash Display', var(--font-outfit, 'Outfit'), sans-serif;
---cr-serif: var(--font-instrument-serif, 'Instrument Serif'), 'Cormorant Garamond', Georgia, serif;
---cr-ui: 'General Sans', var(--font-sans, 'Plus Jakarta Sans'), system-ui, sans-serif;
+  --cr-serif:   var(--font-instrument-serif, 'Instrument Serif'), 'Cormorant Garamond', Georgia, serif;
+  --cr-ui:      'General Sans', var(--font-sans, 'Plus Jakarta Sans'), system-ui, sans-serif;
 
-  /* Layout */
+  /* ── Type scale (Issue 5) ── */
+  --cr-text-xs:   0.75rem;
+  --cr-text-sm:   0.875rem;
+  --cr-text-base: 1rem;
+  --cr-text-lg:   1.125rem;
+  --cr-text-xl:   1.5rem;
+  --cr-text-2xl:  2rem;
+  --cr-text-3xl:  2.5rem;
+  --cr-text-4xl:  3.5rem;
+  --cr-text-hero: clamp(1.875rem, 3.6vw, 3.25rem);
+
+  /* ── Layout ── */
   --cr-max:  1440px;
   --cr-col:  1280px;
-  --cr-gx:   clamp(1.25rem, 4.5vw, 4.5rem);  /* horizontal gutter */
-  --cr-sy:   clamp(5rem, 9vw, 9rem);           /* section vertical rhythm */
-  --cr-sy-s: clamp(3rem, 5vw, 5.5rem);         /* tight section rhythm */
+  --cr-gx:   clamp(1.25rem, 4.5vw, 4.5rem);
+  --cr-sy:   clamp(5rem, 9vw, 9rem);
+  --cr-sy-s: clamp(3rem, 5vw, 5.5rem);
 
-  /* Motion */
+  /* ── Motion ── */
   --cr-ease:   cubic-bezier(0.4, 0, 0.2, 1);
   --cr-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --cr-dur-f:  200ms;
   --cr-dur-m:  380ms;
   --cr-dur-s:  620ms;
 
-  /* Base */
-  background: var(--cr-linen, #FAF9F6);
-  color: var(--cr-ox);
+  background: var(--cr-cream);
+  color: var(--cr-primary);
   font-family: var(--cr-ui);
+  font-size: var(--cr-text-base);
   overflow-x: clip;
 }
 
 /* ── Layout helpers ───────────────────────────────────────────────────── */
-.col {
-  max-width: var(--cr-col);
-  margin-inline: auto;
-  padding-inline: var(--cr-gx);
-}
-.sy  { padding-block: var(--cr-sy); }
-.sys { padding-block: var(--cr-sy-s); }
-
-/* ════════════════════════════════════════════════════════════════════
-   NAVBAR SPACER
-   ════════════════════════════════════════════════════════════════════ */
+.col  { max-width: var(--cr-col); margin-inline: auto; padding-inline: var(--cr-gx); }
+.sy   { padding-block: var(--cr-sy); }
+.sys  { padding-block: var(--cr-sy-s); }
 .navSpacer { height: 72px; }
 
-/* ════════════════════════════════════════════════════════════════════
-   01. HERO — Editorial Collage composition
-   All layout is inline in HeroSection.jsx (composition-specific).
-   Only the section background token is needed here.
-   ════════════════════════════════════════════════════════════════════ */
-.hero {
-  background: var(--cr-linen, #FAF9F6);
-  overflow: hidden;
+/* ══════════════════════════════════════════════════════════════════════
+   SHARED BUTTON SYSTEM (Issues 2, 9, 13)
+
+   Four variants:
+   1. .btnPrimary   — accent fill (#05D4B5), primary CTA
+   2. .btnOutline   — ghost/outline on dark background
+   3. .btnOutlineLight — ghost/outline on light background
+   4. .btnText      — underlined text link
+
+   All share:
+   - min-height: 48px
+   - font: var(--cr-ui), 15px, weight 600
+   - consistent padding
+   - focus-visible ring
+   - active scale
+   - disabled state
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* 1. Primary button — accent fill */
+.btnPrimary {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             0.5rem;
+  min-height:      48px;
+  padding:         0.75rem 1.75rem;
+  background:      var(--cr-accent);
+  color:           var(--cr-primary);
+  font-family:     var(--cr-ui);
+  font-size:       0.9375rem;      /* 15px */
+  font-weight:     700;
+  letter-spacing:  0.03em;
+  text-decoration: none;
+  border:          2px solid transparent;
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:
+    background   180ms var(--cr-ease),
+    transform    150ms var(--cr-spring),
+    box-shadow   180ms var(--cr-ease);
+}
+.btnPrimary:hover:not(:disabled) {
+  background: var(--cr-accent-2);
+  transform:  translateY(-1px);
+}
+.btnPrimary:active:not(:disabled) {
+  transform:  translateY(0) scale(0.98);
+}
+.btnPrimary:focus-visible {
+  outline:        3px solid var(--cr-accent);
+  outline-offset: 3px;
+  box-shadow:     0 0 0 5px rgba(5,212,181,0.25);
+}
+.btnPrimary:disabled,
+.btnPrimary[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor:  not-allowed;
+  transform: none;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   BRAND STRIP — Oxblood scrolling ticker
-   ════════════════════════════════════════════════════════════════════ */
-.strip {
-  background: var(--cr-ox);
-  height: 46px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
+/* 2. Outline button on dark background */
+.btnOutline {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             0.5rem;
+  min-height:      48px;
+  padding:         0.75rem 1.75rem;
+  background:      transparent;
+  color:           var(--cr-cream);
+  font-family:     var(--cr-ui);
+  font-size:       0.9375rem;
+  font-weight:     600;
+  letter-spacing:  0.03em;
+  text-decoration: none;
+  border:          2px solid var(--cr-cream-25);
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:
+    border-color 180ms var(--cr-ease),
+    background   180ms var(--cr-ease);
 }
+.btnOutline:hover:not(:disabled) {
+  border-color: var(--cr-cream-85);
+  background:   rgba(250,249,246,0.06);
+}
+.btnOutline:focus-visible {
+  outline:        3px solid var(--cr-cream);
+  outline-offset: 3px;
+}
+.btnOutline:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 3. Outline button on light background */
+.btnOutlineLight {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             0.5rem;
+  min-height:      48px;
+  padding:         0.75rem 1.75rem;
+  background:      transparent;
+  color:           var(--cr-primary);
+  font-family:     var(--cr-ui);
+  font-size:       0.9375rem;
+  font-weight:     600;
+  letter-spacing:  0.03em;
+  text-decoration: none;
+  border:          2px solid var(--cr-primary-12);
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:
+    border-color 180ms var(--cr-ease),
+    background   180ms var(--cr-ease);
+}
+.btnOutlineLight:hover:not(:disabled) {
+  border-color: var(--cr-primary);
+  background:   var(--cr-primary-05);
+}
+.btnOutlineLight:focus-visible {
+  outline:        3px solid var(--cr-primary);
+  outline-offset: 3px;
+}
+
+/* 4. Text link */
+.btnText {
+  display:         inline-flex;
+  align-items:     center;
+  gap:             0.375rem;
+  min-height:      44px;
+  padding-block:   0.5rem;
+  font-family:     var(--cr-ui);
+  font-size:       var(--cr-text-sm);
+  font-weight:     600;
+  color:           var(--cr-primary);
+  text-decoration: none;
+  border-bottom:   1.5px solid var(--cr-primary-12);
+  cursor:          pointer;
+  background:      transparent;
+  border-top:      none;
+  border-left:     none;
+  border-right:    none;
+  white-space:     nowrap;
+  transition:      border-color 180ms ease;
+}
+.btnText:hover { border-color: var(--cr-primary); }
+.btnText:focus-visible {
+  outline:        3px solid var(--cr-primary);
+  outline-offset: 2px;
+}
+
+/* Legacy names kept for backward compat with any other pages */
+.btnPowder { composes: btnPrimary; }
+.btnPowder:hover:not(:disabled) { background: var(--cr-accent-2); }
+.btnGhostDark   { composes: btnOutline; }
+.btnGhostLight  { composes: btnOutlineLight; }
+.btnTextLink    { composes: btnText; color: var(--cr-cream); border-color: rgba(250,249,246,0.3); }
+.btnTextLinkDark { composes: btnText; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   BRAND STRIP (Issues 7, 8)
+   ══════════════════════════════════════════════════════════════════════ */
+.strip {
+  background:  var(--cr-ox);
+  height:      52px;        /* +6px from 46px so text is not clipped */
+  overflow:    hidden;
+  display:     flex;
+  align-items: center;
+  position:    relative;
+}
+
+/* Pause on hover / focus-within for accessibility */
+.strip:hover .stripTrack,
+.strip:focus-within .stripTrack {
+  animation-play-state: paused;
+}
+
 .stripTrack {
-  display: flex;
-  flex-wrap: nowrap;
+  display:        flex;
+  flex-wrap:      nowrap;
+  align-items:    center;
+  white-space:    nowrap;
+  animation:      marquee 36s linear infinite;
+  will-change:    transform;
+}
+
+/* Reduced-motion: single static row, no animation, no overflow */
+.stripStatic {
+  display:     flex;
+  flex-wrap:   nowrap;
   align-items: center;
   white-space: nowrap;
-  animation: marquee 36s linear infinite;
-  will-change: transform;
+  padding-inline: 2.25rem;
 }
+
 .stripGroup {
-  display: inline-flex;
+  display:     inline-flex;
   align-items: center;
-  flex-shrink: 0;
-}
-.stripSeg {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 2.25rem;
-  font-family: var(--cr-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--cr-cream);
-  line-height: 1;
-  flex-shrink: 0;
-}
-.stripDot {
-  width: 0.25rem;
-  height: 0.25rem;
-  border-radius: 50%;
-  background: rgba(5,212,181, 0.4);
   flex-shrink: 0;
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   02. ANIME EDIT — Chapter 01: Controlled Chaos
-   Oxblood background, oversized Clash Display, staggered gallery
-   ════════════════════════════════════════════════════════════════════ */
+.stripSeg {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            0.75rem;
+  padding:        0 2.25rem;
+  font-family:    var(--cr-ui);
+  font-size:      0.875rem;      /* Issue 8: 14px desktop (was 11px / 0.6875rem) */
+  font-weight:    600;
+  letter-spacing: 0.08em;        /* reduced from 0.22em */
+  text-transform: uppercase;
+  color:          var(--cr-cream);
+  line-height:    1.2;
+  flex-shrink:    0;
+}
+
+@media (max-width: 639px) {
+  .stripSeg {
+    font-size: 0.8125rem;        /* 13px on mobile */
+  }
+}
+
+.stripDot {
+  width:        0.25rem;
+  height:       0.25rem;
+  border-radius: 50%;
+  background:   rgba(5,212,181,0.5);
+  flex-shrink:  0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SCROLL INDICATOR (Issue 14)
+   ══════════════════════════════════════════════════════════════════════ */
+.scrollIndicator {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            0.5rem;
+  min-height:     44px;
+  min-width:      44px;
+  padding:        0.5rem 0;
+  font-family:    var(--cr-ui);
+  font-size:      var(--cr-text-xs);    /* 12px */
+  font-weight:    600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color:          rgba(250,249,246,0.55);
+  text-decoration: none;
+  cursor:         pointer;
+  background:     none;
+  border:         none;
+  transition:     color 200ms ease, opacity 300ms ease;
+}
+.scrollIndicator:hover {
+  color: rgba(250,249,246,0.85);
+}
+.scrollIndicator:focus-visible {
+  outline:        2px solid var(--cr-accent);
+  outline-offset: 4px;
+  border-radius:  2px;
+  color:          rgba(250,249,246,0.85);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   COLLECTION TABS / CATEGORY CONTROLS (Issue 12)
+   ══════════════════════════════════════════════════════════════════════ */
+.collectionTab {
+  min-height:     44px;
+  padding:        0.625rem 1.25rem;
+  font-family:    var(--cr-ui);
+  font-size:      0.875rem;      /* 14px — up from implicit small size */
+  font-weight:    600;
+  letter-spacing: 0.02em;
+  color:          rgba(13,21,24,0.5);
+  background:     none;
+  border:         none;
+  border-bottom:  2px solid transparent;
+  margin-bottom:  -1px;
+  cursor:         pointer;
+  white-space:    nowrap;
+  transition:     color 180ms ease, border-color 180ms ease;
+  flex-shrink:    0;
+}
+.collectionTab:hover {
+  color: var(--cr-primary);
+}
+.collectionTab[aria-selected="true"] {
+  color:        var(--cr-primary);
+  font-weight:  800;
+  border-color: var(--cr-accent);
+}
+.collectionTab:focus-visible {
+  outline:        3px solid var(--cr-accent);
+  outline-offset: -1px;
+}
+
+/* Hero collection markers (Issue 12) */
+.heroCollectionBtn {
+  display:        inline-flex;
+  align-items:    center;
+  justify-content: center;
+  min-height:     44px;
+  padding:        0.5rem 0.875rem;
+  font-family:    var(--cr-ui);
+  font-size:      0.8125rem;     /* 13px — up from 0.5625rem / 9px */
+  font-weight:    700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space:    nowrap;
+  background:     transparent;
+  border:         1px solid rgba(250,249,246,0.35);
+  color:          var(--cr-cream);
+  cursor:         default;       /* read-only label, not interactive nav */
+  user-select:    none;
+}
+.heroCollectionBtn[aria-pressed="true"],
+.heroCollectionBtnActive {
+  background: var(--cr-accent);
+  color:      var(--cr-primary);
+  border-color: transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   QUICK SHOP BUTTON (Issue 4)
+   Always visible on touch devices. Hover-revealed on desktop.
+   ══════════════════════════════════════════════════════════════════════ */
+.quickShopBtn {
+  position:        absolute;
+  bottom:          0;
+  left:            0;
+  right:           0;
+  z-index:         3;
+  min-height:      44px;
+  padding:         0.75rem 1rem;
+  background:      rgba(250,249,246,0.97);
+  color:           var(--cr-primary);
+  font-family:     var(--cr-ui);
+  font-size:       0.75rem;      /* 12px */
+  font-weight:     800;
+  letter-spacing:  0.1em;
+  text-transform:  uppercase;
+  border:          none;
+  cursor:          pointer;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  /* Desktop: initially hidden, revealed on hover */
+  opacity:         0;
+  transform:       translateY(4px);
+  transition:      opacity 0.22s ease, transform 0.22s ease, background 150ms ease;
+}
+.quickShopBtn:hover:not(:disabled) {
+  background: var(--cr-cream);
+}
+.quickShopBtn:focus-visible {
+  outline:        3px solid var(--cr-accent);
+  outline-offset: -3px;
+  opacity:        1;
+  transform:      translateY(0);
+}
+/* Always visible on touch devices */
+@media (hover: none) {
+  .quickShopBtn {
+    opacity:   1;
+    transform: translateY(0);
+  }
+}
+/* Revealed on card hover (desktop) */
+.productCardHover .quickShopBtn,
+.productCard:hover .quickShopBtn {
+  opacity:   1;
+  transform: translateY(0);
+}
+
+/* Coming Soon — no interactive Quick Shop */
+.quickShopBtnDisabled {
+  composes: quickShopBtn;
+  cursor:         default;
+  pointer-events: none;
+  background:     rgba(250,249,246,0.6);
+  color:          rgba(3,32,38,0.4);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   HERO (Issues 3, 7, 12, 14)
+   ══════════════════════════════════════════════════════════════════════ */
+.hero {
+  background: var(--cr-cream);
+  overflow:   hidden;
+}
+
+/* Campaign micro-label (Issue 3: was 9px, now 12px min) */
+.heroCampaignLabel {
+  font-family:    var(--cr-ui);
+  font-size:      0.8125rem;     /* 13px desktop */
+  font-weight:    700;
+  letter-spacing: 0.1em;         /* reduced from 0.22em */
+  text-transform: none;          /* Issue 7: removed uppercase */
+  color:          rgba(250,249,246,0.8);  /* improved contrast */
+}
+@media (max-width: 639px) {
+  .heroCampaignLabel { font-size: 0.75rem; } /* 12px mobile */
+}
+
+/* Issue / season marker (Issue 3) */
+.heroSeasonMarker {
+  font-family:    var(--cr-ui);
+  font-size:      0.8125rem;
+  font-weight:    700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color:          var(--cr-accent);
+  display:        flex;
+  align-items:    center;
+  gap:            0.625rem;
+}
+
+/* Rotated sidebar label (Issue 3) */
+.heroSidebarLabel {
+  font-family:    var(--cr-ui);
+  font-size:      0.6875rem;     /* 11px — OK for aria-hidden decorative */
+  font-weight:    700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color:          rgba(250,249,246,0.45);
+  writing-mode:   vertical-rl;
+  transform:      rotate(180deg);
+  white-space:    nowrap;
+  user-select:    none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   FABRIC SECTION (Issue 15)
+   ══════════════════════════════════════════════════════════════════════ */
+.fabricHeading {
+  font-family:    var(--cr-serif);
+  font-size:      clamp(1.75rem, 4vw, 3rem);
+  font-weight:    400;
+  font-style:     italic;
+  line-height:    1.25;           /* Issue 15: was 1.1, now 1.25 */
+  letter-spacing: -0.01em;        /* Issue 15: adjusted from -0.02em */
+  color:          var(--cr-cream);
+  margin:         0;
+}
+.fabricHeading span {
+  display:    inline;
+  color:      var(--cr-accent);
+  white-space: normal;
+}
+@media (max-width: 639px) {
+  .fabricHeading {
+    font-size:   clamp(1.5rem, 5vw, 2rem);
+    line-height: 1.3;
+  }
+}
+
+/* Section label above fabric heading */
+.fabricLabel {
+  font-family:    var(--cr-ui);
+  font-size:      var(--cr-text-sm);    /* 14px — up from 11px */
+  font-weight:    700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color:          rgba(5,212,181,0.75);
+  display:        flex;
+  align-items:    center;
+  gap:            0.75rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   PRODUCT COLLECTION SECTION (Issues 2, 9, 11)
+   ══════════════════════════════════════════════════════════════════════ */
+.collectionSection {
+  background:  var(--cr-cream);
+  border-top:  1px solid var(--cr-primary-12);
+}
+
+.collectionHeader {
+  display:         flex;
+  align-items:     flex-end;
+  justify-content: flex-start;  /* Issue 11: removed space-between; no top link */
+  gap:             1rem;
+  margin-bottom:   clamp(1.5rem, 3vw, 2.5rem);
+  flex-wrap:       wrap;
+}
+
+.collectionHeading {
+  font-family:    var(--cr-display);
+  font-size:      clamp(1.5rem, 3.5vw, 2.5rem);
+  font-weight:    700;
+  letter-spacing: -0.03em;
+  color:          var(--cr-primary);
+  line-height:    1.05;
+  margin:         0;
+}
+
+/* Product card wrapper */
+.productCard {
+  cursor:   pointer;
+  position: relative;
+}
+.productCard:focus-visible {
+  outline:        3px solid var(--cr-accent);
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   FOOTER (Issue 10)
+   ══════════════════════════════════════════════════════════════════════ */
+.footerCopyright {
+  font-family: var(--cr-ui);
+  font-size:   0.8125rem;    /* 13px — up from 11px */
+  line-height: 1.5;
+  color:       rgba(250,249,246,0.6);  /* raised from 0.35 for WCAG AA */
+  margin:      0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LEGACY SECTION STYLES (kept for unused homepage components
+   that may be imported by other pages)
+   ══════════════════════════════════════════════════════════════════════ */
 .animeSec {
   background: var(--cr-ox);
   padding-block: var(--cr-sy);
   overflow: hidden;
   position: relative;
 }
-
-/* Halftone backdrop */
 .animeSec::before {
   content: '';
   position: absolute;
@@ -150,588 +629,91 @@
   background-size: 22px 22px;
   pointer-events: none;
 }
-
-/* Chapter intro row */
-.animeChapterRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
-  flex-wrap: wrap;
-}
-.animeNum {
-  font-family: var(--cr-display);
-  font-weight: 700;
-  font-size: clamp(5rem, 15vw, 12rem);
-  letter-spacing: -0.065em;
-  color: rgba(5,212,181, 0.08);
-  line-height: 0.82;
-  user-select: none;
-  pointer-events: none;
-  flex-shrink: 0;
-}
+.animeChapterRow { display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; margin-bottom:clamp(2.5rem,5vw,4.5rem); flex-wrap:wrap; }
+.animeNum { font-family:var(--cr-display); font-weight:700; font-size:clamp(5rem,15vw,12rem); letter-spacing:-0.065em; color:rgba(5,212,181,0.08); line-height:0.82; user-select:none; pointer-events:none; flex-shrink:0; }
 .animeChapterMeta {}
-.animeChapterLabel {
-  font-family: var(--cr-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--cr-muted-bl);
-  margin-bottom: 0.875rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.animeChapterLabel::before {
-  content: '';
-  display: inline-block;
-  width: 2rem;
-  height: 1px;
-  background: var(--cr-muted-bl);
-}
-.animeH2 {
-  font-family: var(--cr-display);
-  font-weight: 700;
-  font-size: clamp(2.75rem, 6.5vw, 5.5rem);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  color: var(--cr-cream);
-}
+.animeChapterLabel { font-family:var(--cr-ui); font-size:0.8125rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--cr-muted-bl); margin-bottom:0.875rem; display:flex; align-items:center; gap:0.75rem; }
+.animeChapterLabel::before { content:''; display:inline-block; width:2rem; height:1px; background:var(--cr-muted-bl); }
+.animeH2 { font-family:var(--cr-display); font-weight:700; font-size:clamp(2.75rem,6.5vw,5.5rem); line-height:0.93; letter-spacing:-0.045em; text-transform:uppercase; color:var(--cr-cream); }
+.animeGallery { display:grid; grid-template-columns:1.1fr 0.9fr; grid-template-rows:auto; gap:clamp(0.625rem,1vw,1rem); align-items:start; }
+@media (max-width:768px) { .animeGallery { grid-template-columns:1fr; } }
+.animeImgMainWrap { position:relative; aspect-ratio:3/4; overflow:hidden; background:rgba(5,212,181,0.08); }
+.animeImgSecondWrap { position:relative; aspect-ratio:1/1; overflow:hidden; background:rgba(5,212,181,0.06); margin-top:clamp(2rem,5vw,5rem); }
+.animeImg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; transition:transform 0.65s var(--cr-ease); }
+.animeImgMainWrap:hover .animeImg, .animeImgSecondWrap:hover .animeImg { transform:scale(1.04); }
+.animeImgTag { position:absolute; top:1rem; left:1rem; z-index:2; font-family:var(--cr-ui); font-size:0.6rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--cr-ox); background:var(--cr-powder); padding:0.25rem 0.625rem; }
+.animeInfo { display:flex; align-items:flex-end; justify-content:space-between; gap:2.5rem; margin-top:clamp(2.5rem,5vw,4rem); flex-wrap:wrap; }
+.animeBody { font-family:var(--cr-ui); font-size:var(--cr-text-lg); line-height:1.72; color:var(--cr-cream-50); max-width:46ch; }
+.animeNoticeWrap { display:flex; flex-direction:column; gap:0.5rem; padding:1rem 1.375rem; border-left:2px solid var(--cr-powder); margin-top:1.5rem; max-width:46ch; }
+.animeNoticeTitle { font-family:var(--cr-ui); font-size:var(--cr-text-sm); font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--cr-powder); }
+.animeNoticeBody { font-family:var(--cr-ui); font-size:var(--cr-text-sm); line-height:1.65; color:rgba(5,212,181,0.35); }
+.animeCtas { display:flex; flex-direction:column; gap:0.75rem; align-items:flex-start; flex-shrink:0; }
+.classicSec { background:var(--cr-cream); padding-block:var(--cr-sy); border-top:1px solid var(--cr-ox-line); }
+.classicHeader { display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; margin-bottom:clamp(3rem,5.5vw,5rem); flex-wrap:wrap; }
+.classicChapterLabel { font-family:var(--cr-ui); font-size:var(--cr-text-sm); font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--cr-ox-mid); margin-bottom:0.875rem; }
+.classicH2 { font-family:var(--cr-serif); font-size:clamp(2.75rem,6.5vw,5.5rem); font-weight:400; font-style:italic; line-height:0.98; letter-spacing:-0.025em; color:var(--cr-ox); }
+.classicSubtitle { font-family:var(--cr-ui); font-size:var(--cr-text-sm); line-height:1.65; color:var(--cr-ox-mid); max-width:36ch; }
+.classicViewAll { display:inline-flex; align-items:center; gap:0.375rem; font-family:var(--cr-ui); font-size:var(--cr-text-sm); font-weight:600; color:var(--cr-ox); text-decoration:none; border-bottom:1.5px solid var(--cr-ox-line); padding-bottom:0.1rem; transition:border-color 200ms ease; white-space:nowrap; align-self:flex-end; }
+.classicViewAll:hover { border-color:var(--cr-ox); }
+.classicLayout { display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,4vw,4rem); align-items:start; }
+@media (max-width:1023px) { .classicLayout { grid-template-columns:1fr; } }
+.classicCards { display:flex; flex-direction:column; gap:1px; background:var(--cr-ox-line); }
+.classicCard { display:grid; grid-template-columns:90px 1fr; gap:1.125rem; align-items:center; padding:1.125rem; background:var(--cr-cream); text-decoration:none; color:inherit; transition:background 180ms ease; cursor:pointer; }
+.classicCard:hover { background:#F0FEFB; }
+.classicCardImg { display:block; width:90px; aspect-ratio:4/5; object-fit:cover; flex-shrink:0; background:var(--cr-muted-bl); }
+.classicCardBody { display:flex; flex-direction:column; gap:0.25rem; }
+.classicCardLabel { font-family:var(--cr-ui); font-size:0.6rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--cr-ox-mid); }
+.classicCardName { font-family:var(--cr-ui); font-size:var(--cr-text-base); font-weight:600; color:var(--cr-ox); line-height:1.25; }
+.classicCardPrice { font-family:var(--cr-ui); font-size:var(--cr-text-sm); font-weight:700; color:var(--cr-ox); }
+.classicCardMeta { font-family:var(--cr-ui); font-size:var(--cr-text-xs); color:var(--cr-ox-mid); }
+.classicCtaRow { display:flex; gap:0.75rem; margin-top:1.25rem; flex-wrap:wrap; }
+.classicLifestyleWrap { position:relative; overflow:hidden; background:var(--cr-muted-bl); }
+@media (min-width:1024px) { .classicLifestyleWrap { aspect-ratio:3/4; position:sticky; top:90px; } }
+@media (max-width:1023px) { .classicLifestyleWrap { aspect-ratio:16/9; order:-1; } }
+.classicLifestyleImg { display:block; width:100%; height:100%; object-fit:cover; transition:transform 0.65s var(--cr-ease); }
+.classicLifestyleWrap:hover .classicLifestyleImg { transform:scale(1.04); }
+.detailsSec { background:var(--cr-ox); padding-block:var(--cr-sy); overflow:hidden; }
+.detailsGrid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(2.5rem,5vw,5rem); align-items:center; }
+@media (max-width:1023px) { .detailsGrid { grid-template-columns:1fr; } }
+.detailsImgMosaic { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+.detailsImgTall { grid-row:span 2; position:relative; aspect-ratio:2/3; overflow:hidden; background:rgba(5,212,181,0.08); }
+.detailsImgSq { position:relative; aspect-ratio:1/1; overflow:hidden; background:rgba(5,212,181,0.06); }
+.detailsImg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 0.65s var(--cr-ease); }
+.detailsImgTall:hover .detailsImg, .detailsImgSq:hover .detailsImg { transform:scale(1.05); }
+.detailsText { display:flex; flex-direction:column; gap:2rem; }
+.detailsChapterLabel { font-family:var(--cr-ui); font-size:var(--cr-text-sm); font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--cr-muted-bl); display:flex; align-items:center; gap:0.75rem; }
+.detailsChapterLabel::before { content:''; display:inline-block; width:2rem; height:1px; background:var(--cr-muted-bl); }
+.detailsH2 { font-family:var(--cr-serif); font-size:clamp(2.25rem,5vw,4rem); font-weight:400; font-style:italic; line-height:1.08; letter-spacing:-0.02em; color:var(--cr-cream); }
+.detailsBody { font-family:var(--cr-ui); font-size:var(--cr-text-lg); line-height:1.72; color:var(--cr-cream-50); max-width:44ch; }
+.detailsNote { font-family:var(--cr-ui); font-size:var(--cr-text-xs); color:rgba(5,212,181,0.3); font-style:italic; line-height:1.6; }
+.manifestoSec { background:var(--cr-powder); padding-block:var(--cr-sy); overflow:hidden; position:relative; }
+.manifestoInner { display:flex; flex-direction:column; align-items:flex-start; gap:clamp(1.5rem,3vw,2.5rem); }
+.manifestoStatement { overflow:hidden; }
+.manifestoLine { display:block; font-family:var(--cr-display); font-weight:700; font-size:clamp(4rem,13vw,11.5rem); letter-spacing:-0.055em; text-transform:uppercase; color:var(--cr-ox); line-height:0.9; transform:translateY(110%); animation:wordSlideUp 0.85s cubic-bezier(0.16,1,0.3,1) forwards; will-change:transform; }
+.manifestoLine:nth-child(2) { animation-delay:0.12s; }
+.manifestoLine:nth-child(3) { animation-delay:0.24s; }
+.manifestoTagline { font-family:var(--cr-serif); font-size:clamp(1.25rem,3vw,2.25rem); font-weight:400; font-style:italic; color:rgba(3,32,38,0.6); letter-spacing:0.01em; line-height:1.4; max-width:50ch; opacity:0; animation:fadeRise 0.75s var(--cr-ease) 0.45s forwards; }
+.manifestoCtas { display:flex; gap:0.875rem; align-items:center; flex-wrap:wrap; opacity:0; animation:fadeRise 0.75s var(--cr-ease) 0.6s forwards; }
 
-/* Staggered image gallery */
-.animeGallery {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  grid-template-rows: auto;
-  gap: clamp(0.625rem, 1vw, 1rem);
-  align-items: start;
-}
-@media (max-width: 768px) {
-  .animeGallery {
-    grid-template-columns: 1fr;
-  }
-}
-.animeImgMainWrap {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: rgba(5,212,181, 0.08);
-}
-.animeImgSecondWrap {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  background: rgba(5,212,181, 0.06);
-  /* Intentional stagger — offset secondary image downward */
-  margin-top: clamp(2rem, 5vw, 5rem);
-}
-.animeImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform 0.65s var(--cr-ease);
-}
-.animeImgMainWrap:hover .animeImg,
-.animeImgSecondWrap:hover .animeImg { transform: scale(1.04); }
-
-.animeImgTag {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  z-index: 2;
-  font-family: var(--cr-ui);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--cr-ox);
-  background: var(--cr-powder);
-  padding: 0.25rem 0.625rem;
-}
-
-/* Info + CTA below gallery */
-.animeInfo {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2.5rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  flex-wrap: wrap;
-}
-.animeBody {
-  font-family: var(--cr-ui);
-  font-size: 1.0625rem;
-  line-height: 1.72;
-  color: var(--cr-cream-50);
-  max-width: 46ch;
-}
-.animeNoticeWrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem 1.375rem;
-  border-left: 2px solid var(--cr-powder);
-  margin-top: 1.5rem;
-  max-width: 46ch;
-}
-.animeNoticeTitle {
-  font-family: var(--cr-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--cr-powder);
-}
-.animeNoticeBody {
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  line-height: 1.65;
-  color: rgba(5,212,181, 0.35);
-}
-.animeCtas {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  align-items: flex-start;
-  flex-shrink: 0;
-}
-
-/* ════════════════════════════════════════════════════════════════════
-   03. CLASSIC EDIT — Chapter 02: Quiet Luxury
-   Warm Cream bg, editorial serif, shoppable spread
-   ════════════════════════════════════════════════════════════════════ */
-.classicSec {
-  background: var(--cr-linen, #FAF9F6);
-  padding-block: var(--cr-sy);
-  border-top: 1px solid var(--cr-ox-line);
-}
-.classicHeader {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  margin-bottom: clamp(3rem, 5.5vw, 5rem);
-  flex-wrap: wrap;
-}
-.classicChapterLabel {
-  font-family: var(--cr-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--cr-ox-mid);
-  margin-bottom: 0.875rem;
-}
-.classicH2 {
-  font-family: var(--cr-serif);
-  font-size: clamp(2.75rem, 6.5vw, 5.5rem);
-  font-weight: 400;
-  font-style: italic;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-  color: var(--cr-ox);
-}
-.classicSubtitle {
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  line-height: 1.65;
-  color: var(--cr-ox-mid);
-  max-width: 36ch;
-}
-.classicViewAll {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--cr-ox);
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--cr-ox-line);
-  padding-bottom: 0.1rem;
-  transition: border-color 200ms ease;
-  white-space: nowrap;
-  align-self: flex-end;
-}
-.classicViewAll:hover { border-color: var(--cr-ox); }
-
-/* Two-column: product cards left, lifestyle image right */
-.classicLayout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem, 4vw, 4rem);
-  align-items: start;
-}
-@media (max-width: 1023px) {
-  .classicLayout { grid-template-columns: 1fr; }
-}
-
-.classicCards {
-  display: flex;
-  flex-direction: column;
-  gap: 1px; /* tight border-touching card stack */
-  background: var(--cr-ox-line); /* creates the border between cards */
-}
-.classicCard {
-  display: grid;
-  grid-template-columns: 90px 1fr;
-  gap: 1.125rem;
-  align-items: center;
-  padding: 1.125rem;
-  background: var(--cr-linen, #FAF9F6);
-  text-decoration: none;
-  color: inherit;
-  transition: background 180ms ease;
-  cursor: pointer;
-}
-.classicCard:hover { background: #F0FEFB; }
-.classicCardImg {
-  display: block;
-  width: 90px;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: var(--cr-muted-bl);
-}
-.classicCardBody { display: flex; flex-direction: column; gap: 0.25rem; }
-.classicCardLabel {
-  font-family: var(--cr-ui);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--cr-ox-mid);
-}
-.classicCardName {
-  font-family: var(--cr-ui);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--cr-ox);
-  line-height: 1.25;
-}
-.classicCardPrice {
-  font-family: var(--cr-ui);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--cr-ox);
-}
-.classicCardMeta {
-  font-family: var(--cr-ui);
-  font-size: 0.75rem;
-  color: var(--cr-ox-mid);
-}
-.classicCtaRow {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-  flex-wrap: wrap;
-}
-
-/* Lifestyle image column */
-.classicLifestyleWrap {
-  position: relative;
-  overflow: hidden;
-  background: var(--cr-muted-bl);
-}
-@media (min-width: 1024px) {
-  .classicLifestyleWrap { aspect-ratio: 3 / 4; position: sticky; top: 90px; }
-}
-@media (max-width: 1023px) {
-  .classicLifestyleWrap { aspect-ratio: 16 / 9; order: -1; }
-}
-.classicLifestyleImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.65s var(--cr-ease);
-}
-.classicLifestyleWrap:hover .classicLifestyleImg { transform: scale(1.04); }
-
-/* ════════════════════════════════════════════════════════════════════
-   04. THE DETAILS — Chapter 03: Fabric as Art
-   Oxblood background, macro photography, editorial scale
-   ════════════════════════════════════════════════════════════════════ */
-.detailsSec {
-  background: var(--cr-ox);
-  padding-block: var(--cr-sy);
-  overflow: hidden;
-}
-.detailsGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2.5rem, 5vw, 5rem);
-  align-items: center;
-}
-@media (max-width: 1023px) {
-  .detailsGrid { grid-template-columns: 1fr; }
-}
-
-/* Mosaic image composition */
-.detailsImgMosaic {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-.detailsImgTall {
-  grid-row: span 2;
-  position: relative;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  background: rgba(5,212,181,0.08);
-}
-.detailsImgSq {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  background: rgba(5,212,181,0.06);
-}
-.detailsImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.65s var(--cr-ease);
-}
-.detailsImgTall:hover .detailsImg,
-.detailsImgSq:hover .detailsImg { transform: scale(1.05); }
-
-.detailsText { display: flex; flex-direction: column; gap: 2rem; }
-.detailsChapterLabel {
-  font-family: var(--cr-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--cr-muted-bl);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.detailsChapterLabel::before {
-  content: '';
-  display: inline-block;
-  width: 2rem;
-  height: 1px;
-  background: var(--cr-muted-bl);
-}
-.detailsH2 {
-  font-family: var(--cr-serif);
-  font-size: clamp(2.25rem, 5vw, 4rem);
-  font-weight: 400;
-  font-style: italic;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: var(--cr-cream);
-}
-.detailsBody {
-  font-family: var(--cr-ui);
-  font-size: 1.0625rem;
-  line-height: 1.72;
-  color: var(--cr-cream-50);
-  max-width: 44ch;
-}
-.detailsNote {
-  font-family: var(--cr-ui);
-  font-size: 0.75rem;
-  color: rgba(5,212,181,0.3);
-  font-style: italic;
-  line-height: 1.6;
-}
-
-/* ════════════════════════════════════════════════════════════════════
-   05. BRAND MANIFESTO
-   Powder Blue bg, oversized Clash Display, expressive scale
-   ════════════════════════════════════════════════════════════════════ */
-.manifestoSec {
-  background: var(--cr-powder);
-  padding-block: var(--cr-sy);
-  overflow: hidden;
-  position: relative;
-}
-.manifestoInner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-}
-.manifestoStatement {
-  overflow: hidden;
-}
-.manifestoLine {
-  display: block;
-  font-family: var(--cr-display);
-  font-weight: 700;
-  font-size: clamp(4rem, 13vw, 11.5rem);
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
-  color: var(--cr-ox);
-  line-height: 0.9;
-  transform: translateY(110%);
-  animation: wordSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform;
-}
-.manifestoLine:nth-child(2) { animation-delay: 0.12s; }
-.manifestoLine:nth-child(3) { animation-delay: 0.24s; }
-
-.manifestoTagline {
-  font-family: var(--cr-serif);
-  font-size: clamp(1.25rem, 3vw, 2.25rem);
-  font-weight: 400;
-  font-style: italic;
-  color: rgba(3,32,38, 0.6);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-  max-width: 50ch;
-  opacity: 0;
-  animation: fadeRise 0.75s var(--cr-ease) 0.45s forwards;
-}
-.manifestoCtas {
-  display: flex;
-  gap: 0.875rem;
-  align-items: center;
-  flex-wrap: wrap;
-  opacity: 0;
-  animation: fadeRise 0.75s var(--cr-ease) 0.6s forwards;
-}
-
-/* ════════════════════════════════════════════════════════════════════
-   SHARED BUTTON STYLES
-   ════════════════════════════════════════════════════════════════════ */
-/* Primary — Oxblood fill */
-.btnPrimary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.9375rem 2rem;
-  background: var(--cr-ox);
-  color: var(--cr-cream);
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  border: 2px solid var(--cr-ox);
-  cursor: pointer;
-  transition:
-    background 180ms var(--cr-ease),
-    transform 160ms var(--cr-spring);
-  white-space: nowrap;
-}
-.btnPrimary:hover { background: var(--cr-ox-dark); transform: translateY(-1px); }
-.btnPrimary:active { transform: translateY(0); }
-
-/* Secondary — ghost on dark */
-.btnGhostDark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.9375rem 2rem;
-  background: transparent;
-  color: var(--cr-cream);
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  border: 2px solid var(--cr-cream-25);
-  cursor: pointer;
-  transition: border-color 180ms var(--cr-ease);
-  white-space: nowrap;
-}
-.btnGhostDark:hover { border-color: var(--cr-cream-80); }
-
-/* Secondary — ghost on light */
-.btnGhostLight {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.9375rem 1.75rem;
-  background: transparent;
-  color: var(--cr-ox);
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  border: 2px solid var(--cr-ox-line);
-  cursor: pointer;
-  transition: border-color 180ms var(--cr-ease), background 180ms var(--cr-ease);
-  white-space: nowrap;
-}
-.btnGhostLight:hover { border-color: var(--cr-ox); background: var(--cr-ox-bg); }
-
-/* Powder Blue fill — dark text */
-.btnPowder {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.9375rem 2rem;
-  background: var(--cr-powder);
-  color: var(--cr-ox);
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background 180ms var(--cr-ease),
-    transform 160ms var(--cr-spring);
-  white-space: nowrap;
-}
-.btnPowder:hover { background: #B8CFE8; transform: translateY(-1px); }
-
-/* Text link underline */
-.btnTextLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--cr-cream);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(250,249,246,0.3);
-  padding-bottom: 0.1rem;
-  transition: border-color 180ms ease;
-  white-space: nowrap;
-}
-.btnTextLink:hover { border-color: var(--cr-cream-80); }
-
-.btnTextLinkDark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-family: var(--cr-ui);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--cr-ox);
-  text-decoration: none;
-  border-bottom: 1px solid var(--cr-ox-line);
-  padding-bottom: 0.1rem;
-  transition: border-color 180ms ease;
-  white-space: nowrap;
-}
-.btnTextLinkDark:hover { border-color: var(--cr-ox); }
-
-/* ════════════════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════════════════════
    KEYFRAMES
-   ════════════════════════════════════════════════════════════════════ */
+   ══════════════════════════════════════════════════════════════════════ */
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
-/* wordSlideUp and fadeRise defined above near usage */
+@keyframes wordSlideUp {
+  to { transform: translateY(0); }
+}
+@keyframes fadeRise {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.25; transform: scaleY(1); }
+  50%       { opacity: 0.7;  transform: scaleY(1.3); }
+}
 
-/* ── Reduced motion ───────────────────────────────────────────────── */
+/* ── Reduced motion ───────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .heroWord,
   .heroFrame,
@@ -744,7 +726,20 @@
     transform: none !important;
     clip-path: none !important;
   }
-  .stripTrack { animation: none !important; }
-  .heroFrameImg, .animeImg, .classicLifestyleImg,
-  .detailsImg { transition: none !important; }
+  .stripTrack {
+    /* animation already stopped because reducedMotion branch uses .stripStatic instead */
+    animation: none !important;
+  }
+  .heroFrameImg,
+  .animeImg,
+  .classicLifestyleImg,
+  .detailsImg {
+    transition: none !important;
+  }
+  .quickShopBtn {
+    /* Always visible — no animation dependency */
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

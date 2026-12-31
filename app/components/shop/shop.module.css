@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    ClosetRush Shop — CSS Module
    All tokens scoped. Never uses globals !important classes.
    ============================================================ */
@@ -27,7 +27,7 @@
 
 .shop {
   --s-px: clamp(1rem, 4vw, 4rem);
-  --s-max: 1440px;
+  --s-max: 1280px;   /* matches navbar max-width for logo/content alignment */
   background: var(--s-ivory, #FAF9F6);
   color: var(--s-ink, #0D1518);
   min-height: 100vh;
@@ -235,7 +235,9 @@
 }
 .card:hover .cardImg { transform: scale(1.04); }
 .card:hover .cardImgAlt { opacity: 1; }
-.card:hover .cardImg { opacity: 0; }
+/* Primary image opacity: only fade out when an alternate image is confirmed present.
+   .card[data-has-alt="true"] is set by ProductCard when product.images[1] exists. */
+.card[data-has-alt="true"]:hover .cardImg { opacity: 0; }
 
 .cardBadge {
   position: absolute;
@@ -250,7 +252,12 @@
   line-height: 1;
 }
 .cardBadgeNew    { background: var(--s-forest); color: var(--s-ivory); }
-.cardBadgeSoon   { background: var(--s-ink); color: rgba(248,247,242,0.7); }
+.cardBadgeSoon {
+  background: #032026 !important;
+  color: #05D4B5 !important;
+  border: 1px solid #05D4B5;
+  font-weight: 700;
+}
 .cardBadgeAnime  { background: var(--s-red); color: var(--s-ivory); }
 
 /* Quick Shop button — hidden until hover on desktop */
@@ -317,10 +324,10 @@
   text-decoration: line-through;
 }
 .cardComingSoon {
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  color: var(--s-muted);
-  font-style: italic;
+  color: #EAB308 !important;
+  font-style: normal;
 }
 
 /* ════════════════════════════════════════
@@ -1520,4 +1527,226 @@
   height: 14px;
   accent-color: #05D4B5;
   cursor: pointer;
+}
+/* ════════════════════════════════════════════════════════════════
+   SHOP PAGE USABILITY FIXES — 9-issue audit
+   Applied: Issues 1–9
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Shared layout container (Issue 6: alignment) ── */
+.shopContainer {
+  max-width: var(--s-max, 1280px);
+  margin-inline: auto;
+  padding-inline: var(--s-px, clamp(1rem,4vw,4rem));
+}
+
+/* ── Hero CTA (Issue 3) ── */
+/* Anchor styled as primary teal button */
+.shopHeroCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.75rem;
+  background: #05D4B5;
+  color: #032026;
+  font-family: "General Sans", var(--font-sans, sans-serif);
+  font-size: 0.9375rem;      /* 15px */
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-top: 1.25rem;
+  align-self: flex-start;
+  transition: background 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+}
+.shopHeroCta:hover {
+  background: #04BCA0;
+  transform: translateY(-1px);
+}
+.shopHeroCta:active { transform: translateY(0) scale(0.98); }
+.shopHeroCta:focus-visible {
+  outline: 3px solid #05D4B5;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(5,212,181,0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shopHeroCta { transition: none; }
+}
+
+/* ── Banner eyebrow (Issue 5: raise from 11px to 13px) ── */
+/* Overrides .bannerEyebrow defined above */
+.bannerEyebrow {
+  font-size: 0.8125rem;      /* 13px — was 0.6875rem/11px */
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;    /* reduced from 0.22em */
+  text-transform: uppercase;
+  color: #05D4B5;
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 639px) {
+  .bannerEyebrow { font-size: 0.75rem; } /* 12px minimum on mobile */
+}
+
+/* ── Banner heading font consistency (Issue 1) ── */
+.bannerH1 {
+  font-family: "Clash Display", var(--font-outfit), sans-serif;
+  font-size: clamp(2rem, 5.5vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  color: #FAF9F6;
+  margin-bottom: 0.5rem;
+}
+/* Sub uses UI font */
+.bannerSub {
+  font-family: "General Sans", var(--font-sans), sans-serif;
+  font-size: clamp(0.875rem, 1.3vw, 0.9375rem);
+  color: rgba(250,249,246,0.75);  /* raised from 0.6 for readability */
+  line-height: 1.6;
+  max-width: 46ch;
+  margin-bottom: 0;
+}
+
+/* ── Collection tab (Issue 1 & 2: consistent font + touch targets) ── */
+.collectionTab {
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  font-family: "General Sans", var(--font-sans), sans-serif;
+  font-size: 0.875rem;      /* 14px */
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(13,21,24,0.5);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+.collectionTab:hover { color: #0D1518; }
+.collectionTab.active,
+.collectionTab[aria-pressed="true"] {
+  color: #032026;
+  font-weight: 800;
+  border-bottom-color: #05D4B5;
+}
+.collectionTab:focus-visible {
+  outline: 3px solid #05D4B5;
+  outline-offset: -1px;
+}
+
+/* ── Toolbar alignment (Issue 6: shared container padding) ── */
+.toolbar {
+  max-width: var(--s-max, 1280px);
+  margin-inline: auto;
+  padding: 1.25rem var(--s-px, clamp(1rem,4vw,4rem));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-family: "General Sans", var(--font-sans), sans-serif;
+}
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.toolbarCount {
+  font-family: "General Sans", var(--font-sans), sans-serif;
+  font-size: 0.875rem;      /* 14px — up from 13px */
+  color: rgba(3,32,38,0.6);
+  font-weight: 600;
+}
+
+/* ── Availability filter button (Issue 2 & 6) ── */
+.toolbarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-family: "General Sans", var(--font-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1.5px solid rgba(13,21,24,0.15);
+  background: none;
+  color: #0D1518;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  letter-spacing: 0.02em;
+}
+.toolbarBtn:hover { border-color: #0D1518; }
+.toolbarBtn:focus-visible {
+  outline: 3px solid #05D4B5;
+  outline-offset: 2px;
+}
+/* Active state: teal accent fill for clarity */
+.toolbarBtnActive {
+  background: #05D4B5;
+  color: #032026;
+  border-color: #05D4B5;
+  font-weight: 700;
+}
+.toolbarBtnActive:hover { background: #04BCA0; border-color: #04BCA0; }
+
+/* Sort select (Issue 1 & 2) */
+.sortSelect {
+  min-height: 44px;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  font-family: "General Sans", var(--font-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1.5px solid rgba(13,21,24,0.15);
+  background: none;
+  color: #0D1518;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23032026' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  letter-spacing: 0.02em;
+}
+.sortSelect:focus-visible {
+  outline: 3px solid #05D4B5;
+  outline-offset: 2px;
+}
+
+/* Product grid (Issue 6: same padding as toolbar) */
+.grid {
+  max-width: var(--s-max, 1280px);
+  margin-inline: auto;
+  padding: 0 var(--s-px, clamp(1rem,4vw,4rem)) clamp(3rem, 6vw, 5rem);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 1rem;
+}
+@media (min-width: 768px)  { .grid { grid-template-columns: repeat(3, 1fr); gap: 1.75rem 1.25rem; } }
+@media (min-width: 1200px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 2rem 1.5rem; } }
+
+/* ── Collection nav container alignment (Issue 6 & 8) ── */
+.collectionNavInner {
+  max-width: var(--s-max, 1280px);
+  margin-inline: auto;
+  padding-inline: var(--s-px, clamp(1rem,4vw,4rem));
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.collectionNavInner::-webkit-scrollbar { display: none; }
+/* Quick Shop keyboard focus accessibility */
+.cardQuickShop:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+  outline: 3px solid #05D4B5;
+  outline-offset: -3px;
 }

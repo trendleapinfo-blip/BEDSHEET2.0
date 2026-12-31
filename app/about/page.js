@@ -90,8 +90,8 @@ export default function AboutPage() {
             <div className="grid lg:grid-cols-2 gap-12 items-center">
 
               <div className="space-y-8">
-                <p className="text-[#05D4B5] text-xs font-bold tracking-[0.25em] uppercase">
-                  The ClosetRush Story
+                <p className="text-[#05D4B5] text-lg font-bold tracking-[0.25em] uppercase">
+                  The Arika Story
                 </p>
 
                 <h1

@@ -74,276 +74,126 @@ export const mandatorySocialLinks = [
   },
 ];
 
-/* ─── Footer ───────────────────────────────────────────────────── */
+// ClosetRush · envelope inspired by @kedhareswer's String Tie Footer.
+// Standalone Next.js component. Native details handles keyboard and touch.
 export default function Footer() {
   return (
-    <footer
-      id="footer"
-      style={{
-        backgroundColor: "#032026",
-        color: "#FAF9F6",
-        position: "relative",
-        zIndex: 20,
-      }}
-    >
-
-      {/* ── Main content ── */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          maxWidth: 1280,
-          margin: "0 auto",
-          padding: "72px 32px 0",
-        }}
-      >
-        {/* Top section: brand statement + nav columns */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: "48px 40px",
-            paddingBottom: 56,
-            borderBottom: "1px solid rgba(250,249,246,0.12)",
-          }}
-        >
-          {/* Brand column */}
-          <div style={{ gridColumn: "span 1" }}>
-            <p
-              style={{
-                fontFamily: "'Clash Display', sans-serif",
-                fontWeight: 700,
-                fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
-                letterSpacing: "-0.02em",
-                lineHeight: 1.1,
-                color: "#FAF9F6",
-                marginBottom: 16,
-              }}
-            >
-              Premium bedding,<br />
-              <span style={{ color: "#05D4B5" }}>no compromise.</span>
-            </p>
-            <p
-              style={{
-                fontSize: 13,
-                lineHeight: 1.65,
-                color: "rgba(250,249,246,0.6)",
-                maxWidth: 280,
-                marginBottom: 24,
-                fontFamily: "'General Sans', sans-serif",
-              }}
-            >
-              Organic luxury linens, ethically made and delivered direct to your door.
-              India&apos;s first bedding brand built for the generation that cares about
-              quality and conscience equally.
-            </p>
-            {/* Social icons row */}
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {mandatorySocialLinks.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.name}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: "50%",
-                      border: "1px solid rgba(250,249,246,0.2)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "rgba(250,249,246,0.7)",
-                      transition: "background 0.2s, border-color 0.2s, color 0.2s",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(5,212,181,0.15)";
-                      e.currentTarget.style.borderColor = "#05D4B5";
-                      e.currentTarget.style.color = "#05D4B5";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "transparent";
-                      e.currentTarget.style.borderColor = "rgba(250,249,246,0.2)";
-                      e.currentTarget.style.color = "rgba(250,249,246,0.7)";
-                    }}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </a>
-                );
-              })}
+    <footer id="footer" className="crPost">
+      <style>{styles}</style>
+      <div className="cpShell">
+        <div className="cpMain">
+          <details className="cpLetter">
+            <summary>
+              <span className="cpFlap" aria-hidden="true" />
+              <span className="cpSeal" aria-hidden="true">
+                <svg width="40" height="86" viewBox="0 0 40 86" fill="none">
+                  <path d="M13 18 C10 6 30 6 27 18 L13 68 C10 80 30 80 27 68 Z" stroke="#57391e" strokeWidth="2.4"/>
+                </svg>
+              </span>
+              <span className="cpLabel">ClosetRush</span>
+              <span className="cpPrompt"><span>Open a note ↓</span><span>Close note ↑</span></span>
+            </summary>
+            <div className="cpNote">
+              <strong>Thank you.</strong>
+              <p>For making a little room for us in your home. Sleep well tonight.</p>
+              <i>With love, Arika</i>
             </div>
-          </div>
-
-          {/* Explore */}
-          <div>
-            <p
-              style={{
-                fontFamily: "'General Sans', sans-serif",
-                fontWeight: 600,
-                fontSize: 10,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "#05D4B5",
-                marginBottom: 20,
-              }}
-            >
-              Explore
-            </p>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-              {[
-                { label: "Home", href: "/" },
-                { label: "Shop Bedding", href: "/shop" },
-                { label: "Blog & Sleep Guides", href: "/blog" },
-                { label: "About Us", href: "/about" },
-                { label: "Service Locations", href: "/location" },
-              ].map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    style={{
-                      fontFamily: "'General Sans', sans-serif",
-                      fontSize: 13,
-                      color: "rgba(250,249,246,0.65)",
-                      textDecoration: "none",
-                      transition: "color 0.2s",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FAF9F6")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(250,249,246,0.65)")}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Policies */}
-          <div>
-            <p
-              style={{
-                fontFamily: "'General Sans', sans-serif",
-                fontWeight: 600,
-                fontSize: 10,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "#05D4B5",
-                marginBottom: 20,
-              }}
-            >
-              Policies
-            </p>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-              {[
-                { label: "Terms & Conditions", href: "/terms" },
-                { label: "Privacy Policy", href: "/privacy" },
-                { label: "Shipping & Delivery", href: "/shipping" },
-                { label: "Cancellations & Refunds", href: "/cancellation" },
-                { label: "Member Sign In", href: "/login" },
-              ].map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    style={{
-                      fontFamily: "'General Sans', sans-serif",
-                      fontSize: 13,
-                      color: "rgba(250,249,246,0.65)",
-                      textDecoration: "none",
-                      transition: "color 0.2s",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FAF9F6")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(250,249,246,0.65)")}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <p
-              style={{
-                fontFamily: "'General Sans', sans-serif",
-                fontWeight: 600,
-                fontSize: 10,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "#05D4B5",
-                marginBottom: 20,
-              }}
-            >
-              Connect
-            </p>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 14 }}>
-              {mandatorySocialLinks.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <li key={s.name}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        textDecoration: "none",
-                        color: "rgba(250,249,246,0.65)",
-                        fontFamily: "'General Sans', sans-serif",
-                        fontSize: 13,
-                        transition: "color 0.2s",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "#05D4B5")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(250,249,246,0.65)")}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{s.handle}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          </details>
+          <nav aria-label="Explore">
+            <h2>Explore</h2>
+            <Link href="/">Home</Link>
+            <Link href="/shop">Shop Bedding</Link>
+            <Link href="/blog">Blog &amp; Sleep Guides</Link>
+            <Link href="/about">About Us</Link>
+            <Link href="/location">Service Locations</Link>
+          </nav>
+          <nav aria-label="Policies">
+            <h2>Policies</h2>
+            <Link href="/terms">Terms &amp; Conditions</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/shipping">Shipping &amp; Delivery</Link>
+            <Link href="/cancellation">Cancellations &amp; Refunds</Link>
+            <Link href="/login">Member Sign In</Link>
+          </nav>
+          <nav aria-label="Connect">
+            <h2>Connect</h2>
+            {mandatorySocialLinks.map(({ name, handle, href, icon: Icon }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer"
+                aria-label={name + " " + handle} className="cpHandle">
+                <Icon className="cpIcon" />
+                <span>{handle}</span>
+              </a>
+            ))}
+          </nav>
         </div>
-
-        {/* ── Bottom bar ── */}
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            padding: "24px 0 32px",
-          }}
-        >
-          <p
-            style={{
-              fontFamily: "'General Sans', sans-serif",
-              fontSize: 11,
-              color: "rgba(250,249,246,0.35)",
-              margin: 0,
-            }}
-          >
-            © {new Date().getFullYear()} ClosetRush. All rights reserved.
-          </p>
-          <p
-            style={{
-              fontFamily: "'General Sans', sans-serif",
-              fontSize: 11,
-              color: "rgba(250,249,246,0.35)",
-              margin: 0,
-            }}
-          >
-            Made with intention · Gurugram & Noida
-          </p>
+        <div className="cpStory">
+          <p className="cpMotto">Premium bedding, <span>no compromise.</span></p>
+          <p className="cpCopy">Organic luxury linens, ethically made and delivered direct to your door. India&apos;s first bedding brand built for the generation that cares about quality and conscience equally.</p>
+          {/* <div className="cpSocial">
+            {mandatorySocialLinks.map(({ name, href, icon: Icon }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
+                <Icon className="cpIcon" />
+              </a>
+            ))}
+          </div> */}
+        </div>
+        <div className="cpBase">
+          {/* <Link href="/" className="cpHome" aria-label="ClosetRush home">ClosetRush<span>.</span></Link> */}
+          <small>© {new Date().getFullYear()} ClosetRush. All rights reserved.</small>
+          <small>Made with intention · Gurugram &amp; Noida</small>
         </div>
       </div>
-
     </footer>
   );
 }
+
+const styles = `
+.crPost .cpStory{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:24px;padding:28px 0;border-top:1px solid #ffffff35}
+.crPost .cpStory p{margin:0}
+.crPost .cpMotto{font:700 clamp(1.35rem,2vw,1.8rem)/1.12 'Clash Display',Arial,sans-serif;letter-spacing:-.025em}
+.crPost .cpMotto span{display:block;color:#05d4b5}
+.crPost .cpCopy{color:#c6d6d4;font-size:.915rem;line-height:1.6;max-width:60ch}
+.crPost .cpSocial{display:flex;flex-wrap:wrap;gap:16px}
+.crPost .cpSocial a{justify-content:center;width:44px;height:44px;border:1px solid #ffffff50;border-radius:50%}
+.crPost .cpSocial a:hover{background:#05d4b5;color:#032026}
+.crPost .cpIcon{width:20px;height:20px;flex:none}
+.crPost .cpHandle{gap:10px;max-width:100%;overflow-wrap:anywhere}
+.crPost .cpHandle .cpIcon{width:17px;height:17px}
+.crPost .cpHandle span{min-width:0}
+.crPost{position:relative;z-index:20;background:#032026;color:#faf9f6;font-family:'General Sans',Arial,sans-serif;text-align:left}
+.crPost *{box-sizing:border-box}
+.crPost .cpShell{width:min(90%,1280px);margin:auto}
+.crPost .cpMain{display:grid;grid-template-columns:1.85fr 1fr 1.2fr 1.1fr;gap:clamp(20px,3vw,48px);align-items:start;padding:clamp(40px,5vw,76px) 0}
+.crPost nav{display:flex;align-items:flex-start;flex-direction:column;gap:0}
+.crPost h2{font:700 .78rem/1.4 'General Sans',Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#05d4b5;margin:0 0 14px}
+.crPost a{display:inline-flex;align-items:center;min-height:44px;color:#dbe7e5;text-decoration:none;font-size:.96rem;line-height:1.35}
+.crPost a:hover{color:#05d4b5;text-decoration:underline;text-underline-offset:5px}
+.crPost :is(a,summary):focus-visible{outline:3px solid #05d4b5;outline-offset:4px}
+.crPost .cpLetter{position:relative;width:100%;max-width:410px;align-self:center;background:#e5dbc6;color:#032026;border-radius:10px;box-shadow:0 12px 24px #00131670;transform:rotate(-2deg)}
+.crPost summary{position:relative;display:block;min-height:224px;cursor:pointer;list-style:none;border-radius:inherit;font:bold .75rem/1.4 Arial,sans-serif;letter-spacing:.08em}
+.crPost summary::-webkit-details-marker{display:none}
+.crPost .cpFlap{position:absolute;inset:0 0 49%;background:linear-gradient(175deg,#fffdf5,#f6efdf);border-radius:10px 10px 30% 30%;box-shadow:0 4px 6px #57391e25}
+.crPost .cpSeal{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);width:40px;height:86px;transition:transform .35s}
+.crPost .cpSeal:before,.crPost .cpSeal:after{content:"";position:absolute;top:1px;left:3px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#032026 10%,#f7ce8a 12% 24%,#05d4b5 26% 59%,#029f8a 61%);box-shadow:1px 3px 4px #412d1955}
+.crPost .cpSeal:after{top:51px}
+.crPost .cpSeal svg{position:relative;z-index:1}
+.crPost .cpLabel{position:absolute;left:20px;top:17px;text-transform:uppercase;letter-spacing:.15em}
+.crPost .cpPrompt{position:absolute;bottom:16px;right:20px;border-bottom:1px solid currentColor}
+.crPost .cpPrompt span+span,.crPost [open] .cpPrompt span:first-child,.crPost [open] :is(.cpFlap,.cpSeal,.cpLabel){display:none}
+.crPost [open] .cpPrompt span+span{display:inline}
+.crPost .cpNote{position:relative;min-height:176px;padding:20px 24px 12px;background:#fffaf0;border-radius:10px;box-shadow:0 3px 8px #57391e20;animation:cpUnfold .32s ease-out}
+.crPost .cpNote strong{font:italic 2rem/1.1 Georgia,serif}
+.crPost .cpNote p{font-size:.95rem;line-height:1.4;margin:9px 0;color:#173c3e}
+.crPost .cpNote i{font:italic 1rem Georgia,serif;color:#056357}
+.crPost .cpBase{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap;padding:18px 0;border-top:1px solid #ffffff35}
+.crPost .cpBase a,.crPost small{font-size:.85rem;color:#c6d6d4}
+.crPost .cpBase .cpHome{font-size:clamp(2rem,4vw,3.8rem);font-weight:800;letter-spacing:-.06em;color:white;margin-right:auto;text-decoration:none}
+.crPost .cpHome span{color:#05d4b5}
+@keyframes cpUnfold{from{transform:translateY(12px);opacity:.3}}
+@media(hover:hover){.crPost summary:hover .cpSeal{transform:translate(-50%,-50%) rotate(12deg)}}
+@media(max-width:1050px){.crPost .cpStory{grid-template-columns:1fr 2fr}.crPost .cpSocial{grid-column:1/-1}.crPost .cpMain{grid-template-columns:1fr 1fr;gap:34px}.crPost .cpLetter{grid-column:1/-1;justify-self:center}.crPost nav:last-child{grid-column:1/-1;flex-flow:row wrap;gap:0 24px}.crPost nav:last-child h2{width:100%;margin-bottom:5px}.crPost .cpBase .cpHome{width:100%}}
+@media(max-width:540px){.crPost .cpStory{grid-template-columns:1fr;gap:16px}.crPost nav{min-width:0}.crPost nav a{overflow-wrap:anywhere}.crPost .cpBase{row-gap:8px}.crPost .cpBase small{line-height:1.5}.crPost .cpMain{gap:28px 16px;grid-template-columns: .9fr 1.1fr}.crPost a{font-size:.875rem}.crPost h2{font-size:.72rem;letter-spacing:.07em;margin-bottom:6px}.crPost .cpBase small{width:100%;margin-top:8px}.crPost .cpNote{padding:16px}.crPost nav:last-child{gap:0 16px}}
+.crPost .cpLetter[open]{padding-bottom:48px;align-self:start}
+.crPost .cpLetter[open] summary{position:absolute;inset:auto 0 0;min-height:48px}
+@media(prefers-reduced-motion:reduce){.crPost .cpNote{animation:none}.crPost .cpSeal{transition:none}}
+`;

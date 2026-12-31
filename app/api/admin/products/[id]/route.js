@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
 import D2CProduct from "@/models/D2CProduct";
+import { resolveGroup } from "@/lib/d2cCollections";
 
 export async function GET(request, { params }) {
   try {
@@ -24,6 +25,8 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
 
+    const group = await resolveGroup(product.collection ?? "anime");
+    if (group) product.collectionLabel = group.label;
     return NextResponse.json({ success: true, product });
   } catch (error) {
     console.error("[GET /api/admin/products/[id]]", error);
@@ -56,7 +59,7 @@ export async function PATCH(request, { params }) {
 
     // Explicit allowlist — never blindly apply body to document
     const allowed = [
-      "name", "shortName", "collection", "collectionLabel",
+      "name", "shortName",
       "description", "shortDescription", "fabricDetails", "includes",
       "careInstructions", "specifications",
       "primaryImage", "galleryImages",
@@ -65,7 +68,18 @@ export async function PATCH(request, { params }) {
       "tags", "sortOrder",
     ];
 
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
     const updates = {};
+    if ("collection" in body || "collectionLabel" in body) {
+      const group = await resolveGroup("collection" in body ? body.collection : (product.collection ?? "anime"));
+      if (!group) {
+        return NextResponse.json({ error: "Select an existing collection." }, { status: 400 });
+      }
+      updates.collection = group.id;
+      updates.collectionLabel = group.label;
+    }
     for (const key of allowed) {
       if (key in body) updates[key] = body[key];
     }

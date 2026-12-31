@@ -62,14 +62,14 @@ const josefinSlab = Josefin_Slab({
 export const metadata = {
   metadataBase: new URL('https://www.closetrush.in'),
   title: {
-    default: "ClosetRush | Premium Bedding & Linen Rental Service",
+    default: "ClosetRush | Premium Bedsheets & Anime Bedding",
     template: "%s | ClosetRush"
   },
-  description: "Rent clean bed sheets at just ₹100 per month. Clean, fresh organic bedsheets and pillow covers delivered to your doorstep. Free delivery, pause or cancel anytime.",
-  keywords: ["clean bedding", "bedsheet rental", "hygienic bedsheets", "prevent bedsheet acne", "dust mite allergy bedding", "sleep hygiene", "hostel bedding", "closetrush", "rent bedsheets", "rent bedsheets bangalore", "bedding rental"],
+  description: "Discover anime-inspired bedsheets and distinctive bedding designs at ClosetRush. Shop single bedsheet sets with matching pillow covers and delivery across India.",
+  keywords: ["anime bedsheet", "anime bedding", "bedsheet set", "pillow cover", "single bedsheet", "luffy bedsheet", "closetrush", "buy bedsheets online", "premium bedsheets india"],
   openGraph: {
-    title: "ClosetRush | Premium Bedding & Linen Rental Service",
-    description: "Rent clean bed sheets at just ₹100 per month. Free delivery, pause or cancel anytime.",
+    title: "ClosetRush | Premium Bedsheets & Anime Bedding",
+    description: "Discover anime-inspired bedsheets and distinctive bedding designs at ClosetRush. Shop single bedsheet sets with matching pillow covers and delivery across India.",
     url: "https://www.closetrush.in",
     siteName: "ClosetRush",
     images: [
@@ -85,8 +85,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ClosetRush | Premium Bedding & Linen Rental Service",
-    description: "Rent clean bed sheets at just ₹100 per month. Free delivery, pause or cancel anytime.",
+    title: "ClosetRush | Premium Bedsheets & Anime Bedding",
+    description: "Discover anime-inspired bedsheets and distinctive bedding designs at ClosetRush. Shop single bedsheet sets with matching pillow covers and delivery across India.",
     images: ["/logo.png"],
   },
   robots: {

@@ -120,6 +120,118 @@ function computeTotals(items, coupon) {
 /* ─── Context ───────────────────────────────────────────────── */
 export const ShoppingContext = createContext(null);
 
+
+async function purchaseSession(signal) {
+  const response = await fetch("/api/auth/me", {
+    credentials: "same-origin", cache: "no-store", signal
+  });
+  if (response.status === 401) return false;
+  if (!response.ok) throw Error("Session check failed");
+  const data = await response.json();
+  if (data?.authenticated === false) return false;
+  if (data?.authenticated === true && data.user) return true;
+  throw Error("Unexpected session response");
+}
+
+function PurchaseLoginDialog({ action, cancel, complete }) {
+  const dialog = React.useRef(null);
+  const request = React.useRef(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [outside, setOutside] = useState(false);
+
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => {
+      request.current?.abort();
+      node.close();
+    };
+  }, []);
+
+  const signIn = React.useCallback(async (event) => {
+    event?.preventDefault();
+    if (request.current) return;
+    const ac = new AbortController();
+    request.current = ac;
+    const timer = setTimeout(() => ac.abort(), 20000);
+    setBusy(true);
+    setError("");
+    try {
+      if (event) {
+        const form = new FormData(event.currentTarget);
+        const response = await fetch("/api/auth/login", {
+          method: "POST", credentials: "same-origin", signal: ac.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: String(form.get("email")).trim().toLowerCase(),
+            password: form.get("password")
+          })
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => null);
+          setError(typeof data?.error === "string" ? data.error : "Sign in failed. Please try again.");
+          return;
+        }
+      }
+      if (await purchaseSession(ac.signal)) {
+        if (!ac.signal.aborted) complete(action);
+      } else {
+        setError("Finish signing in, then try again.");
+      }
+    } catch {
+      setError("Could not verify your login. Please try again.");
+    } finally {
+      clearTimeout(timer);
+      request.current = null;
+      setBusy(false);
+    }
+  }, [action, complete]);
+
+  useEffect(() => {
+    if (!outside) return;
+    const check = () => { if (!document.hidden) signIn(); };
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [outside, signIn]);
+
+  const field = {border:"1px solid #7a908e", borderRadius:8, padding:12, width:"100%", fontSize:16, background:"#fff", color:"#032026"};
+  const button = {minHeight:46, borderRadius:8, padding:"10px 14px", fontWeight:700, cursor:"pointer", background:"#05D4B5", color:"#032026"};
+  return (
+    <dialog ref={dialog} aria-labelledby="cr-login-title" onCancel={e => { e.preventDefault(); cancel(); }}
+      style={{margin:"auto",width:"min(92vw,420px)",maxHeight:"90dvh",overflowY:"auto",padding:24,border:0,borderRadius:16,background:"#faf9f6",color:"#032026"}}>
+      <style>{'dialog[aria-labelledby="cr-login-title"]::backdrop{background:rgba(3,32,38,.68)}'}</style>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <strong>ClosetRush</strong>
+        <button type="button" aria-label="Close sign in" onClick={cancel} style={{width:44,height:44,fontSize:26,cursor:"pointer"}}>×</button>
+      </div>
+      <h2 id="cr-login-title" style={{fontSize:23,fontWeight:700,marginBottom:16}}>
+        {action.kind === "add" ? "Sign in to add to bag" : "Sign in to check out"}
+      </h2>
+      <form onSubmit={signIn} style={{display:"grid",gap:12}}>
+        <label>Email<input required type="email" name="email" autoComplete="username" style={field}/></label>
+        <label>Password<input required type="password" name="password" autoComplete="current-password" style={field}/></label>
+        {error && <p role="alert" style={{color:"#982b24"}}>{error}</p>}
+        <button type="submit" disabled={busy} style={button}>{busy ? "Checking…" : "Sign in & continue"}</button>
+        <a href="/api/auth/google" target="_blank" rel="noopener noreferrer" onClick={() => setOutside(true)}
+          style={{...button,textAlign:"center",background:"#032026",color:"white"}}>Continue with Google ↗</a>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",textDecoration:"underline"}}>
+          <a href="/signup" target="_blank" rel="noopener noreferrer" onClick={() => setOutside(true)}>Create account ↗</a>
+          <a href="/login" target="_blank" rel="noopener noreferrer" onClick={() => setOutside(true)}>Forgot password? ↗</a>
+        </div>
+        {outside && <>
+          <p>Return to this tab after signing in.</p>
+          <button type="button" disabled={busy} onClick={() => signIn()} style={button}>Check my login</button>
+        </>}
+      </form>
+    </dialog>
+  );
+}
+
 export function ShoppingProvider({ children }) {
   const [cart, dispatch] = useReducer(cartReducer, INITIAL_CART);
   const [overlay, setOverlayState] = useState(OV.NONE);
@@ -206,7 +318,7 @@ export function ShoppingProvider({ children }) {
     const p = catalogueProducts.find(x=>x.id===product?.id);
     return p?.available && !p.isComingSoon && (sizeId===undefined || p.sizes.includes(sizeId)) ? p : null;
   }
-  function openCheckout() {
+  function commitCheckout() {
     if (!cart.items.length || cart.items.some(i=>!current(i.product,i.sizeId))) {
       window.alert("Please review unavailable items in your bag before checkout.");
       return;
@@ -215,7 +327,7 @@ export function ShoppingProvider({ children }) {
     setCheckoutStep(1);
     openOverlay(OV.CHECKOUT);
   }
-  function openBuyNow(product, sizeId, qty = 1) {
+  function commitBuyNow(product, sizeId, qty = 1) {
     const p=current(product,sizeId);
     if (!p || !sizeId || !Number.isSafeInteger(qty) || qty<1 || qty>10) return;
     removeCoupon();
@@ -231,7 +343,7 @@ export function ShoppingProvider({ children }) {
     const p=current(product);
     if (p) openOverlay(OV.QUICK_SHOP,p);
   }
-  function addToCart(product, sizeId, qty = 1) {
+  function commitAdd(product, sizeId, qty = 1) {
     const p=current(product,sizeId);
     if (!p || !sizeId || !Number.isSafeInteger(qty) || qty<1 || qty>10) return;
     dispatch({type:"ADD_ITEM",payload:{product:p,sizeId,qty}});
@@ -337,6 +449,65 @@ export function ShoppingProvider({ children }) {
 
   const totals = computeTotals(cart.items, cart.coupon);
 
+  // Gate before any cart/coupon mutations. Never persist passwords or pending purchases.
+  const [loginAction, setLoginAction] = useState(null);
+  const activeAction = React.useRef(null);
+  const finishRef = React.useRef(null);
+  useEffect(() => () => {
+    activeAction.current?.controller.abort();
+    activeAction.current = null;
+  }, []);
+
+  function cancelLogin() {
+    activeAction.current?.controller.abort();
+    activeAction.current = null;
+    setLoginAction(null);
+  }
+
+  const finishLogin = React.useCallback(action => {
+    if (activeAction.current !== action) return;
+    activeAction.current = null;
+    setLoginAction(null);
+    finishRef.current(action);
+  }, []);
+
+  React.useLayoutEffect(() => {
+    finishRef.current = ({kind, id, sizeId, qty}) => {
+      if (kind === "checkout") return commitCheckout();
+      const p = current({id}, sizeId);
+      if (!p) return window.alert("This item is no longer available. Please choose another.");
+      if (kind === "add") commitAdd(p, sizeId, qty);
+      else if (kind === "buy") commitBuyNow(p, sizeId, qty);
+    };
+  });
+
+  async function requireLogin(kind, product, sizeId, qty) {
+    if (activeAction.current) return;
+    if (kind !== "checkout" && (!sizeId || !current(product, sizeId) ||
+        !Number.isSafeInteger(qty) || qty < 1 || qty > 10)) return;
+    const controller = new AbortController();
+    const action = {kind, id:product?.id, sizeId, qty, controller};
+    activeAction.current = action;
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const ok = await purchaseSession(controller.signal);
+      if (activeAction.current !== action) return;
+      if (ok) finishLogin(action);
+      else setLoginAction(action);
+    } catch {
+      if (activeAction.current === action) {
+        activeAction.current = null;
+        window.alert("Unable to verify your session. Please try again.");
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function addToCart(product, sizeId, qty = 1) { return requireLogin("add", product, sizeId, qty); }
+  function openBuyNow(product, sizeId, qty = 1) { return requireLogin("buy", product, sizeId, qty); }
+  function openCheckout() { return requireLogin("checkout"); }
+
   const value = {
     // Cart
     cart, totals, addToCart, removeFromCart, updateQty,
@@ -358,6 +529,7 @@ export function ShoppingProvider({ children }) {
   return (
     <ShoppingContext.Provider value={value}>
       {children}
+      {loginAction && <PurchaseLoginDialog action={loginAction} cancel={cancelLogin} complete={finishLogin} />}
     </ShoppingContext.Provider>
   );
 }

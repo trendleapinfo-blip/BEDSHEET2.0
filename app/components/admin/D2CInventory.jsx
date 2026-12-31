@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminGroups, GroupOptions } from "./D2CCollections";
 import React, {
   useState,
   useEffect,
@@ -84,6 +85,7 @@ export default function D2CInventory({
   const [notice, setNotice] = useState("");
 
   const [search, setSearch] = useState("");
+  const groups = useAdminGroups();
   const [collection, setCollection] = useState("all");
 
   const [editing, setEditing] = useState(null);
@@ -294,7 +296,7 @@ export default function D2CInventory({
 
           <button
             type="button"
-            onClick={loadInventory}
+            onClick={() => { groups.retry(); loadInventory(); }}
             disabled={loading || saving}
             className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
           >
@@ -534,13 +536,7 @@ export default function D2CInventory({
                 All Collections
               </option>
 
-              <option value="anime">
-                Anime Edit
-              </option>
-
-              <option value="classic">
-                Classic Edit
-              </option>
+              <GroupOptions rows={groups.rows} problem={groups.problem} />
             </select>
 
           </div>

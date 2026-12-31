@@ -3,27 +3,20 @@
 /**
  * HeroSection — Creative Editorial Collage × Cinematic Fashion Campaign
  *
- * Composition:
- *   · Warm Cream canvas — no oversized wordmark
- *   · One dominant tall portrait photograph (left anchor, ~55% canvas width)
- *   · One offset square photograph layered over the dominant image (bottom-right overlap)
- *   · One narrow vertical strip photograph (far right column)
- *   · Italic serif headline floats in negative space (right of dominant image)
- *   · Small campaign label pinned to dominant image edge
- *   · Rotated collection year on left margin
- *   · Refined CTA below the floating copy
- *
- * Motion: staggered IntersectionObserver reveals + subtle parallax on scroll.
- * Reduced-motion: all animations disabled, elements visible immediately.
+ * Usability fixes applied:
+ *   Issue 3  — Hero sub-labels raised from 9px to 13px desktop / 12px mobile
+ *   Issue 7  — Removed excessive uppercase on campaign label; reduced letter-spacing
+ *   Issue 12 — Collection markers use proper min-height 44px; aria-pressed labels;
+ *               Classic Edit hidden (only Anime Edit is currently active)
+ *   Issue 14 — SCROLL replaced with accessible anchor + ArrowDown icon
  */
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowDown } from "lucide-react";
 import { ASSETS } from "./homepageAssets";
 import s from "../../homepage.module.css";
 
-/* ─── Timing constants ─────────────────────────────────────────────── */
 const T = {
   imgMain:   "0.95s cubic-bezier(0.16, 1, 0.3, 1)",
   imgSquare: "0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.18s",
@@ -34,13 +27,12 @@ const T = {
 };
 
 export default function HeroSection() {
-  const canvasRef   = useRef(null);
-  const mainImgRef  = useRef(null);
-  const [vis, setVis]     = useState(false);
+  const canvasRef  = useRef(null);
+  const mainImgRef = useRef(null);
+  const [vis, setVis]   = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  /* Detect reduced-motion on mount */
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPrefersReducedMotion(mq.matches);
@@ -49,7 +41,6 @@ export default function HeroSection() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  /* Entrance trigger — fires as soon as canvas enters viewport */
   useEffect(() => {
     if (prefersReducedMotion) { setVis(true); return; }
     const el = canvasRef.current;
@@ -62,7 +53,6 @@ export default function HeroSection() {
     return () => obs.disconnect();
   }, [prefersReducedMotion]);
 
-  /* Subtle parallax on scroll — dominant image shifts slower than page */
   const handleScroll = useCallback(() => {
     if (prefersReducedMotion) return;
     setScrollY(window.scrollY);
@@ -73,14 +63,12 @@ export default function HeroSection() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  /* Parallax offset: dominant image moves at 0.18× scroll speed */
-  const parallaxMain   = prefersReducedMotion ? 0 : scrollY * 0.18;
-  const parallaxStrip  = prefersReducedMotion ? 0 : scrollY * 0.10;
+  const parallaxMain  = prefersReducedMotion ? 0 : scrollY * 0.18;
+  const parallaxStrip = prefersReducedMotion ? 0 : scrollY * 0.10;
 
-  /* Entrance transition helper */
   const enter = (transition, fromY = "28px", fromScale = 1) => ({
-    opacity:    vis ? 1 : 0,
-    transform:  vis ? "none" : `translateY(${fromY}) scale(${fromScale})`,
+    opacity:   vis ? 1 : 0,
+    transform: vis ? "none" : `translateY(${fromY}) scale(${fromScale})`,
     transition: vis ? transition : "none",
   });
 
@@ -89,10 +77,8 @@ export default function HeroSection() {
       aria-label="Homepage hero — ClosetRush bedding campaign"
       style={{ background: "#032026", overflow: "hidden" }}
     >
-      {/* Navbar clearance */}
-      <div style={{ height: 72 }} />
+      <div style={{ height: 72 }} aria-hidden="true" />
 
-      {/* ── Canvas ───────────────────────────────────────────────────── */}
       <div
         ref={canvasRef}
         style={{
@@ -103,11 +89,6 @@ export default function HeroSection() {
           paddingBottom: "clamp(2.5rem, 5vw, 4.5rem)",
         }}
       >
-        {/*
-          Desktop grid:
-          [rotated-label] [dominant-photo] [type + strip-photo]
-          Col sizes:       ~auto            ~1.15fr              ~0.85fr
-        */}
         <div
           style={{
             display:             "grid",
@@ -119,51 +100,25 @@ export default function HeroSection() {
           }}
           data-hero-grid="true"
         >
-
-          {/* ── Col 1: Rotated year/collection label ── */}
+          {/* Col 1: Rotated year label — decorative, aria-hidden */}
           <div
             style={{
-              display:        "flex",
-              alignItems:     "center",
-              justifyContent: "center",
+              display: "flex", alignItems: "center", justifyContent: "center",
               ...enter(T.label, "0px"),
             }}
             aria-hidden="true"
           >
-            <span
-              style={{
-                fontFamily:    "'General Sans', sans-serif",
-                fontSize:      "0.5625rem",
-                fontWeight:    700,
-                letterSpacing: "0.26em",
-                textTransform: "uppercase",
-                color:         "rgba(250,249,246,0.45)",
-                writingMode:   "vertical-rl",
-                transform:     "rotate(180deg)",
-                whiteSpace:    "nowrap",
-                userSelect:    "none",
-              }}
-            >
-              The ClosetRush Collection · 2025
+            <span className={s.heroSidebarLabel}>
+              The Arika Collection · 2027
             </span>
           </div>
 
-          {/* ── Col 2: Dominant tall photograph ── */}
-          <div
-            style={{
-              position:    "relative",
-              overflow:    "hidden",
-              background:  "#04BCA0",
-              /* Clip this column so the overlapping square stays inside */
-            }}
-          >
-            {/* Main image with parallax */}
+          {/* Col 2: Dominant tall photograph */}
+          <div style={{ position: "relative", overflow: "hidden", background: "#04BCA0" }}>
             <div
               ref={mainImgRef}
               style={{
-                position:   "absolute",
-                inset:      "-8% 0",   /* slightly oversized for parallax room */
-                overflow:   "hidden",
+                position: "absolute", inset: "-8% 0", overflow: "hidden",
                 ...enter(T.imgMain, "0px", 1.03),
               }}
             >
@@ -171,83 +126,62 @@ export default function HeroSection() {
                 src={ASSETS.heroCenter}
                 alt="ClosetRush premium bedding — editorial lifestyle"
                 style={{
-                  display:        "block",
-                  width:          "100%",
-                  height:         "100%",
-                  objectFit:      "cover",
-                  objectPosition: "center 20%",
-                  transform:      `translateY(${parallaxMain}px)`,
-                  willChange:     "transform",
-                  transition:     "transform 0.1s linear",
+                  display: "block", width: "100%", height: "100%",
+                  objectFit: "cover", objectPosition: "center 20%",
+                  transform:  `translateY(${parallaxMain}px)`,
+                  willChange: "transform",
+                  transition: "transform 0.1s linear",
                 }}
                 loading="eager"
                 decoding="async"
               />
             </div>
 
-            {/* Campaign label — pinned to bottom-left of dominant image */}
+            {/* Campaign label — Issue 7: sentence case, Issue 3: 13px */}
             <div
               style={{
-                position:  "absolute",
-                bottom:    "clamp(0.875rem, 2vw, 1.5rem)",
-                left:      "clamp(0.875rem, 2vw, 1.5rem)",
-                zIndex:    4,
-                display:   "flex",
-                alignItems: "center",
-                gap:        "0.5rem",
+                position: "absolute",
+                bottom:   "clamp(0.875rem, 2vw, 1.5rem)",
+                left:     "clamp(0.875rem, 2vw, 1.5rem)",
+                zIndex: 4,
+                display: "flex", alignItems: "center", gap: "0.5rem",
                 ...enter(T.label, "8px"),
               }}
             >
-              <span
-                style={{
-                  display:       "inline-block",
-                  width:         "0.375rem",
-                  height:        "0.375rem",
-                  borderRadius:  "50%",
-                  background:    "#FAF9F6",
-                  flexShrink:    0,
-                }}
-              />
-              <span
-                style={{
-                  fontFamily:    "'General Sans', sans-serif",
-                  fontSize:      "0.5625rem",
-                  fontWeight:    700,
-                  letterSpacing: "0.22em",
-                  textTransform: "uppercase",
-                  color:         "rgba(250,249,246,0.75)",
-                }}
-              >
-                Bedding · Premium Cotton
+              <span style={{
+                display: "inline-block", width: "0.375rem", height: "0.375rem",
+                borderRadius: "50%", background: "#FAF9F6", flexShrink: 0,
+              }} aria-hidden="true" />
+              {/* Issue 7: "Bedding · Premium Cotton" → sentence case, reduced tracking */}
+              {/* Issue: removed unverified "100% Cotton" claim from customer-facing copy */}
+              <span className={s.heroCampaignLabel}>
+                Bedding set with pillow covers
               </span>
             </div>
 
-            {/* Square overlay photograph — bottom-right, overlaps dominant + right col */}
+            {/* Square overlay photograph */}
             <div
               style={{
-                position:     "absolute",
-                bottom:       "clamp(1.5rem, 3vw, 2.5rem)",
-                right:        "clamp(-2rem, -4vw, -3.5rem)",   /* bleeds into right col */
-                width:        "clamp(140px, 24%, 220px)",
-                aspectRatio:  "1 / 1",
-                overflow:     "hidden",
-                background:   "#05D4B5",
-                zIndex:       3,
-                boxShadow:    "0 8px 32px rgba(3,32,38,0.18)",
-                outline:      "3px solid #FAF9F6",
+                position:    "absolute",
+                bottom:      "clamp(1.5rem, 3vw, 2.5rem)",
+                right:       "clamp(-2rem, -4vw, -3.5rem)",
+                width:       "clamp(140px, 24%, 220px)",
+                aspectRatio: "1 / 1",
+                overflow:    "hidden",
+                background:  "#05D4B5",
+                zIndex: 3,
+                boxShadow: "0 8px 32px rgba(3,32,38,0.18)",
+                outline:   "3px solid #FAF9F6",
                 ...enter(T.imgSquare, "20px"),
               }}
             >
               <img
                 src={ASSETS.heroLeft}
-                alt="Classic Edit bedding detail"
+                alt="Anime Edit bedding detail"
                 style={{
-                  display:        "block",
-                  width:          "100%",
-                  height:         "100%",
-                  objectFit:      "cover",
-                  objectPosition: "center center",
-                  transition:     "transform 0.65s ease",
+                  display: "block", width: "100%", height: "100%",
+                  objectFit: "cover", objectPosition: "center center",
+                  transition: "transform 0.65s ease",
                 }}
                 loading="eager"
                 decoding="async"
@@ -257,48 +191,37 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* ── Col 3: Floating copy + narrow strip photograph ── */}
+          {/* Col 3: Floating copy + strip photograph */}
           <div
             style={{
-              display:        "flex",
-              flexDirection:  "column",
+              display: "flex", flexDirection: "column",
               justifyContent: "space-between",
-              paddingLeft:    "clamp(0.75rem, 1.5vw, 1.5rem)",
-              gap:            "clamp(1.5rem, 3vw, 2.5rem)",
+              paddingLeft: "clamp(0.75rem, 1.5vw, 1.5rem)",
+              gap: "clamp(1.5rem, 3vw, 2.5rem)",
             }}
           >
             {/* Editorial copy block */}
             <div
               style={{
-                display:       "flex",
-                flexDirection: "column",
-                gap:           "clamp(1rem, 2vw, 1.75rem)",
-                paddingTop:    "clamp(1rem, 2.5vw, 2.5rem)",
+                display: "flex", flexDirection: "column",
+                gap: "clamp(1rem, 2vw, 1.75rem)",
+                paddingTop: "clamp(1rem, 2.5vw, 2.5rem)",
                 ...enter(T.copy, "24px"),
               }}
             >
-              {/* Issue / season marker */}
-              <span
-                style={{
-                  fontFamily:    "'General Sans', sans-serif",
-                  fontSize:      "0.5625rem",
-                  fontWeight:    700,
-                  letterSpacing: "0.26em",
-                  textTransform: "uppercase",
-                  color:         "#05D4B5",
-                  display:       "flex",
-                  alignItems:    "center",
-                  gap:           "0.625rem",
-                }}
-              >
-                <span style={{ display: "inline-block", width: "1.5rem", height: "1px", background: "rgba(250,249,246,0.3)" }} />
-                Collection — 01
+              {/* Issue 3: season marker — raised to 13px via CSS class */}
+              <span className={s.heroSeasonMarker}>
+                <span
+                  style={{ display: "inline-block", width: "1.5rem", height: "1px", background: "rgba(250,249,246,0.3)" }}
+                  aria-hidden="true"
+                />
+                {/* Collection — 01 */}
               </span>
 
               {/* Primary italic serif headline */}
               <h1
                 style={{
-                  fontFamily: "var(--font-instrument-serif, 'Instrument Serif', Georgia, serif)",
+                  fontFamily:    "var(--font-instrument-serif, 'Instrument Serif', Georgia, serif)",
                   fontSize:      "clamp(1.875rem, 3.6vw, 3.25rem)",
                   fontWeight:    400,
                   fontStyle:     "italic",
@@ -309,17 +232,18 @@ export default function HeroSection() {
                   maxWidth:      "16ch",
                 }}
               >
-                "It's not my<br />
-problem<br />
-<span style={{ color: "#05D4B5" }}>anymore."</span>
-</h1>
-              {/* Supporting micro copy */}
+                {`"It's not my`}<br />
+                problem<br />
+                <span style={{ color: "#05D4B5" }}>anymore."</span>
+              </h1>
+
+              {/* Issue 3: supporting copy raised from ~13px to clamp(13px,15px) */}
               <p
                 style={{
-                  fontFamily: "'General Sans', sans-serif",
+                  fontFamily: "'General Sans', var(--font-sans, sans-serif)",
                   fontSize:   "clamp(0.8125rem, 1.1vw, 0.9375rem)",
                   lineHeight: 1.68,
-                  color: "rgba(250,249,246,0.85)",
+                  color:      "rgba(250,249,246,0.85)",
                   maxWidth:   "28ch",
                   margin:     0,
                 }}
@@ -328,93 +252,65 @@ problem<br />
               </p>
             </div>
 
-            {/* CTA */}
+            {/* CTA block — Issue 2 & 13: consistent primary button */}
             <div
               style={{
-                display:       "flex",
-                flexDirection: "column",
-                gap:           "0.875rem",
+                display: "flex", flexDirection: "column",
+                gap: "0.875rem",
                 ...enter(T.cta, "16px"),
               }}
             >
+              {/* Issue 13: Shop the Drop uses shared .btnPrimary style */}
               <Link
                 href="/shop"
-                style={{
-                  display:        "inline-flex",
-                  alignItems:     "center",
-                  gap:            "0.5rem",
-                  padding:        "0.875rem 1.75rem",
-                  background:     "#05D4B5",
-                  color:          "#032026",
-                  fontFamily:     "'General Sans', sans-serif",
-                  fontSize:       "0.8125rem",
-                  fontWeight:     700,
-                  letterSpacing:  "0.05em",
-                  textDecoration: "none",
-                  alignSelf:      "flex-start",
-                  cursor:         "pointer",
-                  transition:     "background 180ms ease, transform 150ms ease",
-                  whiteSpace:     "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#04BCA0";
-                  e.currentTarget.style.transform  = "translateY(-1px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#05D4B5";
-                  e.currentTarget.style.transform  = "none";
-                }}
+                className={s.btnPrimary}
+                style={{ alignSelf: "flex-start" }}
               >
                 Shop the Drop
-                <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true" />
+                <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
               </Link>
 
-              {/* Scroll nudge — disappears when user scrolls */}
-              <span
+              {/* Issue 14: Accessible scroll indicator — anchor + ArrowDown */}
+              <a
+                href="#collection"
+                className={s.scrollIndicator}
                 style={{
-                  fontFamily:    "'General Sans', sans-serif",
-                  fontSize:      "0.625rem",
-                  fontWeight:    600,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                  color:         "rgba(250,249,246,0.45)",
-                  display:       "flex",
-                  alignItems:    "center",
-                  gap:           "0.5rem",
-                  opacity:       scrollY > 40 ? 0 : 1,
-                  transition:    "opacity 400ms ease",
+                  opacity:    scrollY > 40 ? 0 : 1,
+                  transition: "opacity 400ms ease, color 200ms ease",
+                  pointerEvents: scrollY > 40 ? "none" : "auto",
                 }}
-                aria-hidden="true"
+                aria-label="Scroll to product collection"
               >
                 <span
                   style={{
-                    display:       "inline-block",
-                    width:         "1px",
-                    height:        "1.5rem",
-                    background:    "rgba(250,249,246,0.3)",
-                    animation:     prefersReducedMotion ? "none" : "scrollPulse 2s ease-in-out infinite",
+                    display:    "inline-block",
+                    width:      "1px",
+                    height:     "1.5rem",
+                    background: "rgba(250,249,246,0.3)",
+                    animation:  prefersReducedMotion ? "none" : "scrollPulse 2s ease-in-out infinite",
                   }}
+                  aria-hidden="true"
                 />
-                Scroll
-              </span>
+                <span>Scroll</span>
+                <ArrowDown size={14} aria-hidden="true" />
+              </a>
             </div>
 
             {/* Narrow vertical strip photograph */}
             <div
               style={{
-                position:    "relative",
-                overflow:    "hidden",
-                background:  "#05D4B5",
-                borderRadius: 0,
-                flex:        "1 1 0",
-                minHeight:   "clamp(140px, 20vw, 260px)",
-                maxHeight:   "clamp(200px, 28vw, 360px)",
+                position:   "relative",
+                overflow:   "hidden",
+                background: "#05D4B5",
+                flex:       "1 1 0",
+                minHeight:  "clamp(140px, 20vw, 260px)",
+                maxHeight:  "clamp(200px, 28vw, 360px)",
                 ...enter(T.imgStrip, "0px", 1.03),
               }}
             >
               <img
                 src={ASSETS.heroRight}
-                alt="Fabric detail — cotton weave close-up"
+                alt="Fabric detail — close-up weave"
                 style={{
                   position:       "absolute",
                   inset:          "-6% 0",
@@ -429,83 +325,77 @@ problem<br />
                 loading="eager"
                 decoding="async"
               />
-              {/* Subtle collection label */}
-              <span
-                style={{
-                  position:      "absolute",
-                  top:           "0.75rem",
-                  left:          "0.75rem",
-                  fontFamily:    "'General Sans', sans-serif",
-                  fontSize:      "0.5rem",
-                  fontWeight:    700,
-                  letterSpacing: "0.22em",
-                  textTransform: "uppercase",
-                  color:         "rgba(3,32,38,0.6)",
-                  background:    "rgba(5,212,181,0.75)",
-                  backdropFilter: "blur(4px)",
-                  padding:       "0.2rem 0.5rem",
-                  zIndex:        2,
-                }}
-              >
-                Classic Edit
-              </span>
-            </div>
-
+              {/* Issue 3: collection tag raised to 12px */}
+              <Link
+  href="/anime-edit"
+  style={{
+    position: "absolute",
+    top: "0.75rem",
+    left: "0.75rem",
+    fontFamily: "'General Sans', sans-serif",
+    fontSize: "0.75rem",
+    fontWeight: 700,
+    letterSpacing: "0.1em",
+    textTransform: "uppercase",
+    color: "rgba(3,32,38,0.75)",
+    background: "rgba(5,212,181,0.85)",
+    backdropFilter: "blur(4px)",
+    padding: "0.25rem 0.625rem",
+    zIndex: 2,
+    textDecoration: "none",
+    cursor: "pointer",
+  }}
+>
+  Anime Edit
+</Link>
+</div>
           </div>
-          {/* end col 3 */}
         </div>
-        {/* end canvas grid */}
 
-        {/* ── Thin bottom metadata row ── */}
+        {/* Bottom metadata row */}
         <div
           style={{
-            marginTop:    "clamp(1rem, 2vw, 1.75rem)",
-            paddingTop:   "1rem",
-            borderTop:    "1px solid rgba(250,249,246,0.12)",
-            display:      "flex",
-            alignItems:   "center",
+            marginTop:  "clamp(1rem, 2vw, 1.75rem)",
+            paddingTop: "1rem",
+            borderTop:  "1px solid rgba(250,249,246,0.12)",
+            display:    "flex",
+            alignItems: "center",
             justifyContent: "space-between",
-            gap:          "1rem",
-            flexWrap:     "wrap",
-            opacity:       vis ? 1 : 0,
-            transform:     vis ? "none" : "translateY(10px)",
-            transition:    vis ? "opacity 0.6s ease 0.85s, transform 0.6s ease 0.85s" : "none",
+            gap:        "1rem",
+            flexWrap:   "wrap",
+            opacity:    vis ? 1 : 0,
+            transform:  vis ? "none" : "translateY(10px)",
+            transition: vis ? "opacity 0.6s ease 0.85s, transform 0.6s ease 0.85s" : "none",
           }}
         >
-          <div
-            style={{
-              display:    "flex",
-              alignItems: "center",
-              gap:        "clamp(1.5rem, 3vw, 3rem)",
-              flexWrap:   "wrap",
-            }}
-          >
+          {/* Stats */}
+          <div style={{ display: "flex", alignItems: "center", gap: "clamp(1.5rem, 3vw, 3rem)", flexWrap: "wrap" }}>
             {[
-              { n: "2", l: "Collections" },
-              { n: "4+", l: "Bed sizes" },
-              { n: "100%", l: "Cotton" },
+              // { n: "2", l: "Collections" },
+              // { n: "4",  l: "Bed sizes" },
             ].map(({ n, l }) => (
               <div key={l} style={{ display: "flex", flexDirection: "column", gap: "0.125rem" }}>
                 <span
                   style={{
-                    fontFamily: "'Clash Display', sans-serif",
+                    fontFamily:    "'Clash Display', sans-serif",
                     fontSize:      "clamp(1rem, 1.8vw, 1.375rem)",
                     fontWeight:    700,
                     letterSpacing: "-0.03em",
-                    color:         "#032026",
+                    color:         "#FAF9F6",
                     lineHeight:    1,
                   }}
                 >
                   {n}
                 </span>
+                {/* Issue 3: stat label raised from 9.6px to 12px */}
                 <span
                   style={{
                     fontFamily:    "'General Sans', sans-serif",
-                    fontSize:      "0.6rem",
+                    fontSize:      "0.75rem",   /* 12px — was 0.6rem/9.6px */
                     fontWeight:    600,
-                    letterSpacing: "0.14em",
+                    letterSpacing: "0.08em",    /* reduced from 0.14em */
                     textTransform: "uppercase",
-                    color:         "rgba(3,32,38,0.4)",
+                    color:         "rgba(250,249,246,0.5)",
                     lineHeight:    1,
                   }}
                 >
@@ -515,39 +405,24 @@ problem<br />
             ))}
           </div>
 
-          {/* Right side: collection markers */}
-          <div
-            style={{
-              display:    "flex",
-              alignItems: "center",
-              gap:        "0.75rem",
-            }}
-          >
-              {["The Anime Edit", "The Classic Edit"].map((label, i) => (
-                <span
-                  key={label}
-                  style={{
-                    fontFamily:    "'General Sans', sans-serif",
-                    fontSize:      "0.5625rem",
-                    fontWeight:    700,
-                    letterSpacing: "0.14em",
-                    textTransform: "uppercase",
-                    color:      i === 0 ? "#032026" : "#FAF9F6",
-background: i === 0 ? "#05D4B5" : "transparent",
-border:     i === 0 ? "none" : "1px solid rgba(250,249,246,0.35)",
-                    padding:       "0.25rem 0.625rem",
-                    whiteSpace:    "nowrap",
-                  }}
-              >
-                {label}
-              </span>
-            ))}
+          {/* Issue 12: Collection markers — only Anime Edit shown (Classic not yet active) */}
+          {/* Using .heroCollectionBtn with aria-pressed for the active one */}
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <Link
+  href="/anime-edit"
+  className={s.heroCollectionBtnActive}
+  style={{
+    textDecoration: "none",
+    cursor: "pointer",
+  }}
+>
+  The Anime Edit
+</Link>
           </div>
         </div>
-
       </div>
 
-      {/* Keyframes — scroll pulse + mobile layout */}
+      {/* Keyframes + mobile layout */}
       <style>{`
         @keyframes scrollPulse {
           0%, 100% { opacity: 0.25; transform: scaleY(1); }
@@ -561,14 +436,15 @@ border:     i === 0 ? "none" : "1px solid rgba(250,249,246,0.35)",
             gap: 1rem !important;
           }
           [data-hero-grid] > *:first-child { display: none !important; }
-          [data-hero-grid] > *:last-child {
-            padding-left: 0 !important;
-          }
+          [data-hero-grid] > *:last-child { padding-left: 0 !important; }
         }
         @media (max-width: 1023px) and (min-width: 768px) {
           [data-hero-grid] {
             grid-template-columns: 20px 1fr 1fr !important;
           }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [data-hero-grid] * { transition: none !important; animation: none !important; }
         }
       `}</style>
     </section>

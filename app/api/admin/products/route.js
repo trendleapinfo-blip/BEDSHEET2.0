@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/adminAuth";
 import dbConnect from "@/lib/db";
 import D2CProduct from "@/models/D2CProduct";
+import { readGroups, resolveGroup } from "@/lib/d2cCollections";
 
 export async function GET() {
   try {
@@ -21,6 +22,10 @@ export async function GET() {
       .sort({ sortOrder: 1, createdAt: 1 })
       .lean();
 
+    const labels = new Map((await readGroups()).map(g => [g.id, g.label]));
+    for (const p of products) {
+      p.collectionLabel = labels.get(p.collection ?? "anime") ?? p.collectionLabel;
+    }
     return NextResponse.json(
       { success: true, products },
       { headers: { "Cache-Control": "no-store" } }
@@ -49,8 +54,7 @@ export async function POST(request) {
       productId,
       name,
       shortName,
-      collection,
-      collectionLabel,
+      collection = "anime",
       price,
       mrp,
       description,
@@ -93,6 +97,11 @@ export async function POST(request) {
 
     await dbConnect();
 
+    const group = await resolveGroup(collection);
+    if (!group) {
+      return NextResponse.json({ error: "Select an existing collection." }, { status: 400 });
+    }
+
     const existing = await D2CProduct.findOne({ productId: productId.trim() }).lean();
     if (existing) {
       return NextResponse.json(
@@ -105,8 +114,8 @@ export async function POST(request) {
       productId: productId.trim(),
       name: name.trim(),
       shortName: shortName?.trim() || "",
-      collection: collection || "anime",
-      collectionLabel: collectionLabel?.trim() || "",
+      collection: group.id,
+      collectionLabel: group.label,
       price: priceNum,
       mrp: mrpNum,
       description: description?.trim() || "",

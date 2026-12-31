@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import Inventory from "@/models/D2CInventory";
 import dbConnect from "@/lib/db";
 import D2CProduct from "@/models/D2CProduct";
+import { publishedProducts } from "@/lib/d2cCollections";
 
 // Safe fields exposed to the public storefront
 const PUBLIC_FIELDS = {
@@ -63,7 +64,7 @@ export async function GET() {
       return {...p,available,stockedSizes,price:available?p.price:null,mrp:available?p.mrp:null};
     });
     return NextResponse.json(
-      { success: true, products: visible },
+      { success: true, products: await publishedProducts(visible) },
       {
         headers: {
           "Cache-Control": "no-store",

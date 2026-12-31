@@ -13,6 +13,7 @@
  * Uses: GET/POST/PATCH /api/admin/products
  */
 
+import D2CCollections, { useAdminGroups, GroupField, GroupOptions } from "./D2CCollections";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Package, Edit, Eye, EyeOff, AlertTriangle, RefreshCcw,
@@ -48,6 +49,8 @@ function TestPriceWarning() {
 }
 
 export default function D2CProductsAdmin() {
+  const groups = useAdminGroups();
+  const [collectionFilter, setCollectionFilter] = useState("all");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -90,6 +93,7 @@ export default function D2CProductsAdmin() {
   const hasTestPrices = products.some((p) => p.isActive && p.isTestPrice);
 
   const filtered = products.filter((p) => {
+    if (collectionFilter !== "all" && (p.collection ?? "anime") !== collectionFilter) return false;
     if (search) {
       const q = search.toLowerCase();
       if (!p.name.toLowerCase().includes(q) && !p.productId.toLowerCase().includes(q)) return false;
@@ -107,6 +111,7 @@ export default function D2CProductsAdmin() {
     setEditingId(product.productId);
     setEditForm({
       name:            product.name            || "",
+      collection:      product.collection ?? "anime",
       collectionLabel: product.collectionLabel || "",
       price:           product.price           ?? "",
       mrp:             product.mrp             ?? "",
@@ -244,7 +249,7 @@ export default function D2CProductsAdmin() {
           <p className="text-xs text-slate-500">Manage the D2C product catalogue, pricing and visibility.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetchProducts} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+          <button onClick={() => { groups.retry(); fetchProducts(); }} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
             <RefreshCcw size={13} />Refresh
           </button>
           <button
@@ -255,6 +260,8 @@ export default function D2CProductsAdmin() {
           </button>
         </div>
       </div>
+
+      <D2CCollections groups={groups} products={products} />
 
       {/* Test price warning */}
       {hasTestPrices && <TestPriceWarning />}
@@ -286,10 +293,7 @@ export default function D2CProductsAdmin() {
               <input className={inputCls} value={addForm.primaryImage} onChange={(e) => setAddForm({ ...addForm, primaryImage: e.target.value })} placeholder="/products/luffy.png" />
               <p className="text-xs text-slate-400 mt-1">Path from /public, e.g. /products/luffy.png</p>
             </div>
-            <div>
-              <label className={labelCls}>Collection Label</label>
-              <input className={inputCls} value={addForm.collectionLabel} onChange={(e) => setAddForm({ ...addForm, collectionLabel: e.target.value })} placeholder="The Anime Edit" />
-            </div>
+            <GroupField rows={groups.rows} form={addForm} setForm={setAddForm} />
             <div className="md:col-span-2">
               <label className={labelCls}>Description</label>
               <textarea className={inputCls} rows={2} value={addForm.description} onChange={(e) => setAddForm({ ...addForm, description: e.target.value })} />
@@ -324,7 +328,7 @@ export default function D2CProductsAdmin() {
               <div className={`md:col-span-2 text-xs font-semibold ${addMsg.startsWith("Error") ? "text-red-600" : "text-emerald-700"}`}>{addMsg}</div>
             )}
             <div className="md:col-span-2 flex gap-3">
-              <button type="submit" disabled={addSaving} className="px-5 py-2 bg-teal-600 text-white text-xs font-bold rounded-xl hover:bg-teal-700 disabled:opacity-60">
+              <button type="submit" disabled={addSaving || !groups.rows.length} className="px-5 py-2 bg-teal-600 text-white text-xs font-bold rounded-xl hover:bg-teal-700 disabled:opacity-60">
                 {addSaving ? "Creating…" : "Create Product"}
               </button>
               <button type="button" onClick={() => setShowAddForm(false)} className="px-4 py-2 border border-slate-200 text-slate-600 text-xs font-bold rounded-xl">
@@ -352,6 +356,15 @@ export default function D2CProductsAdmin() {
             </button>
           ))}
         </div>
+        <select
+          className="max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700"
+          aria-label="Filter products by collection"
+          value={collectionFilter}
+          onChange={e => setCollectionFilter(e.target.value)}
+        >
+          <option value="all">All Collections</option>
+          <GroupOptions rows={groups.rows} />
+        </select>
         <input
           className="border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-slate-400 bg-white min-w-[200px]"
           placeholder="Search by name or ID…"
@@ -369,6 +382,7 @@ export default function D2CProductsAdmin() {
 
         {filtered.map((product) => {
           const isEditing = editingId === product.productId;
+          const group = groups.rows.find(g => g.id === (product.collection ?? "anime"));
           const discountPct = product.mrp > product.price
             ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
             : 0;
@@ -403,6 +417,10 @@ export default function D2CProductsAdmin() {
                     )}
                   </div>
                   <p className="text-xs text-slate-400 font-mono">{product.productId}</p>
+                  <p className="mt-1 text-xs text-slate-600">
+                    {group?.label || product.collectionLabel || product.collection}
+                    {group?.visible === false && " (collection hidden)"}
+                  </p>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-sm font-black text-slate-900">₹{product.price?.toLocaleString("en-IN")}</span>
                     {product.mrp > product.price && (
@@ -447,10 +465,7 @@ export default function D2CProductsAdmin() {
                       <label className={labelCls}>Product Name</label>
                       <input className={inputCls} value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
                     </div>
-                    <div>
-                      <label className={labelCls}>Collection Label</label>
-                      <input className={inputCls} value={editForm.collectionLabel} onChange={(e) => setEditForm({ ...editForm, collectionLabel: e.target.value })} />
-                    </div>
+                    <GroupField rows={groups.rows} form={editForm} setForm={setEditForm} />
 
                     {/* Pricing — highlighted section */}
                     <div className="md:col-span-2 bg-white rounded-xl border border-orange-200 p-4">
@@ -579,7 +594,7 @@ export default function D2CProductsAdmin() {
                   <div className="flex gap-3 mt-4">
                     <button
                       onClick={() => handleSave(product.productId)}
-                      disabled={saving}
+                      disabled={saving || !groups.rows.length}
                       className="flex items-center gap-2 px-5 py-2 bg-teal-600 text-white text-xs font-black rounded-xl hover:bg-teal-700 disabled:opacity-60"
                     >
                       {saving ? <RefreshCcw size={12} className="animate-spin" /> : <Check size={12} />}
