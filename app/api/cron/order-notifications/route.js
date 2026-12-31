@@ -54,13 +54,13 @@ export async function GET(request) {
     return NextResponse.json({ error: "Order notifications could not be processed." }, { status: 500 });
   }
 }
-export async function POST(request) {
-  if (!isAuthorized(request)) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
-  }
+// export async function POST(request) {
+//   if (!isAuthorized(request)) {
+//     return NextResponse.json(
+//       { error: "Unauthorized" },
+//       { status: 401 }
+//     );
+//   }
 
   try {
     const email = process.env.BREVO_SENDER_EMAIL?.trim();
