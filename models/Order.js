@@ -194,6 +194,10 @@ const OrderSchema = new mongoose.Schema(
           qty:             { type: Number, min: 1 },
           unitPriceRupees: { type: Number },
           lineTotalRupees: { type: Number },
+          unitTaxableRupees:  { type: Number, default: null },
+          lineTaxRupees:      { type: Number, default: 0 },
+          lineGstRatePercent: { type: Number, default: 5 },
+          hsnCode:            { type: String, default: "6302" },
           _id:             false,
         },
       ],
@@ -203,6 +207,20 @@ const OrderSchema = new mongoose.Schema(
     subtotalRupees: { type: Number, default: null },
     /** Shipping charge in rupees (0 = free) */
     shippingRupees: { type: Number, default: 0 },
+    // GST breakdown snapshot (immutable after order creation)
+    taxableAmountRupees: { type: Number, default: null },
+    gstRupees:     { type: Number, default: 0 },
+    cgstRupees:    { type: Number, default: 0 },
+    sgstRupees:    { type: Number, default: 0 },
+    igstRupees:    { type: Number, default: 0 },
+    gstRatePercent: { type: Number, default: 0 },
+    taxType:       { type: String, enum: ["IGST", "CGST_SGST"], default: null },
+    buyerState:    { type: String, trim: true, default: null },
+    supplierGSTIN: { type: String, default: "09AAMCC7044F1ZI" },
+    supplierState: { type: String, default: "Uttar Pradesh" },
+    placeOfSupply: { type: String, trim: true, default: null },
+    hsnCode:       { type: String, default: "6302" },
+    invoiceDate:   { type: Date, default: null },
     /** Currency — always INR */
     currency: { type: String, default: "INR", enum: ["INR"] },
     // ── Immutable coupon discount allocation snapshot (D2C) ───────────

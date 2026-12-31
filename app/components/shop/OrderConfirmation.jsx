@@ -24,6 +24,11 @@ export default function OrderConfirmation() {
     total,
     name,
     address,
+    gstBreakdown,
+    paymentMethod,
+    paymentStatus,
+    razorpayPaymentId,
+    orderDate,
   } = overlayData;
 
   const isVerified =
@@ -123,6 +128,14 @@ export default function OrderConfirmation() {
                 invoice={invoice}
                 items={items}
                 total={total}
+                gstBreakdown={overlayData.gstBreakdown || null}
+                userName={overlayData.name || name}
+                deliveryAddress={overlayData.address || address}
+                phone={overlayData.phone}
+                paymentMethod={overlayData.paymentMethod}
+                paymentStatus={overlayData.paymentStatus || "PAID"}
+                razorpayPaymentId={overlayData.razorpayPaymentId}
+                orderDate={overlayData.orderDate}
               />
             ) : (
               <>

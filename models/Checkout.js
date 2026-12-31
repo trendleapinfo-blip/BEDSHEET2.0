@@ -74,7 +74,7 @@ const CheckoutSchema = new mongoose.Schema(
       required: true,
       default: 0,
     },
-    // Paise fields used for Razorpay (stored to avoid re-calculation)
+    // Paise fields used for Razorpay — GST-inclusive amount
     totalPaise: {
       type: Number,
       required: true,
@@ -84,11 +84,27 @@ const CheckoutSchema = new mongoose.Schema(
       default: "INR",
       enum: ["INR"],
     },
+    // GST breakdown (computed server-side at checkout creation)
+    taxableAmountRupees: { type: Number, default: null },
+    gstRupees:    { type: Number, default: 0 },
+    cgstRupees:   { type: Number, default: 0 },
+    sgstRupees:   { type: Number, default: 0 },
+    igstRupees:   { type: Number, default: 0 },
+    gstRatePercent: { type: Number, default: 5 },
+    taxType:      { type: String, enum: ["IGST", "CGST_SGST"], default: "IGST" },
+    buyerState:   { type: String, trim: true, default: null },
+    supplierGSTIN: { type: String, default: "09AAMCC7044F1ZI" },
+    supplierState: { type: String, default: "Uttar Pradesh" },
+    placeOfSupply: { type: String, trim: true, default: null },
+    invoiceDate:  { type: Date, default: null },
     // Delivery details collected at checkout
     deliveryName:     { type: String, trim: true },
     deliveryPhone:    { type: String, trim: true },
     deliveryEmail:    { type: String, trim: true, lowercase: true },
     deliveryAddress:  { type: String, trim: true },
+    deliveryCity:    { type: String, trim: true, default: null },
+    deliveryState:   { type: String, trim: true, default: null },
+    deliveryPincode: { type: String, trim: true, default: null },
     // Razorpay order ID — set after Razorpay order creation
     razorpayOrderId: {
       type: String,

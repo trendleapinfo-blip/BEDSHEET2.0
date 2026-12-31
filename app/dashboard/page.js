@@ -1,5 +1,5 @@
 "use client";
-
+// import { productImagePath } from "@/lib/d2cDisplay";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -36,12 +36,23 @@ import InstallPWA from "../components/InstallPWA";
 import PushNotificationManager from "../components/PushNotificationManager";
 import styles from "./dashboard.module.css";
 
-const productImages = {
-  "prod-anime-001": "/cat_double.png",
-  "prod-anime-002": "/hero_bedding.png",
-  "prod-classic-001": "/cat_single.png",
-  "prod-classic-002": "/material_touch.png",
-};
+function getOrderImage(item, products = []) {
+  if (!item) return null;
+
+  const product = products.find(
+    (p) =>
+      p.productId === item.productId ||
+      (p.name && item.productName &&
+        p.name.trim().toLowerCase() ===
+        item.productName.trim().toLowerCase())
+  );
+
+  if (product?.primaryImage) {
+    return product.primaryImage;
+  }
+
+  return item.primaryImage || item.productImage || item.image || null;
+}
 
 const formatDate = (value) => {
   if (!value) return "Date not recorded";
@@ -139,6 +150,27 @@ export default function Dashboard() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
+  const [products, setProducts] = useState([]);
+
+useEffect(() => {
+  const loadProducts = async () => {
+    try {
+      const response = await fetch("/api/public/products", {
+        cache: "no-store",
+      });
+
+      const data = await response.json();
+
+      if (data.success && Array.isArray(data.products)) {
+        setProducts(data.products);
+      }
+    } catch (error) {
+      console.error("Failed to load products:", error);
+    }
+  };
+
+  loadProducts();
+}, []);
   const [stats, setStats] = useState({ purchaseOrders: 0, inProgress: 0, delivered: 0, legacyRentalCount: 0 });
   const [loading, setLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
@@ -483,15 +515,31 @@ export default function Dashboard() {
     const items = getLineItems(order);
     const firstItem = items[0];
     const fulfillment = getFulfillment(order);
-    const image = productImages[firstItem.productId];
+   const image = getOrderImage(firstItem, products);
     const invoiceNumber = getInvoiceNumber(order);
     return (
       <article className={styles.orderCard} key={order._id}>
-        <div className={styles.orderImage}>
-          {image
-            ? <Image src={image} alt={firstItem.productName || "Bedding set"} width={72} height={78} sizes="72px" />
-            : <ShoppingBag size={26} strokeWidth={1.4} aria-hidden="true" />}
-        </div>
+       <div className={styles.orderImage}>
+  {image ? (
+    <img
+      src={image}
+      alt={firstItem.productName || "Bedding set"}
+      width={72}
+      height={78}
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+      }}
+    />
+  ) : (
+    <ShoppingBag
+      size={26}
+      strokeWidth={1.4}
+      aria-hidden="true"
+    />
+  )}
+</div>
         <div className={styles.orderMain}>
           <div className={styles.orderMeta}>
             <span>{order.bundleOrderId}</span>
@@ -951,7 +999,15 @@ function OrderDetails({ order, onClose, onSupport }) {
   const subtotal = order.subtotalRupees ?? order.invoice?.subtotal;
   const discount = order.discount ?? order.invoice?.discount ?? 0;
   const shipping = order.shippingRupees;
-  const tax = order.gst ?? order.invoice?.gst;
+  // GST breakdown — use new fields if available, fall back to legacy gst field
+  const gstRupees    = order.gstRupees     ?? order.gst ?? order.invoice?.gst ?? 0;
+  const cgstRupees   = order.cgstRupees    ?? 0;
+  const sgstRupees   = order.sgstRupees    ?? 0;
+  const igstRupees   = order.igstRupees    ?? 0;
+  const taxType      = order.taxType       ?? null;
+  const taxableAmt   = order.taxableAmountRupees ?? order.invoice?.taxableAmount ?? null;
+  const hasGst       = Number(gstRupees) > 0;
+  const isCgstSgst   = taxType === "CGST_SGST";
   return (
     <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className={styles.orderDialog} role="dialog" aria-modal="true" aria-labelledby="order-dialog-title">
@@ -974,10 +1030,23 @@ function OrderDetails({ order, onClose, onSupport }) {
           <div className={styles.detailSection}>
             <h3>Payment summary</h3>
             <SummaryRow label="Subtotal" value={subtotal !== null && subtotal !== undefined ? formatMoney(subtotal) : "Not recorded"} />
-            <SummaryRow label="Discount" value={formatMoney(discount)} />
+            {Number(discount) > 0 && <SummaryRow label="Discount" value={`−${formatMoney(discount)}`} />}
+            {taxableAmt !== null && taxableAmt !== undefined && <SummaryRow label="Taxable amount" value={formatMoney(taxableAmt)} />}
+            {hasGst && isCgstSgst && Number(cgstRupees) > 0 && (
+              <>
+                <SummaryRow label="CGST (2.5%)" value={formatMoney(cgstRupees)} />
+                <SummaryRow label="SGST (2.5%)" value={formatMoney(sgstRupees)} />
+              </>
+            )}
+            {hasGst && !isCgstSgst && <SummaryRow label="IGST (5%)" value={formatMoney(igstRupees || gstRupees)} />}
+            {!hasGst && Number(order.gst ?? 0) > 0 && <SummaryRow label="Tax" value={formatMoney(order.gst)} />}
             {shipping !== null && shipping !== undefined && <SummaryRow label="Shipping" value={Number(shipping) === 0 ? "Free" : formatMoney(shipping)} />}
-            {tax !== null && tax !== undefined && Number(tax) > 0 && <SummaryRow label="Tax" value={formatMoney(tax)} />}
             <SummaryRow label="Total paid" value={formatMoney(getPaidAmount(order))} emphasized />
+            {order.supplierGSTIN && (
+              <p style={{ fontSize: "0.75rem", color: "var(--s-muted)", marginTop: "0.375rem" }}>
+                GSTIN: {order.supplierGSTIN} · HSN: {order.hsnCode || "6302"}
+              </p>
+            )}
           </div>
           <div className={styles.detailSection}>
             <h3>Delivery address</h3>

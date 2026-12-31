@@ -170,6 +170,7 @@ export default function CheckoutDrawer() {
   const [razorpayReady,  setRazorpayReady]  = useState(false);
   const [checkoutPreview, setCheckoutPreview] = useState(null);
   const [serverTotal,    setServerTotal]    = useState(null);
+  const [gstBreakdown,   setGstBreakdown]   = useState(null);
   const [verificationPending, setVerificationPending] = useState(false);
   // Resumable state: holds a persisted incomplete checkout returned by /recover
   // when gateway order is still open (unpaid). Customer must confirm before resuming.
@@ -315,7 +316,12 @@ export default function CheckoutDrawer() {
     setLandmark(addr.landmark || "");
     setPincode(addr.pincode || "");
     setCity(addr.city || "");
-    setStateVal(addr.state || "");
+    // Guard: state must be a non-empty string — log a warning if missing
+    const stateFromAddr = addr.state?.trim() || "";
+    if (!stateFromAddr) {
+      console.warn("[CheckoutDrawer] populateFromAddress: address is missing state field", addr);
+    }
+    setStateVal(stateFromAddr);
     if (!name) setName(addr.recipientName || "");
     if (!phone) setPhone(addr.mobile || "");
   }
@@ -393,6 +399,7 @@ export default function CheckoutDrawer() {
     setVerificationPending(false);
     setCheckoutPreview(null);
     setServerTotal(null);
+    setGstBreakdown(null);
     setResumableCheckout(null);
     setPayLoading(false);
     if (!isBuyNow) clearPurchased(cart.items.map((item) => item.key));
@@ -403,6 +410,12 @@ export default function CheckoutDrawer() {
       total: data.totalRupees,
       name: name.trim(),
       address: fullAddress,
+      phone: phone.trim(),
+      gstBreakdown: data.gstBreakdown || null,
+      paymentMethod: data.paymentMethod,
+      paymentStatus: data.paymentStatus || "PAID",
+      razorpayPaymentId: data.razorpayPaymentId,
+      orderDate: data.orderDate,
     });
   }
 
@@ -586,89 +599,16 @@ export default function CheckoutDrawer() {
     setPayLoading(true);
     try {
       const recoveryResult = await recoverPayment(undefined, false);
-      if (recoveryResult === "resumable") {
-        // recoverPayment stored the payload in resumableCheckout — no further action here.
-        return;
-      }
+      if (recoveryResult === "resumable") return;
       if (recoveryResult !== "clear" && recoveryResult !== "retry") return;
 
-      setPayLoading(true);
-      const cartPayload = lineItems.map((item) => ({
-        productId: item.product.id,
-        sizeId: item.sizeId,
-        qty: item.qty,
-      }));
-      const checkoutRes = await fetch("/api/payment/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cartPayload,
-          couponCode,
-          deliveryName: name.trim(),
-          deliveryPhone: phone.trim(),
-          deliveryEmail: email.trim(),
-          deliveryAddress: fullAddress,
-          isBuyNow,
-        }),
-      });
-      const checkoutJson = await checkoutRes.json();
-      if (!checkoutRes.ok) {
-        setPayError(checkoutJson.error || "Could not prepare checkout. Please try again.");
+      // checkoutPreview was already populated by the Step 4 useEffect.
+      // If somehow it's missing (e.g. recovery cleared it), show an error.
+      if (!checkoutPreview) {
+        setPayError("Order total is not ready yet. Please wait a moment and try again.");
         return;
       }
-
-      const reviewedPaise = Math.round(orderTotal * 100);
-      const serverPaise = checkoutJson.amount;
-      if (!Number.isSafeInteger(serverPaise) || checkoutJson.currency !== "INR") {
-        throw new Error("The server returned an invalid checkout amount or currency.");
-      }
-      setCheckoutPreview(checkoutJson);
-      setServerTotal(serverPaise / 100);
-
-      // Silently save new address if the customer opted in
-      if (saveNewAddress && authUser && !selectedAddressId && flatNo && street && pincode && city && stateVal) {
-        const [building, ...areaParts] = street.split(",");
-        fetch("/api/user/addresses", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            recipientName: name.trim(),
-            mobile: phone.trim(),
-            flatNo: flatNo.trim(),
-            building: building?.trim() || street.trim(),
-            area: areaParts.join(",").trim() || street.trim(),
-            landmark: landmark.trim(),
-            pincode: pincode.trim(),
-            city: city.trim(),
-            state: stateVal.trim(),
-          }),
-        }).catch(() => {}); // non-blocking, never fails checkout
-      }
-      if (serverPaise !== reviewedPaise) {
-        setPayError("The server-calculated total differs from your reviewed total. Confirm the corrected amount below before continuing.");
-      } else {
-        setPayError("");
-      }
-      // If saveNewAddress is requested and user is authenticated, silently save the address
-      if (saveNewAddress && authUser) {
-        const building = street.split(",")[0]?.trim() || street;
-        const area = street.split(",").slice(1).join(",").trim() || street;
-        fetch("/api/user/addresses", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            recipientName: name.trim(),
-            mobile: phone.trim(),
-            flatNo: flatNo.trim(),
-            building: building || flatNo.trim(),
-            area: area || building || flatNo.trim(),
-            landmark: landmark.trim(),
-            pincode: pincode.trim(),
-            city: city.trim(),
-            state: stateVal.trim(),
-          }),
-        }).catch(() => {});
-      }
+      openRazorpayCheckout(checkoutPreview);
     } catch (error) {
       setPayError(error.message || "A network error occurred. Please check your connection and try again.");
       console.error("[CHECKOUT] Pay error:", error);
@@ -678,14 +618,112 @@ export default function CheckoutDrawer() {
     }
   }
 
+  // ── Auto-fetch server total on entering Step 4 ───────────
+  // Fires once when the user arrives at Step 4 while authenticated and
+  // no checkout is already in progress. This eliminates the first "Check
+  // Server Total" click — the amount is already confirmed when they land.
+  useEffect(() => {
+    if (
+      checkoutStep !== 4 ||
+      !authUser ||
+      checkoutPreview ||          // already fetched
+      resumableCheckout ||        // recovery path — don't interfere
+      verificationPending ||
+      paymentLockRef.current ||
+      rzpOpenRef.current
+    ) return;
+
+    let cancelled = false;
+
+    async function prefetchCheckout() {
+      if (cancelled) return;
+      paymentLockRef.current = true;
+      setPayLoading(true);
+      setPayError("");
+      try {
+        // Check for recoverable payments first
+        const recoveryResult = await recoverPayment(undefined, false);
+        if (cancelled) return;
+        if (recoveryResult === "resumable" || recoveryResult === "recovered") return;
+        if (recoveryResult === "pending") return;
+
+        // Create the checkout and get the GST-inclusive server total
+        const cartPayload = lineItems.map((item) => ({
+          productId: item.product.id,
+          sizeId: item.sizeId,
+          qty: item.qty,
+        }));
+        const checkoutRes = await fetch("/api/payment/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: cartPayload,
+            couponCode,
+            deliveryName: name.trim(),
+            deliveryPhone: phone.trim(),
+            deliveryEmail: email.trim(),
+            deliveryAddress: fullAddress,
+            deliveryCity: city.trim(),
+            deliveryState: stateVal.trim(),
+            deliveryPincode: pincode.trim(),
+            isBuyNow,
+          }),
+        });
+        const checkoutJson = await checkoutRes.json();
+        if (cancelled) return;
+        if (!checkoutRes.ok) {
+          setPayError(checkoutJson.error || "Could not prepare checkout. Please try again.");
+          return;
+        }
+        const serverPaise = checkoutJson.amount;
+        if (!Number.isSafeInteger(serverPaise) || checkoutJson.currency !== "INR") {
+          setPayError("The server returned an invalid checkout amount.");
+          return;
+        }
+        setCheckoutPreview(checkoutJson);
+        setServerTotal(serverPaise / 100);
+        if (checkoutJson.gstBreakdown) setGstBreakdown(checkoutJson.gstBreakdown);
+        setPayError("");
+
+        // Silently save new address if opted in
+        if (saveNewAddress && authUser && !selectedAddressId && flatNo && street && pincode && city && stateVal) {
+          const building = street.split(",")[0]?.trim() || street;
+          const area = street.split(",").slice(1).join(",").trim() || street;
+          fetch("/api/user/addresses", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              recipientName: name.trim(), mobile: phone.trim(),
+              flatNo: flatNo.trim(), building, area,
+              landmark: landmark.trim(), pincode: pincode.trim(),
+              city: city.trim(), state: stateVal.trim(),
+            }),
+          }).catch(() => {});
+        }
+      } catch (error) {
+        if (!cancelled) setPayError(error.message || "A network error occurred. Please try again.");
+      } finally {
+        if (!cancelled) {
+          setPayLoading(false);
+          paymentLockRef.current = false;
+        }
+      }
+    }
+
+    prefetchCheckout();
+    return () => { cancelled = true; };
+  // Run when step becomes 4 and auth is confirmed; also re-run if coupon changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutStep, authUser]);
+
   // ── Pay button label helper ───────────────────────────────
   function payButtonLabel() {
-    if (payLoading)              return "Processing…";
-    if (!razorpayReady)          return "Loading payment system…";
-    if (verificationPending)     return "Retry payment recovery";
-    if (resumableCheckout)       return `Pay ₹${resumableCheckout.totalRupees.toLocaleString("en-IN")} (previous order)`;
-    if (checkoutPreview)         return `Confirm ₹${serverTotal.toLocaleString("en-IN")} and Pay`;
-    return "Check Server Total";
+    if (payLoading)             return "Processing…";
+    if (!razorpayReady)         return "Loading payment system…";
+    if (verificationPending)    return "Retry payment recovery";
+    if (resumableCheckout)      return `Pay ₹${Number(resumableCheckout.totalRupees).toLocaleString("en-IN")} (previous order)`;
+    if (serverTotal !== null)   return `Pay ₹${Number(serverTotal).toLocaleString("en-IN")}`;
+    return "Loading total…";
   }
 
   // ── Render ────────────────────────────────────────────────
@@ -1013,8 +1051,11 @@ export default function CheckoutDrawer() {
               <div>
                 <div className={s.summaryRow}><span>Subtotal</span><span>₹{lineSubtotal.toLocaleString("en-IN")}</span></div>
                 {discount > 0 && <div className={`${s.summaryRow} ${s.summaryDiscount}`}><span>Coupon discount</span><span>−₹{discount.toLocaleString("en-IN")}</span></div>}
-                <div className={`${s.summaryRow} ${s.summaryShipping}`}><span>Shipping</span><span>Free</span></div>
-                <div className={s.summaryRowBold}><span>Total</span><span>₹{orderTotal.toLocaleString("en-IN")}</span></div>
+                {discount > 0 && <div className={s.summaryRow}><span>Taxable amount</span><span>₹{Math.max(0, lineSubtotal - discount).toLocaleString("en-IN")}</span></div>}
+                <div className={s.summaryRow}><span style={{ color: "var(--s-muted)", fontSize: "0.8125rem" }}>GST @ 5% <span style={{ fontSize: "0.75rem" }}>(+added on top)</span></span><span style={{ color: "var(--s-muted)" }}>~₹{(Math.max(0, lineSubtotal - discount) * 0.05).toFixed(2)}</span></div>
+                <div className={`${s.summaryRow} ${s.summaryShipping}`}><span>Delivery</span><span>Free</span></div>
+                <div className={s.summaryRowBold}><span>Estimated Total <span style={{ fontWeight: 400, fontSize: "0.75rem" }}>(incl. GST)</span></span><span>₹{(Math.max(0, lineSubtotal - discount) * 1.05).toFixed(2)}</span></div>
+                <p style={{ fontSize: "0.6875rem", color: "var(--s-muted)", marginTop: "0.25rem" }}>Final GST-inclusive total confirmed by server in next step.</p>
               </div>
             </>
           )}
@@ -1031,6 +1072,26 @@ export default function CheckoutDrawer() {
                 <p style={{ fontSize: "0.8125rem", lineHeight: 1.5, color: "var(--s-muted)" }}>
                   Final amount verified by the server. Review it before continuing to Razorpay.
                 </p>
+              )}
+
+              {/* ── GST breakdown (shown after server confirms amount) ── */}
+              {gstBreakdown && checkoutPreview && (
+                <div style={{ fontSize: "0.8125rem", display: "flex", flexDirection: "column", gap: "0.25rem", padding: "0.75rem", background: "rgba(3,32,38,0.03)", border: "1px solid rgba(3,32,38,0.08)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>Subtotal</span><span>₹{gstBreakdown.subtotalRupees.toFixed(2)}</span></div>
+                  {gstBreakdown.discountRupees > 0 && <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>Discount</span><span style={{ color: "var(--s-forest)" }}>−₹{gstBreakdown.discountRupees.toFixed(2)}</span></div>}
+                  {gstBreakdown.discountRupees > 0 && <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>Taxable amount</span><span>₹{gstBreakdown.taxableAmountRupees.toFixed(2)}</span></div>}
+                  {gstBreakdown.taxType === "CGST_SGST" ? (
+                    <>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>CGST (2.5%)</span><span>₹{gstBreakdown.cgstRupees.toFixed(2)}</span></div>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>SGST (2.5%)</span><span>₹{gstBreakdown.sgstRupees.toFixed(2)}</span></div>
+                    </>
+                  ) : (
+                    <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>IGST (5%)</span><span>₹{gstBreakdown.igstRupees.toFixed(2)}</span></div>
+                  )}
+                  <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--s-muted)" }}>Delivery</span><span>Free</span></div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, borderTop: "1px solid rgba(3,32,38,0.1)", paddingTop: "0.5rem", marginTop: "0.25rem" }}><span>Total Payable</span><span>₹{gstBreakdown.totalRupees.toFixed(2)}</span></div>
+                  <p style={{ fontSize: "0.6875rem", color: "var(--s-muted)", margin: 0 }}>GSTIN: {gstBreakdown.supplierGSTIN} · 5% GST applicable</p>
+                </div>
               )}
 
               {/* ── Resumable previous order — customer confirmation ─── */}
@@ -1213,12 +1274,11 @@ export default function CheckoutDrawer() {
             <button
               className={s.btnPayNow}
               onClick={handlePay}
-              disabled={payLoading || !razorpayReady || sdkLoadError}
+              disabled={payLoading || !razorpayReady || sdkLoadError || serverTotal === null}
               type="button"
               aria-busy={payLoading}
             >
-              {/* Fix #5: show loading spinner inline when SDK is loading */}
-              {(!razorpayReady && !sdkLoadError) && (
+              {(payLoading || (!razorpayReady && !sdkLoadError) || serverTotal === null) && (
                 <Loader size={14} strokeWidth={2}
                   style={{ animation: "spin 1s linear infinite", marginRight: "0.5rem" }} />
               )}

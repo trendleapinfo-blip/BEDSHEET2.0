@@ -140,7 +140,7 @@ export default function Footer() {
         <div className="cpBase">
           {/* <Link href="/" className="cpHome" aria-label="ClosetRush home">ClosetRush<span>.</span></Link> */}
           <small>© {new Date().getFullYear()} ClosetRush. All rights reserved.</small>
-          <small>Made with intention · Gurugram &amp; Noida</small>
+          <small>Made with intention</small>
         </div>
       </div>
     </footer>

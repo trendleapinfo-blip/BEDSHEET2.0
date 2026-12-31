@@ -80,6 +80,14 @@ function buildInvoicePDF({
   notes,
   shipping = 0,
   includeCalculatedGst = true,
+  // GST-exclusive purchase invoice fields
+  cgst = 0,
+  sgst = 0,
+  igst = 0,
+  taxType = null,
+  taxableAmount = null,
+  hsnCode = null,
+  gstin = null,
 }) {
   const W = 595.28;
   const H = 841.89;
@@ -212,7 +220,11 @@ function buildInvoicePDF({
   FY -= 12;
   streams.push(text(FX + 8, FY, "Uttar Pradesh - 231216", "/F1", 8, 0.35, 0.37, 0.41));
   FY -= 12;
-  streams.push(text(FX + 8, FY, "GSTIN: Registered  |  CIN: Registered", "/F1", 7.5, 0.45, 0.47, 0.52));
+  streams.push(text(FX + 8, FY, "GSTIN: 09AAMCC7044F1ZI", "/F1", 7.5, 0.45, 0.47, 0.52));
+  FY -= 12;
+  if (isPurchaseInvoice) {
+    streams.push(text(FX + 8, FY, "HSN: 6302 (Home Textiles)", "/F1", 7.5, 0.45, 0.47, 0.52));
+  }
 
   Y -= billBoxH + 14;
 
@@ -277,18 +289,41 @@ function buildInvoicePDF({
     ? Number(grandTotal)
     : discountedBase + (deposit || 0) + (shipping || 0);
 
-  totRow(isPurchaseInvoice ? "Subtotal" : "Subtotal (Incl. GST)", `Rs. ${fmtCurrency(subtotal)}`);
+  if (isPurchaseInvoice) {
+    // GST-exclusive model: show subtotal, discount, taxable amount, then CGST/SGST or IGST
+    const effectiveTaxable = taxableAmount ?? discountedBase;
+    const effectiveGst = gst ?? 0;
+    const effectiveCgst = cgst ?? 0;
+    const effectiveSgst = sgst ?? 0;
+    const effectiveIgst = igst ?? effectiveGst;
+    const effectiveTaxType = taxType ?? (effectiveCgst > 0 ? "CGST_SGST" : "IGST");
 
-  if (discount && discount > 0) {
-    totRow(`Discount Applied`, `- Rs. ${fmtCurrency(discount)}`, [0.04, 0.55, 0.30]);
-  }
-
-  if (finalGst > 0) {
-    totRow(includeCalculatedGst ? "GST @ 18% (Included in Total)" : "Tax", `Rs. ${fmtCurrency(finalGst)}`);
-  }
-
-  if (shipping > 0) {
-    totRow("Shipping", `Rs. ${fmtCurrency(shipping)}`);
+    totRow("Subtotal", `Rs. ${fmtCurrency(subtotal)}`);
+    if (discount && discount > 0) {
+      totRow("Discount Applied", `- Rs. ${fmtCurrency(discount)}`, [0.04, 0.55, 0.30]);
+      totRow("Taxable Amount", `Rs. ${fmtCurrency(effectiveTaxable)}`);
+    }
+    if (effectiveTaxType === "CGST_SGST") {
+      totRow("CGST (2.5%)", `Rs. ${fmtCurrency(effectiveCgst)}`);
+      totRow("SGST (2.5%)", `Rs. ${fmtCurrency(effectiveSgst)}`);
+    } else if (effectiveGst > 0) {
+      totRow("IGST (5%)", `Rs. ${fmtCurrency(effectiveIgst || effectiveGst)}`);
+    }
+    if (shipping > 0) {
+      totRow("Shipping", `Rs. ${fmtCurrency(shipping)}`);
+    }
+  } else {
+    // Rental invoice: existing inclusive GST logic
+    totRow("Subtotal (Incl. GST)", `Rs. ${fmtCurrency(subtotal)}`);
+    if (discount && discount > 0) {
+      totRow("Discount Applied", `- Rs. ${fmtCurrency(discount)}`, [0.04, 0.55, 0.30]);
+    }
+    if (finalGst > 0) {
+      totRow(includeCalculatedGst ? "GST @ 18% (Included in Total)" : "Tax", `Rs. ${fmtCurrency(finalGst)}`);
+    }
+    if (shipping > 0) {
+      totRow("Shipping", `Rs. ${fmtCurrency(shipping)}`);
+    }
   }
 
   if (deposit && deposit > 0) {
@@ -619,6 +654,15 @@ export async function GET(request) {
         ].filter(Boolean).join(" "),
         shipping: shippingAmt,
         includeCalculatedGst: !isDirectPurchase,
+        ...(isDirectPurchase ? {
+          cgst: Number(order.cgstRupees ?? snapshot.cgst ?? 0),
+          sgst: Number(order.sgstRupees ?? snapshot.sgst ?? 0),
+          igst: Number(order.igstRupees ?? snapshot.igst ?? 0),
+          taxType: order.taxType ?? snapshot.taxType ?? "IGST",
+          taxableAmount: Number(order.taxableAmountRupees ?? snapshot.taxableAmount ?? Math.max(0, rent - discountAmt)),
+          hsnCode: "6302",
+          gstin: "09AAMCC7044F1ZI",
+        } : {}),
       });
     }
 
