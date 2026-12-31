@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import Inventory from "@/models/D2CInventory";
 import dbConnect from "@/lib/db";
 import D2CProduct from "@/models/D2CProduct";
+import { productImagePath, compareAvailability } from "@/lib/d2cDisplay";
 import { publishedProducts } from "@/lib/d2cCollections";
 
 // Safe fields exposed to the public storefront
@@ -61,10 +62,21 @@ export async function GET() {
         (testAllowed || (!p.isTestPrice && p.price!==1));
       const stockedSizes = (p.availableSizes || []).filter(s=> (byId.get(p.productId+":"+s) ?? 0)>0);
       const available = Boolean(p.isActive && p.isComingSoon===false && validPrice && stockedSizes.length);
-      return {...p,available,stockedSizes,price:available?p.price:null,mrp:available?p.mrp:null};
+      return {
+        ...p,
+        primaryImage: productImagePath(p.primaryImage),
+        galleryImages: Array.isArray(p.galleryImages)
+          ? p.galleryImages.map(productImagePath).filter(Boolean)
+          : [],
+        available,
+        stockedSizes,
+        price: available ? p.price : null,
+        mrp: available ? p.mrp : null,
+      };
     });
+    const catalogue = await publishedProducts(visible);
     return NextResponse.json(
-      { success: true, products: await publishedProducts(visible) },
+      { success: true, products: catalogue.sort(compareAvailability) },
       {
         headers: {
           "Cache-Control": "no-store",

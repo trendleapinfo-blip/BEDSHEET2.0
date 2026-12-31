@@ -176,8 +176,8 @@ export default function HeroSection() {
               }}
             >
               <img
-                src={ASSETS.heroLeft}
-                alt="Anime Edit bedding detail"
+                src="/products/Clasic 01 (1).png"
+                alt="Classic bedding detail"
                 style={{
                   display: "block", width: "100%", height: "100%",
                   objectFit: "cover", objectPosition: "center center",
@@ -309,7 +309,7 @@ export default function HeroSection() {
               }}
             >
               <img
-                src={ASSETS.heroRight}
+                src="/products/gojo.png"
                 alt="Fabric detail — close-up weave"
                 style={{
                   position:       "absolute",
@@ -408,15 +408,39 @@ export default function HeroSection() {
           {/* Issue 12: Collection markers — only Anime Edit shown (Classic not yet active) */}
           {/* Using .heroCollectionBtn with aria-pressed for the active one */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <Link
+           <Link
   href="/anime-edit"
-  className={s.heroCollectionBtnActive}
   style={{
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    padding: "12px 24px",
+    border: "1px solid #05D4B5",
+    borderRadius: "50px",
+    background: "rgba(5,212,181,0.08)",
+    color: "#05D4B5",
+    fontFamily: "'General Sans', sans-serif",
+    fontSize: "15px",
+    fontWeight: 600,
+    letterSpacing: "0.3px",
     textDecoration: "none",
     cursor: "pointer",
+    transition: "all 0.3s ease",
+  }}
+  onMouseEnter={(e) => {
+    e.currentTarget.style.background = "#05D4B5";
+    e.currentTarget.style.color = "#032026";
+    e.currentTarget.style.transform = "translateY(-2px)";
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.background = "rgba(5,212,181,0.08)";
+    e.currentTarget.style.color = "#05D4B5";
+    e.currentTarget.style.transform = "translateY(0)";
   }}
 >
   The Anime Edit
+  <span style={{ fontSize: "19px" }}>↗</span>
 </Link>
           </div>
         </div>

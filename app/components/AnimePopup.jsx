@@ -1,213 +1,269 @@
 "use client";
 
-/**
- * AnimePopup — Cinematic homepage popup for the Anime Edition campaign.
- * - Appears 3 seconds after page load.
- * - Shown once per browser session (sessionStorage key: cr_anime_popup_seen).
- * - Closes on button click, backdrop click, or Escape key.
- * - CTA navigates to /anime-edit.
- * - All styles are scoped inline — zero global style impact.
- */
-
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight, X } from "lucide-react";
 
 const SESSION_KEY = "cr_anime_popup_seen";
 
+// Image yahan se change karna
+const PHOTO = "/products/luffy.png";
+
 export default function AnimePopup() {
+  const dialog = useRef(null);
   const [visible, setVisible] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Don't show if already seen this session
-    if (typeof sessionStorage !== "undefined" && sessionStorage.getItem(SESSION_KEY)) return;
+    try {
+      if (sessionStorage.getItem(SESSION_KEY)) return;
+    } catch {}
 
-    const timer = setTimeout(() => setVisible(true), 3000);
+    const timer = setTimeout(() => {
+      setVisible(true);
+    }, 3000);
+
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (visible) setMounted(true);
-  }, [visible]);
-
-  useEffect(() => {
     if (!visible) return;
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    const panel = dialog.current;
+    panel.showModal();
+
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {}
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      panel.close();
+    };
   }, [visible]);
 
   function close() {
+    dialog.current?.close();
     setVisible(false);
-    if (typeof sessionStorage !== "undefined") sessionStorage.setItem(SESSION_KEY, "1");
   }
 
-  if (!mounted) return null;
+  if (!visible) return null;
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
+    <dialog
+      ref={dialog}
+      className="anime-popup"
+      aria-labelledby="anime-popup-title"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <style>{`
+        dialog.anime-popup {
+          position: fixed;
+          inset: 0;
+          margin: auto;
+          padding: 0;
+          width: min(90vw, 360px);
+          max-width: none;
+          max-height: 90dvh;
+          border: none;
+          border-radius: 16px;
+          overflow: hidden;
+          background: #F7F3E9;
+          color: #191915;
+          box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        }
+
+        .anime-popup::backdrop {
+          background: rgba(3, 20, 25, 0.65);
+          backdrop-filter: blur(5px);
+        }
+
+        .anime-popup .popup-content {
+          max-height: 90dvh;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+
+        .anime-popup .popup-close {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          z-index: 10;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: #FFFFFF;
+          color: #111111;
+          border: 2px solid #191915;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+          box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+          transition: all 0.2s ease;
+        }
+
+        .anime-popup .popup-close:hover {
+          background: #E63B25;
+          color: white;
+          transform: rotate(90deg);
+        }
+
+        .anime-popup .popup-image {
+          width: 100%;
+          height: clamp(130px, 26vh, 190px);
+          object-fit: cover;
+          object-position: center 65%;
+          display: block;
+        }
+
+        .anime-popup .popup-body {
+          padding: 20px;
+          text-align: center;
+        }
+
+        .anime-popup .popup-label {
+          display: inline-block;
+          font-family: 'General Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.18em;
+          color: #BC301C;
+          text-transform: uppercase;
+          margin-bottom: 8px;
+        }
+
+        .anime-popup .popup-title {
+          font-family: 'Clash Display', sans-serif;
+          font-size: clamp(26px, 7vw, 34px);
+          font-weight: 700;
+          letter-spacing: -0.04em;
+          line-height: 1.05;
+          color: #191915;
+          margin: 0;
+        }
+
+        .anime-popup .popup-title span {
+          color: #E63B25;
+        }
+
+        .anime-popup .popup-description {
+          font-family: 'General Sans', sans-serif;
+          font-size: 14px;
+          color: #5A594F;
+          line-height: 1.5;
+          margin: 10px 0 18px;
+        }
+
+        .anime-popup .popup-cta {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          width: 100%;
+          box-sizing: border-box;
+          padding: 14px 16px;
+          border-radius: 8px;
+          background: #191915;
+          color: #FFFFFF;
+          font-family: 'General Sans', sans-serif;
+          font-size: 15px;
+          font-weight: 700;
+          text-decoration: none;
+          transition: background 0.2s ease;
+        }
+
+        .anime-popup .popup-cta:hover {
+          background: #BC301C;
+        }
+
+        .anime-popup :focus-visible {
+          outline: 3px solid #008574;
+          outline-offset: 3px;
+        }
+
+        @media (max-width: 480px) {
+          dialog.anime-popup {
+            width: min(88vw, 330px);
+          }
+
+          .anime-popup .popup-image {
+            height: 165px;
+          }
+
+          .anime-popup .popup-body {
+            padding: 18px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .anime-popup .popup-close,
+          .anime-popup .popup-cta {
+            transition: none;
+          }
+
+          .anime-popup .popup-close:hover {
+            transform: none;
+          }
+        }
+      `}</style>
+
+      {/* Close Button */}
+      <button
+        type="button"
+        className="popup-close"
         onClick={close}
-        aria-hidden="true"
-        style={{
-          position:   "fixed",
-          inset:      0,
-          zIndex:     1000,
-          background: "rgba(0,0,0,0.75)",
-          backdropFilter: "blur(3px)",
-          opacity:    visible ? 1 : 0,
-          transition: "opacity 400ms ease",
-          pointerEvents: visible ? "auto" : "none",
-        }}
-      />
-
-      {/* Panel */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="The Anime Drop — Exclusive Edition"
-        style={{
-          position:   "fixed",
-          top:        "50%",
-          left:       "50%",
-          transform:  `translate(-50%, -50%) scale(${visible ? 1 : 0.94})`,
-          zIndex:     1001,
-          width:      "min(92vw, 560px)",
-          maxHeight:  "90dvh",
-          overflow:   "hidden",
-          background: "#171717",
-          opacity:    visible ? 1 : 0,
-          transition: "opacity 420ms ease, transform 420ms cubic-bezier(0.16,1,0.3,1)",
-          pointerEvents: visible ? "auto" : "none",
-          boxShadow:  "0 32px 80px rgba(0,0,0,0.6)",
-        }}
+        aria-label="Close popup"
       >
-        {/* Close button */}
-        <button
-          onClick={close}
-          aria-label="Close popup"
-          style={{
-            position:   "absolute",
-            top:        "0.875rem",
-            right:      "0.875rem",
-            zIndex:     2,
-            width:      32,
-            height:     32,
-            background: "rgba(255,255,255,0.1)",
-            border:     "none",
-            cursor:     "pointer",
-            display:    "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color:      "#EDE5D5",
-            fontSize:   "1.25rem",
-            lineHeight: 1,
-            transition: "background 150ms",
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(195,47,61,0.6)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}
-        >
-          ×
-        </button>
+        <X size={24} strokeWidth={2.5} aria-hidden="true" />
+      </button>
 
-        {/* Hero image */}
-        <div style={{ position: "relative", width: "100%", aspectRatio: "16/9", overflow: "hidden" }}>
-          <img
-            src="/banner_3.png"
-            alt="Anime Edition bedding campaign"
-            style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }}
-            loading="eager"
-            decoding="async"
-          />
-          {/* Gradient overlay */}
-          <div style={{
-            position:   "absolute",
-            inset:      0,
-            background: "linear-gradient(to bottom, transparent 40%, #171717 100%)",
-          }} />
+      <div className="popup-content">
 
-          {/* Crimson accent line */}
-          <div style={{
-            position:   "absolute",
-            top:        0,
-            left:       0,
-            width:      "3px",
-            height:     "100%",
-            background: "#C32F3D",
-          }} />
+        {/* Product Image */}
+        <img
+          src={PHOTO}
+          alt="Luffy Anime Bedsheet Set"
+          className="popup-image"
+          loading="eager"
+          decoding="async"
+        />
 
-          {/* Edition badge */}
-          <div style={{
-            position:   "absolute",
-            top:        "0.875rem",
-            left:       "1rem",
-            padding:    "0.2rem 0.6rem",
-            background: "#C32F3D",
-            color:      "#EDE5D5",
-            fontFamily: "'General Sans', sans-serif",
-            fontSize:   "0.5625rem",
-            fontWeight: 800,
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-          }}>
-            Exclusive
-          </div>
-        </div>
+        {/* Content */}
+        <div className="popup-body">
 
-        {/* Body */}
-        <div style={{ padding: "1.5rem 1.75rem 1.75rem" }}>
-          {/* Heading */}
-          <h2 style={{
-            fontFamily:    "'Clash Display', sans-serif",
-            fontSize:      "clamp(1.75rem, 6vw, 2.5rem)",
-            fontWeight:    700,
-            letterSpacing: "-0.04em",
-            color:         "#EDE5D5",
-            margin:        "0 0 0.5rem",
-            lineHeight:    1,
-          }}>
-            THE{" "}
-            <span style={{ color: "#C32F3D" }}>ANIME</span>
-            {" "}DROP
+          <span className="popup-label">
+            Exclusive Collection
+          </span>
+
+          <h2
+            id="anime-popup-title"
+            className="popup-title"
+          >
+            THE <span>ANIME</span> EDIT
           </h2>
 
-          <p style={{
-            fontFamily: "'General Sans', sans-serif",
-            fontSize:   "0.9375rem",
-            color:      "rgba(237,229,213,0.65)",
-            margin:     "0 0 1.5rem",
-            lineHeight: 1.5,
-          }}>
+          <p className="popup-description">
             Your favourite worlds. Your personal space.
           </p>
 
-          {/* CTA */}
           <Link
             href="/anime-edit"
+            className="popup-cta"
             onClick={close}
-            style={{
-              display:        "inline-flex",
-              alignItems:     "center",
-              gap:            "0.5rem",
-              padding:        "0.875rem 1.75rem",
-              background:     "#C32F3D",
-              color:          "#EDE5D5",
-              fontFamily:     "'General Sans', sans-serif",
-              fontSize:       "0.875rem",
-              fontWeight:     700,
-              letterSpacing:  "0.06em",
-              textTransform:  "uppercase",
-              textDecoration: "none",
-              transition:     "background 180ms ease",
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = "#a82535"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "#C32F3D"; }}
           >
-            Explore the Anime Edition →
+            Explore the Anime Edit
+            <ArrowUpRight size={19} aria-hidden="true" />
           </Link>
+
         </div>
       </div>
-    </>
+    </dialog> 
   );
 }

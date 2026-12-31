@@ -26,6 +26,7 @@ import Navbar  from "../components/Navbar";
 import Footer  from "../components/Footer";
 import ProductCard from "../components/shop/ProductCard";
 import { useShopping } from "../components/shop/ShoppingProvider";
+import { compareAvailability } from "@/lib/d2cDisplay";
 import { storefrontTabs } from "@/lib/d2cTabs";
 import { SHOP_ASSETS } from "../components/shop/data/demoProducts";
 import s from "../components/shop/shop.module.css";
@@ -52,37 +53,21 @@ export default function ShopPage() {
   const [sort, setSort] = useState("featured");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 
-  /* Filtered + sorted catalogue
-     Coming Soon products with null/undefined prices are excluded from
-     price sort to prevent zero-price artefacts */
+  // Apply customer sorting within purchasable items. Keep coming-soon cards last.
   const products = useMemo(() => {
     let list = displayProducts.filter((p) =>
       activeCollection === "all" ? true : p.collection === activeCollection
     );
     if (onlyAvailable) list = list.filter((p) => p.available);
 
-    list = [...list].sort((a, b) => {
-      if (sort === "price_asc") {
-        const pa = a.isComingSoon || !Number.isFinite(a.price) ? Infinity : a.price;
-        const pb = b.isComingSoon || !Number.isFinite(b.price) ? Infinity : b.price;
-        return pa - pb;
-      }
-      if (sort === "price_desc") {
-        const pa = a.isComingSoon || !Number.isFinite(a.price) ? -Infinity : a.price;
-        const pb = b.isComingSoon || !Number.isFinite(b.price) ? -Infinity : b.price;
-        return pb - pa;
-      }
-      if (sort === "newest") return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
-      /* "featured": purchasable products first, then coming soon */
-      if (sort === "featured") {
-        const af = a.available && !a.isComingSoon ? 0 : 1;
-        const bf = b.available && !b.isComingSoon ? 0 : 1;
-        return af - bf;
-      }
+    return list.sort((a, b) => {
+      const priority = compareAvailability(a, b);
+      if (priority || !a.available || a.isComingSoon) return priority;
+      if (sort === "price_asc") return a.price - b.price;
+      if (sort === "price_desc") return b.price - a.price;
+      if (sort === "newest") return Number(Boolean(b.isNew)) - Number(Boolean(a.isNew));
       return 0;
     });
-
-    return list;
   }, [displayProducts, activeCollection, sort, onlyAvailable]);
 
   return (

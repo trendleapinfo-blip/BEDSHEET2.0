@@ -13,6 +13,7 @@
  * Uses: GET/POST/PATCH /api/admin/products
  */
 
+import { productImagePath } from "@/lib/d2cDisplay";
 import D2CCollections, { useAdminGroups, GroupField, GroupOptions } from "./D2CCollections";
 import React, { useState, useEffect, useCallback } from "react";
 import {
@@ -120,7 +121,7 @@ export default function D2CProductsAdmin() {
       fabricDetails:   product.fabricDetails   || "",
       includes:        (product.includes || []).join(", "),
       careInstructions:product.careInstructions|| "",
-      primaryImage:    product.primaryImage    || "",
+      primaryImage:    productImagePath(product.primaryImage),
       availableSizes:  product.availableSizes  || ["single"],
       isActive:        Boolean(product.isActive),
       isComingSoon:    Boolean(product.isComingSoon),
@@ -138,6 +139,7 @@ export default function D2CProductsAdmin() {
     try {
       const payload = {
         ...editForm,
+        primaryImage: productImagePath(editForm.primaryImage),
         price: Number(editForm.price),
         mrp:   Number(editForm.mrp),
         includes: editForm.includes.split(",").map((s) => s.trim()).filter(Boolean),
@@ -180,6 +182,7 @@ export default function D2CProductsAdmin() {
     try {
       const payload = {
         ...addForm,
+        primaryImage: productImagePath(addForm.primaryImage),
         price:    Number(addForm.price),
         mrp:      Number(addForm.mrp),
         includes: addForm.includes.split(",").map((s) => s.trim()).filter(Boolean),
@@ -291,7 +294,7 @@ export default function D2CProductsAdmin() {
             <div>
               <label className={labelCls}>Primary Image Path</label>
               <input className={inputCls} value={addForm.primaryImage} onChange={(e) => setAddForm({ ...addForm, primaryImage: e.target.value })} placeholder="/products/luffy.png" />
-              <p className="text-xs text-slate-400 mt-1">Path from /public, e.g. /products/luffy.png</p>
+              <p className="text-xs text-slate-400 mt-1">Use /products/filename.png. Keep the exact spelling and spaces.</p>
             </div>
             <GroupField rows={groups.rows} form={addForm} setForm={setAddForm} />
             <div className="md:col-span-2">
@@ -395,7 +398,8 @@ export default function D2CProductsAdmin() {
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
                   {product.primaryImage ? (
                     <img
-                      src={product.primaryImage}
+                      key={productImagePath(product.primaryImage)}
+                      src={productImagePath(product.primaryImage)}
                       alt={product.name}
                       className="w-full h-full object-cover"
                       onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -497,7 +501,7 @@ export default function D2CProductsAdmin() {
                       <input className={inputCls} value={editForm.primaryImage} onChange={(e) => setEditForm({ ...editForm, primaryImage: e.target.value })} placeholder="/products/luffy.png" />
                       {editForm.primaryImage && (
                         <div className="mt-2 w-16 h-16 rounded-lg overflow-hidden bg-slate-100">
-                          <img src={editForm.primaryImage} alt="preview" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                          <img key={productImagePath(editForm.primaryImage)} src={productImagePath(editForm.primaryImage)} alt="preview" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                         </div>
                       )}
                     </div>
