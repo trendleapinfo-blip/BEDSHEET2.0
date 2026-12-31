@@ -9,7 +9,7 @@ import Checkout from "@/models/Checkout";
 import Order from "@/models/Order";
 import { finalizePurchaseCheckout } from "@/lib/finalizePurchaseCheckout";
 import { paymentMatchesCheckout } from "@/lib/purchasePaymentValidation";
-import { scheduleOrderMail } from "@/lib/scheduleOrderMail";
+import { processOrderNotificationsForOrder } from "@/lib/orderNotifications";
 
 function signatureMatches(orderId, paymentId, signature, secret) {
   if (typeof signature !== "string" || !/^[a-f0-9]{64}$/i.test(signature)) return false;
@@ -98,7 +98,14 @@ export async function POST(request) {
         orderType: "BUY",
       }).lean();
       if (order) {
-        await scheduleOrderMail(order._id.toString());
+        try {
+          await processOrderNotificationsForOrder(order._id.toString());
+        } catch (error) {
+          console.error(
+            "[VERIFY-PURCHASE] Notification processing deferred:",
+            error?.code || error?.name || "UnknownError"
+          );
+        }
         return NextResponse.json({
           success: true,
           duplicate: true,

@@ -8,7 +8,7 @@ import Checkout from "@/models/Checkout";
 import Order from "@/models/Order";
 import { finalizePurchaseCheckout } from "@/lib/finalizePurchaseCheckout";
 import { paymentMatchesCheckout } from "@/lib/purchasePaymentValidation";
-import { scheduleOrderMail } from "@/lib/scheduleOrderMail";
+import { processOrderNotificationsForOrder } from "@/lib/orderNotifications";
 
 async function returnExistingOrder(checkout, userId) {
   const order = await Order.findOne({
@@ -35,7 +35,14 @@ async function returnExistingOrder(checkout, userId) {
     }
   );
 
-  await scheduleOrderMail(order._id.toString());
+  try {
+    await processOrderNotificationsForOrder(order._id.toString());
+  } catch (error) {
+    console.error(
+      "[PAYMENT-RECOVERY] Notification processing deferred:",
+      error?.code || error?.name || "UnknownError"
+    );
+  }
 
   return {
     success: true,
