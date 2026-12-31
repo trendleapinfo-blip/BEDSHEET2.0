@@ -54,3 +54,61 @@ export async function GET(request) {
     return NextResponse.json({ error: "Order notifications could not be processed." }, { status: 500 });
   }
 }
+export async function POST(request) {
+  if (!isAuthorized(request)) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const email = process.env.BREVO_SENDER_EMAIL?.trim();
+    const apiKey = process.env.BREVO_API_KEY?.trim();
+
+    if (!email || !apiKey) {
+      return NextResponse.json(
+        { error: "Brevo configuration missing" },
+        { status: 503 }
+      );
+    }
+
+    const response = await fetch(
+      "https://api.brevo.com/v3/smtp/email",
+      {
+        method: "POST",
+        headers: {
+          "api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sender: { name: "ClosetRush", email },
+          to: [{ email }],
+          subject: "ClosetRush Production Email Test",
+          htmlContent: `
+            <h1>ClosetRush</h1>
+            <p>Vercel production email test successful!</p>
+          `,
+        }),
+        signal: AbortSignal.timeout(15000),
+      }
+    );
+
+    const data = await response.json();
+
+    return NextResponse.json(
+      {
+        success: response.ok,
+        messageId: data.messageId,
+        error: data.code,
+        message: data.message,
+      },
+      { status: response.status }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Brevo connection failed" },
+      { status: 500 }
+    );
+  }
+}
